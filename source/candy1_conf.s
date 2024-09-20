@@ -138,7 +138,27 @@
 		.byte 12,5,4,3,11,5,15,15,15
 		.byte 7,7,17,19,4,6,15,15,15
 
-
+	@; mapa 9: secuencias de gelatinas simples, dobles y elementos básicos
+		.byte 5, 5, 5, 13, 13, 21, 21, 13, 5
+		.byte 0, 8, 16, 8, 0, 16, 8, 0, 16
+		.byte 1, 0, 8, 16, 17, 1, 9, 0, 8
+		.byte 17, 16, 3, 11, 19, 21, 17, 8, 1
+		.byte 9, 1, 17, 0, 8, 21, 22, 1, 0
+		.byte 0, 8, 4, 12, 20, 5, 0, 8, 16
+		.byte 15,15,15,15,15,15,15,15,15
+		.byte 2, 10, 10, 3, 10, 11, 19, 18, 0
+		.byte 0, 0, 8, 16, 16, 0, 8, 16, 0
+		
+	@; mapa 10: elementos básicos prefijados mas huecos (pensado para testear la caida vertical). 
+		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 0, 3, 4, 5, 6, 0, 2, 3
+		.byte 1, 0, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 0, 3, 4, 5, 6, 1, 2, 3
 	@; etc.
 
 

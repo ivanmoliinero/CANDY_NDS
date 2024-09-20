@@ -444,76 +444,222 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
 
 
 /* Programa principal: control general del juego */
+/**
+ *int main(void)
+ *{
+ *	unsigned char level = 0;		// nivel del juego (nivel inicial = 0)
+ *	short points = 0;				// contador de puntos
+ *	unsigned char moves = 0;		// número de movimientos restantes
+ *	unsigned char gelees = 0;		// número de gelatinas restantes
+ *	
+ *	unsigned char state = E_INIT;	// estado actual del programa
+ *	unsigned short lapse = 0;		// contador VBLs inactividad del usuario
+ *	unsigned char ret;				// código de retorno de funciones auxiliares
+ *
+ *	seed32 = time(NULL);			// fija semilla inicial números aleatorios
+ *	consoleDemoInit();				// inicializa pantalla de texto
+ *	printf("candyNDS (version 1: texto)\n");
+ *	printf("\x1b[38m\x1b[1;0H  nivel:");
+ *	printf("\x1b[39m\x1b[2;0H puntos:");
+ *	printf("\x1b[38m\x1b[1;15H movimientos:");
+ *	printf("\x1b[37m\x1b[2;15H   gelatinas:");
+ *
+ *	do								// bucle principal del juego
+ *	{
+ *		swiWaitForVBlank();
+ *		scanKeys();
+ *		switch (state)
+ *		{
+ *			case E_INIT:		//////	ESTADO DE INICIALIZACIÓN	//////
+ *						inicializa_nivel(matrix, level, &points, &moves, &gelees);
+ *						lapse = 0;
+ *						if (hay_secuencia(matrix))	state = E_BREAK;
+ *						else if (!hay_combinacion(matrix))	state = E_CHECK;
+ *						else	state = E_PLAY;
+ *						break;
+ *			case E_PLAY:		//////	ESTADO DE INTERACCIÓN CON USUARIO //////
+ *						if (keysHeld() & KEY_TOUCH)		// detecta pulsación en pantalla
+ *						{
+ *							lapse = 0;				// reinicia tiempo de inactividad
+ *							if (procesa_pulsacion(matrix, points, &moves, gelees))
+ *								state = E_BREAK;	// si hay secuencia, pasa a romperla
+ *						}
+ *						else
+ *						{	lapse++;				// cuenta tiempo (VBLs) de inactividad
+ *							if (lapse >= T_INACT)	// a partir de cierto tiempo de inactividad,
+ *								procesa_sugerencia(matrix, lapse);
+ *						}
+ *#ifdef TRUCOS
+ *						testing(&state, matrix, level, &points, &moves, &gelees);
+ *#endif
+ *						break;
+ *			case E_BREAK:		//////	ESTADO DE ROMPER SECUENCIAS	//////
+ *						procesa_rotura(matrix, level, &points, moves, &gelees);
+ *						lapse = 0;
+ *						state = E_FALL;
+ *						break;
+ *			case E_FALL:		//////	ESTADO DE CAÍDA DE ELEMENTOS	//////
+ *						ret = procesa_caida(matrix, points, moves, gelees);
+ *											// cuando ya no haya más bajadas,
+ *						if (ret == PC_ENDNOSQ)	state = E_CHECK;		// comprueba situación del juego
+ *						else if (ret == PC_ENDSEQ)	state = E_BREAK;	// o rompe secuencia (si la hay)
+ *						// si ha habido algún movimiento de caída, sigue en estado E_FALL
+ *						break;
+ *			case E_CHECK:		//////	ESTADO DE VERIFICACIÓN	//////
+ *						ret = comprueba_jugada(matrix, &level, points, moves, gelees);
+ *						if (ret == CJ_LEVEL)	state = E_INIT;			// nuevo nivel o reiniciar nivel
+ *						else if ((ret == CJ_CONT) || (ret == CJ_RCOMB))	// si no ha pasado nada especial o ha habido recombinación con posible secuencia,
+ *							state = E_PLAY;		//  sigue jugando
+ *						// si ha habido recombinación sin nueva combinación, sigue en estado E_CHECK
+ *						break;
+ *		}
+ *	} while (1);				// bucle infinito
+ *	
+ *	return(0);					// nunca retornará del main
+ *}
+ */
+ 
+ /* ---------------------------------------------------------------- */
+/* candy1_main.c : función principal main() para test de tarea 1E 	*/
+/* ---------------------------------------------------------------- */
+#define NUMTESTS_E 22
+// Estructura de organización de tests cambiada para poder añadir comentarios sobre el objetivo de cada test (para mejor análisis).
+typedef struct 
+{
+	short nmap; 										// Número del mapa a cargar para el test.
+	short posX;											// Posición X del tablero a acceder (columna).
+	short posY;											// Posición Y del tablero a acceder (fila).
+	short cori;											// Orientación para realizar la búsqueda.
+	short resp;											// Respuesta esperada del test.
+} testing_struct;
+
+testing_struct tests[] =								/* ELEMENTO AFECTADO ---- DIRECCIÓN ---- TIPO DE FINAL ---------- OUT OF BOUNDS ------- RETURN > 1? -------- CONTADOS DIFERENTES? */
+{
+	{4, 0, 2, 0, 1},									// Sobre gelatina simple, hacia el este, final por no repetición.
+	{4, 0, 2, 1, 2},									// Sobre gelatina simple, hacia el sur, final por no repetición  					   (más de un elemento).
+	{4, 0, 2, 2, 1},									// Sobre gelatina simple, hacia el oeste, final por out of bounds (col < 0).
+	{4, 0, 2, 3, 1},									// Sobre gelatina simple, hacia el norte, final por no repetición.
+	{4, 4, 4, 0, 2},									// Sobre elemento básico, hacia el este, final por no repetición 					   (más de un elemento).
+	{4, 4, 4, 1, 1},									// Sobre elemento básico, hacia el sur, final por no repetición.
+	{4, 4, 4, 2, 1},									// Sobre elemento básico, hacia el oeste, final por no repetición.
+	{5, 0, 0, 0, 3},									// Sobre elemento básico, hacia el este, final por no repetición 					   (más de un elemento).
+	{5, 0, 0, 3, 1},									// Sobre elemento básico, hacia el norte, final por out of bounds (fila < 0).
+	{5, 5, 0, 0, 3},									// Sobre elemento básico, hacia el este, final por no repetición 					   (más de un elemento).
+	{5, 4, 4, 0, 5},									// Sobre elemento básico, hacia el este, final por out of bounds (col = COLUMNS)       (más de un elemento).
+	{6, 1, 3, 1, 2},									// Sobre elemento básico, hacia el sur, final por no repetición 					   (más de un elemento).
+	{6, 1, 3, 3, 4},									// Sobre elemento básico, hacia el norte, final por out of bounds (fila < 0).
+	{7, 6, 0, 1, 7},									// Sobre bloque sólido,   hacia el sur, final por no repetición 					   (más de un elemento)	 (elementos diferentes).
+	{7, 0, 8, 0, 8},									// Sobre gelatina vacía,  hacia el este, final por no repetición					   (más de un elemento)  (elementos diferentes).
+	{8, 1, 5, 0, 2},									// Sobre elemento básico, hacia el este, final por no repetición 					   (más de un elemento)  (elementos diferentes).
+	{8, 0, 8, 1, 1},									// Sobre elemento básico, hacia el sur, final por out of bounds (fila = ROWS)	
+	{8, 0, 0, 0, 9},									// Sobre hueco, 		  hacia el este, final por out of bounds (fila = ROWS)		   (más de un elemento).
+	{8, 5, 3, 0, 4},									// Sobre bloque sólido, hacia el este, final por out of bounds (col = COLUMNS)		   (más de un elemento)	 (elementos diferentes).
+	{8, 2, 0, 2, 3},									// Sobre hueco, 		  hacia el oeste, final por out of bounds (col < 0)     	   (más de un elemento)
+	{9, 0, 0, 0, 9},									// Sobre gelatina doble, hacia el este, final por out of bounds (fila = ROWS) 		   (más de un elemento)  (elementos diferentes).
+	{9, 4, 3, 2, 3}										// Sobre gelatina doble, hacia el oeste, final por no repetición					   (más de un elemento)  (elementos diferentes).
+};
+
+#define NUMTESTS_F 2
+short testing_maps[] = {10, 							// Caída de elementos simples verticales y horizontales.
+						4}; 							// Caída de elementos con gelatinas verticales y horizontales con huecos y bloques sólidos.
+
 int main(void)
 {
-	unsigned char level = 0;		// nivel del juego (nivel inicial = 0)
-	short points = 0;				// contador de puntos
-	unsigned char moves = 0;		// número de movimientos restantes
-	unsigned char gelees = 0;		// número de gelatinas restantes
-	
-	unsigned char state = E_INIT;	// estado actual del programa
-	unsigned short lapse = 0;		// contador VBLs inactividad del usuario
-	unsigned char ret;				// código de retorno de funciones auxiliares
+	unsigned char level;			// nivel del juego
+	unsigned char ntest = 0;		// número de test
+	unsigned char result;			// resultado de cuenta_repeticiones()
+	unsigned char continua = 0;		// booleano para controlar la continuidad a las pruebas de 1F.
 
-	seed32 = time(NULL);			// fija semilla inicial números aleatorios
-	consoleDemoInit();				// inicializa pantalla de texto
-	printf("candyNDS (version 1: texto)\n");
-	printf("\x1b[38m\x1b[1;0H  nivel:");
-	printf("\x1b[39m\x1b[2;0H puntos:");
-	printf("\x1b[38m\x1b[1;15H movimientos:");
-	printf("\x1b[37m\x1b[2;15H   gelatinas:");
-
-	do								// bucle principal del juego
+	consoleDemoInit();			// inicialización de pantalla de texto
+	printf("candyNDS (prueba tarea 1E)\n");
+	level = tests[0].nmap;
+	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
+	copia_matriz(matrix, mapas[level]);
+	escribe_matriz_testing(matrix);
+	do							// bucle principal de pruebas
 	{
-		swiWaitForVBlank();
-		scanKeys();
-		switch (state)
+		printf("\x1b[39m\x1b[2;0H test %d: posXY (%d, %d), c.ori %d",
+									ntest, tests[ntest].posX, tests[ntest].posY, tests[ntest].cori);
+		printf("\x1b[39m\x1b[3;0H resultado esperado: %d", tests[ntest].resp);
+		
+		result = cuenta_repeticiones(matrix, tests[ntest].posY, tests[ntest].posX, tests[ntest].cori);
+		
+		printf("\x1b[39m\x1b[4;0H resultado obtenido: %d", result);
+		retardo(3);
+		printf("\x1b[38m\x1b[5;18H (pulse A/B/X)");
+		do
+		{	swiWaitForVBlank();
+			scanKeys();					// esperar pulsación tecla 'A' o 'B' o 'X'
+		} while (!(keysHeld() & (KEY_A | KEY_B | KEY_X)));
+		printf("\x1b[2;0H                               ");
+		printf("\x1b[3;0H                               ");
+		printf("\x1b[4;0H                               ");
+		printf("\x1b[38m\x1b[5;19H            ");
+		retardo(3);
+		if (keysHeld() & KEY_A)		// si pulsa 'A',
 		{
-			case E_INIT:		//////	ESTADO DE INICIALIZACIÓN	//////
-						inicializa_nivel(matrix, level, &points, &moves, &gelees);
-						lapse = 0;
-						if (hay_secuencia(matrix))	state = E_BREAK;
-						else if (!hay_combinacion(matrix))	state = E_CHECK;
-						else	state = E_PLAY;
-						break;
-			case E_PLAY:		//////	ESTADO DE INTERACCIÓN CON USUARIO //////
-						if (keysHeld() & KEY_TOUCH)		// detecta pulsación en pantalla
-						{
-							lapse = 0;				// reinicia tiempo de inactividad
-							if (procesa_pulsacion(matrix, points, &moves, gelees))
-								state = E_BREAK;	// si hay secuencia, pasa a romperla
-						}
-						else
-						{	lapse++;				// cuenta tiempo (VBLs) de inactividad
-							if (lapse >= T_INACT)	// a partir de cierto tiempo de inactividad,
-								procesa_sugerencia(matrix, lapse);
-						}
-#ifdef TRUCOS
-						testing(&state, matrix, level, &points, &moves, &gelees);
-#endif
-						break;
-			case E_BREAK:		//////	ESTADO DE ROMPER SECUENCIAS	//////
-						procesa_rotura(matrix, level, &points, moves, &gelees);
-						lapse = 0;
-						state = E_FALL;
-						break;
-			case E_FALL:		//////	ESTADO DE CAÍDA DE ELEMENTOS	//////
-						ret = procesa_caida(matrix, points, moves, gelees);
-											// cuando ya no haya más bajadas,
-						if (ret == PC_ENDNOSQ)	state = E_CHECK;		// comprueba situación del juego
-						else if (ret == PC_ENDSEQ)	state = E_BREAK;	// o rompe secuencia (si la hay)
-						// si ha habido algún movimiento de caída, sigue en estado E_FALL
-						break;
-			case E_CHECK:		//////	ESTADO DE VERIFICACIÓN	//////
-						ret = comprueba_jugada(matrix, &level, points, moves, gelees);
-						if (ret == CJ_LEVEL)	state = E_INIT;			// nuevo nivel o reiniciar nivel
-						else if ((ret == CJ_CONT) || (ret == CJ_RCOMB))	// si no ha pasado nada especial o ha habido recombinación con posible secuencia,
-							state = E_PLAY;		//  sigue jugando
-						// si ha habido recombinación sin nueva combinación, sigue en estado E_CHECK
-						break;
+			ntest++;				// siguiente test
+			if ((ntest < NUMTESTS_E) && (tests[ntest].nmap != level))
+			{				// si número de mapa del siguiente test diferente
+				level = tests[ntest].nmap;		// del número de mapa actual,
+				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+				copia_matriz(matrix, mapas[level]);
+				escribe_matriz_testing(matrix);
+			}
 		}
-	} while (1);				// bucle infinito
+		else if(keysHeld() & KEY_X) // si pulsa 'X'
+			continua = 1;
+			
+	} while (ntest < NUMTESTS_E && !continua);		// bucle de pruebas
 	
-	return(0);					// nunca retornará del main
+	consoleDemoInit();			// reinicialización de pantalla de texto
+	printf("candyNDS (prueba tarea 1F)\n");
+	ntest = 0; 					// reinicialización del número de tests.
+	level = testing_maps[ntest];			
+	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
+	copia_matriz(matrix, mapas[level]);
+	escribe_matriz_testing(matrix);
+	do
+	{
+		do
+		{
+			retardo(10); 	// retardo para ver las bajadas correctamente. La caída es algo más lenta a comparación a la velocidad del
+							// programa final.
+			continua = baja_elementos(matrix);
+			if (continua) escribe_matriz_testing(matrix); // si se ha producido caida, reescribir matriz.
+		} while(continua); // se continua mientras haya habido movimiento (simulación del estado de grafos propuesto en el main).
+		
+		printf("\x1b[38m\x1b[5;19H (pulse A/B)");
+		do
+		{	swiWaitForVBlank();
+			scanKeys();					// esperar pulsación tecla 'A' o 'B'
+		} while (!(keysHeld() & (KEY_A | KEY_B)));
+		
+		printf("\x1b[2;0H                               ");
+		printf("\x1b[3;0H                               ");
+		printf("\x1b[4;0H                               ");
+		if (keysHeld() & KEY_A) 		// si se pulsa 'A'
+		{
+			ntest++;					// avanzar al siguiente test.
+			if ((ntest < NUMTESTS_F))
+			{
+				level = testing_maps[ntest];		// del número de mapa actual,
+				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+				copia_matriz(matrix, mapas[level]);
+				escribe_matriz_testing(matrix);
+			}
+		}
+		else if (keysHeld() & KEY_B)	// si se pulsa 'B'
+		{
+			// reiniciar test actual.
+			copia_matriz(matrix, mapas[level]);
+			escribe_matriz_testing(matrix);
+		}
+		printf("\x1b[38m\x1b[5;19H            ");
+	} while(ntest < NUMTESTS_F);
+	printf("\x1b[38m\x1b[5;19H (fin tests)");
+	do { swiWaitForVBlank(); } while(1);	// bucle infinito
+	return(0);
 }
+
 
