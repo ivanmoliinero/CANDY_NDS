@@ -5,13 +5,12 @@
 @;=== Programador tarea 1F: ivan.molinero@estudiants.urv.cat  		  ===
 @;=                                                         	      	=
 
-GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
-ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
 
 
 .include "candy1_incl.i"
 
-
+GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
+ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
 
 @;-- .text. código de las rutinas ---
 .text	
@@ -150,7 +149,7 @@ baja_elementos:
 @;	Resultado:
 @;		R0 = 1 indica que se ha realizado algún movimiento; 0 si no ha movido nada  
 baja_verticales:
-		push {r1 - r7, lr}
+		push {r1 - r3, r5 - r7, lr}
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
 		mov r1, #ROWS															
 		mov r2, #COLUMNS														@; Es necesario cargar ROWS y COLUMNS en un registro para poder realizar la multiplicación
@@ -208,7 +207,8 @@ baja_verticales:
 		cmp r2, #COLUMNS
 		bhs .LforVert															@; índice < COLUMNS -> fin bucle for (se ha recorrido toda la matriz hasta la segunda fila correctamente).
 @;.Lfinfor:
-		pop {r1 - r7, pc}
+		bl genera_aleatorios													@; Se generan los elementos aleatorios para la primera fila (o inferiores) de la matriz.
+		pop {r1 - r3, r5 - r7, pc}
 
 
 @; baja_laterales(mat): rutina para bajar elementos hacia las posiciones vacías
@@ -219,7 +219,7 @@ baja_verticales:
 @;	Resultado:
 @;		R0 = 1 indica que se ha realizado algún movimiento; 0 si no ha movido nada. 
 baja_laterales:
-		push {r1 - r9, lr}														@; Como en la rutina 1E, R0 no se debe apilar debido a que es el valor a retornar.
+		push {r1 - r3, r5 - r9, lr}												@; Como en la rutina 1E, R0 no se debe apilar debido a que es el valor a retornar.
 		
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
 		mov r2, #ROWS															
@@ -297,12 +297,11 @@ baja_laterales:
 		sub r3, #1
 		ldrb r6, [r4, r3]														
 		tst r6, #GEL_MASK														@; Si el elemento está vacío ...
-		andeq r7, #0b10															@; byte0 = 0, elemento no válido.
+		andeq r7, #0b10															@; ... byte0 = 0, elemento no válido.
 		beq .LtestTheOther														@; ... intentar la otra posición.								
 		mvn r9, r6
 		tst r9, #GEL_MASK														@; Si el elemento es un bloque sólido o un hueco ...
-		andeq r7, #0b10															@; byte0 = 0, elemento no válido.
-		beq .LtestTheOther														@; ... intentar la otra posición.
+		andeq r7, #0b10															@; ... byte0 = 0, elemento no válido.
 																				@; El elemento es válido, se salta a la posición para ejecutar el movimiento.
 .LtestTheOther:
 		@; Comprobación del elemento derecho.
@@ -359,6 +358,63 @@ baja_laterales:
 		subne r5, #1															@; Si el índice está en la misma fila, decrementa la columna.
 		cmp r2, #COLUMNS
 		bhs .LforLat
+@;.LfinforLat
+		pop {r1 - r3, r5 - r9, pc}
 
-		pop {r1 - r9, pc}
+@; genera_aleatorios(mat): rutina para generar nuevos elementos en la posición vacía más alta de cada columna
+@; En caso de toparse con un hueco, genera a ser posible un nuevo elemento en la casilla vacía inferior.
+@; En caso de toparse con un bloque sólido, ignora dicho comportamiento.
+@; Se ha decidido encapsular este comportamiento en otro procedimiento para mantener una mínima legibilidad.
+@; Parámetros:
+@; 		r4 -> matriz de juego
+genera_aleatorios:
+		push {r1 - r3, r5, lr}
+		mov r5, #0																@; Índice de desplazamiento por la matriz. Se podría utilizar R0, pero dado que dicho registro
+																				@; se necesita para las posibles llamadas a mod_random, se ha decidido no utilizarlo
+																				@; y aprovechar el catálogo de registros que ARM de 32 bits ofrece.
+		mov r1, #ROWS															
+		mov r2, #COLUMNS														@; Es necesario cargar ROWS y COLUMNS en un registro para poder realizar la multiplicación
+																				@; para acceder al último elemento de la matriz (último índice).
+												
+		mul r1, r2, r1															
+		sub r1, #1																@; R2 = índice. Se podría realizar la multiplicación con la fórmula de acceso a la matriz, pero en 
+																				@; este caso resulta más sencillo y eficiente calcular el área de dicha matriz y restar uno para 
+																				@; acceder al último elemento.
+.LforAleat:																		@; La primera iteración siempre se realiza (no se espera una matriz de 0x0 elementos).
+		ldrb r2, [r4, r5]
+		tst r2, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
+																				@; la misma máscara aplicada en la rutina 1E).
+		moveq r3, r5
+		beq .LintroduceElemento													@; Si en R2 hay un espacio vacío, se procede a introducir aleatoriamente un elemento, conservando la gelatina.
+		@; Si no se salta a introducir el elemento, hay que comprobar que tipo de elemento tenemos.
+		cmp r2, #15																@; Dado que el hueco es un elemento no influenciado por los tipos de gelatina, se puede realizar directamente
+																				@; la comparación.
+		bne .LcontinueAleat														@; Si no es un hueco, se continua el recorrido, puesto que será un elemento normal o un bloque sólido.
+		mov r3, r5
+.LwhileAleat:
+		add r3, #COLUMNS														@; Se avanza una fila.
+		cmp r3, r1
+		bhs .LcontinueAleat														@; Se ha acabado de recorrer la fila sin éxito en el intercambio.
+		ldrb r2, [r4, r3]									
+		tst r2, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
+																				@; la misma máscara aplicada en la rutina 1E).
+		beq .LintroduceElemento
+		cmp r2, #15																@; Dado que el hueco es un elemento no influenciado por los tipos de gelatina, se puede realizar directamente
+																				@; la comparación.
+		beq .LwhileAleat														@; Nueva vuelta, se salta esta posición.
+		b .LcontinueAleat														@; Ni un elemento vacío ni un hueco, se salta a la siguiente columna para continuar mirando.
+.LintroduceElemento:															@; Para introducir el elemento, en R2 debe estar cargado el elemento originalmente leído (para poder aplicar
+																				@; la máscara al nuevo generado) y en R3 el índice de la matriz donde se guarda el aleatorio.
+		and r2, #ELEM_MASK														@; Se guardan los bits de gelatina para aplicar sobre el nuevo elemento generado.																
+		mov r0, #6																@; Se quiere generar un elemento de entre 6 posibles (0 - 5).
+		bl mod_random
+		add r0, #1																@; Se reajusta el rango del elemento generado para cumplir con las especificaciones del nuevo hueco (1 - 6)
+		orr r2, r0																@; Se aplican sobre R0 (elemento generado) los bits de gelatina que se habían obtenido previamente.
+		strb r2, [r4, r3]														@; Se almacena dicho elemento en la posición de la matriz indicada por R3.
+.LcontinueAleat:
+		add r5, #1																@; índice++;
+		cmp r5, #COLUMNS														@; Si índice < num_de_columnas ...
+		blo .LforAleat															@; ... continuar con el recorrido por la fila.
+@;.LfinforAleat
+		pop {r1 - r3, r5, pc}
 .end
