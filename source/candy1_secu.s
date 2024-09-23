@@ -134,15 +134,48 @@ hay_secuencia:
 @;		R1 = dirección de la matriz de marcas
 	.global elimina_secuencias
 elimina_secuencias:
-		push {lr}
+		push {r0 - r6, lr}
 		
+		@; LLAMADA A LAS RUTINAS DE SOPORTE
+		bl marca_horizontales
+		bl marca_verticales
 		
-		pop {pc}
+		mov r4, #0 																@; index -> 0
+		mov r2, #0 																@; i -> 0
+		.Lfor11:
+			mov r3, #0 															@; j -> 0
+			.Lfor12:
+			@; CUERPO DEL  BUCLE
+			ldrb r5, [r1, r4]													@; R5 -> matriz_marcas[i][j]
+			cmp r5, #0
+			beq .Lzero
+			
+			ldrb r6, [r0, r4]													@; Guardamos el valor de la matriz de juego en la posición actual
+			
+			tst r6, #GEL_MASK													@; Comprobamos si es gelatina doble
+			movne r6, #GELATINA													@; Si lo es movemos el valor 8(gelatina simple vacía)
+			bne .Lgelatina
+			
+			mov r6, #0															@; En caso de elemento básico o gelatina simple ponemos el valor 0
+			
+			.Lgelatina:
+			strb r6, [r0, r4]													@; Cargamos el valor en la matriz de juego
+			
+			@; INCREMENTOS Y CONTROL DE POSICIÓN
+			.Lzero:
+			add r4, #1															@; index++
+			add r3, #1															@; j++
+			cmp r3, #COLUMNS
+			blo .Lfor12
+			.Lendfor12:
+			add r2, #1															@; i++
+			cmp r2, #ROWS
+			blo .Lfor11
+		.Lendfor11:
+		
+		pop {r0 - r6, pc}
 
-
-	
 @;:::RUTINAS DE SOPORTE:::
-
 
 
 @; marca_horizontales(mat): rutina para marcar todas las secuencias de 3 o más
@@ -158,7 +191,7 @@ elimina_secuencias:
 @;	Parámetros:
 @;		R0 = dirección base de la matriz de juego
 @;		R1 = dirección de la matriz de marcas
-.global marca_horizontales
+
 marca_horizontales:
 		push {r0 - r8, lr}
 		
@@ -249,7 +282,7 @@ marca_horizontales:
 @;	Parámetros:
 @;		R0 = dirección base de la matriz de juego
 @;		R1 = dirección de la matriz de marcas
-.global marca_verticales
+
 marca_verticales:
 		push {r0 - r9, lr}
 		

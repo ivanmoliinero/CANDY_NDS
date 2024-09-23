@@ -449,7 +449,7 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
 /* ---------------------------------------------------------------- */
 int main(void)
 {
-	unsigned char level = 7;		// nivel del juego (nivel inicial = 0)
+	unsigned char level = 9;		// nivel del juego (nivel inicial = 0)
 	
 	consoleDemoInit();			// inicialización de pantalla de texto
 	printf("candyNDS (prueba tarea 1C)\n");
@@ -460,10 +460,8 @@ int main(void)
 		inicializa_matriz(matrix, level);	// sustituye a inicializa_matriz()
 		escribe_matriz_testing(matrix);
 		if (hay_secuencia(matrix)){			// si hay secuencias
+			elimina_secuencias(matrix, mat_mar);
 			printf("\x1b[39m\x1b[3;0H hay secuencia: SI");
-			marca_horizontales(matrix, mat_mar);
-			marca_verticales(matrix, mat_mar);
-			printf("\x1b[39m\x1b[3;0H hay secuencia: jaja");
 			}
 		else
 			printf("\x1b[39m\x1b[3;0H hay secuencia: NO");
