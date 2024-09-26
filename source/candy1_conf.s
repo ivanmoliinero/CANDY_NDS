@@ -159,9 +159,19 @@
 		.byte 1, 0, 3, 4, 5, 6, 0, 2, 3
 		.byte 1, 0, 3, 4, 5, 6, 1, 2, 3
 		.byte 1, 0, 3, 4, 5, 6, 1, 2, 3
+	
+	@; mapa 11: alguna combinacion disponible pero no secuencia aun (para probar sugiere_combinacion)
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 4, 4, 3, 4, 8, 8
+		.byte 8, 8, 8, 8, 8, 4, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+
 	@; etc.
-
-
 
 .end
 	
