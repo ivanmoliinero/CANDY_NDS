@@ -147,8 +147,119 @@
 		.byte 1,15,15,15,15,15,15,15,2
 		.byte 1,15,15,15,15,15,15,15,18
 		.byte 1,15,15,15,15,15,15,15,2
-		.byte 17,15,15,15,15,15,15,15, 2
+		.byte 17,15,15,15,15,15,15,15,2
 		.byte 9,1,1,1,1,15,15,2,2
 	
+	@; MAPAS TESTING TAREA 1C
+	
+	@; mapa 10: bloques ignorados
+		.byte 0,8,8,8,0,8,8,8,0
+		.byte 0,7,7,7,0,7,7,7,0
+		.byte 0,15,15,15,0,15,15,15,0
+		.byte 0,8,8,8,0,8,8,8,0
+		.byte 0,7,7,7,0,7,7,7,0
+		.byte 0,15,15,15,10,15,15,15,0
+		.byte 0,8,8,8,0,8,8,8,0
+		.byte 0,7,7,7,0,7,7,7,0
+		.byte 0,15,15,15,0,15,15,15,0
+	
+	@; mapa 11: solo secuencias en zona horizontal
+		.byte 0,8,8,8,0,8,8,8,0
+		.byte 0,7,7,7,0,7,7,7,0
+		.byte 0,15,15,15,0,15,15,15,0
+		.byte 0,8,8,8,0,8,8,8,0
+		.byte 0,7,7,7,0,7,7,7,0
+		.byte 0,15,15,15,10,15,15,15,0
+		.byte 0,8,8,8,0,8,8,8,0
+		.byte 1,5,2,6,2,3,1,2,2
+		.byte 1,2,3,5,3,3,3,2,1
+		
+	@; mapa 12: solo secuencias en zona vertical
+		.byte 0,8,8,8,0,8,8,2,1
+		.byte 0,7,7,7,0,7,7,2,2
+		.byte 0,15,15,15,0,15,15,1,2
+		.byte 0,8,8,8,0,8,8,3,1
+		.byte 0,7,7,7,0,7,7,5,1
+		.byte 0,15,15,15,10,15,15,4,3
+		.byte 0,8,8,8,0,8,8,2,3
+		.byte 0,7,7,7,0,7,7,2,3
+		.byte 0,15,15,15,0,15,15,3
+	
+	@; mapa 13:
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+	
+	@; mapa 14:
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+	
+	@; mapa 15:
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+	
+	@; mapa 16:
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+	
+	@; mapa 17:
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+	
+	@; mapa 18:
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+
+	@; mapa 19:
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
+		.byte
 .end
 	

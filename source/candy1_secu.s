@@ -5,10 +5,6 @@
 @;=== Programador tarea 1D: eric.garcia@estudiants.urv.cat				===
 @;=                                                           		   	=
 
-MAX_ELEM = COLUMNS * ROWS
-HORIZONTAL_ZONE = ROWS - 2
-VERTICAL_ZONE = COLUMNS - 2
-
 .include "candy1_incl.i"
 
 @;-- .bss. variables (globales) no inicializadas ---
@@ -37,87 +33,81 @@ VERTICAL_ZONE = COLUMNS - 2
 hay_secuencia:
 	push {r1 - r6, lr}
 		
-	mov r3, #0 																@; Inicializamos el indice
-	.Lwhile:
-		cmp r3, #MAX_ELEM														@; En caso de hacer totalmente el recorrido, acabamos programa
-		movhs r0, #0
-		bhs .Lendwhile
-		mov r1, #0 																@; Inicializamos valor de i a 0
-		.Lfor1:
-			mov r2, #0 															@; Inicializamos valor de j a 0
-			.Lfor2:
-				ldrb r5, [r0, r3]
-				.Lifblocs:
-					tst r5, #BLOCK_MASK													@; Comprovamos si es un bloque de tipo vacio mediante la máscara
-					beq .Lendifblocs
+	mov r3, #0 																	@; R3 -> índice
+	mov r1, #0 																	@; R1 -> i
+	.Lfor1:
+		mov r2, #0 																@; R2 -> j
+		.Lfor2:
+			ldrb r5, [r0, r3]
+			tst r5, #BLOCK_MASK													@; BLOQUE VACÍO?
+			beq .Lendif1
 						
-					mvn r6, r5														@; Negamos el valor para poder hacer uso de la misma máscara
-					tst r6, #BLOCK_MASK													@; Comprovamos si es un bloque sólido o un hueco
-					beq .Lendifblocs
-					.Lif1:
-						cmp r1, #HORIZONTAL_ZONE														@; Comprovamos el primer sector en el que nos encontramos
-						blo .Lelse1
-					.Lthen1:
-						.Lif2:
-							cmp r2, #VERTICAL_ZONE
-							bhs .Lendifblocs @; NO MOVIMIENTO
-						.Lthen2:
-							@; MOVIMIENTO HORIZONTAL
-							mov r4, r0													@; Guardamos la direccion de la matriz
-							mov r6, r3													@; Guardamos el indice
-							mov r3, #ESTE												@; Assignamos la dirección
-							bl cuenta_repeticiones
-							cmp r0, #SECUENCIA_MIN
-							movhs r0, #1
-							bhs .Lendwhile
-							mov r0, r4													@; Guardamos en otra vez la direccion de la matriz en el registro original
-							mov r3, r6													@; Recuperamos el valor del indice
-							b .Lendifblocs
-						.Lelse2:
-							@; MOVIMIENTO VERTICAL
-							mov r4, r0													@; Guardamos la direccion de la matriz
-							mov r6, r3													@; Guardamos el indice
-							mov r3, #SUR												@; Assignamos la dirección
-							bl cuenta_repeticiones
-							cmp r0, #SECUENCIA_MIN
-							movhs r0, #1
-							bhs .Lendwhile
-							mov r0, r4													@; Guardamos en otra vez la direccion de la matriz en el registro original
-							mov r3, r6													@; Recuperamos el valor del indice
-							b .Lendifblocs
-						.Lendif2:
-					.Lelse1:
-						cmp r2, #VERTICAL_ZONE
-						bhs .Lelse2
-						@; MOVIMIENTO VERTICAL Y HORIZONTAL
-						mov r4, r0														@; Guardamos la direccion de la matriz
-						mov r6, r3														@; Guardamos el indice
-						mov r3, #ESTE													@; Assignamos la dirección
-						bl cuenta_repeticiones
-						cmp r0, #SECUENCIA_MIN
-						movhs r0, #1
-						bhs .Lendwhile
-						mov r0, r4
-						mov r3, #SUR
-						bl cuenta_repeticiones
-						cmp r0, #SECUENCIA_MIN
-						movhs r0, #1
-						bhs .Lendwhile
-						mov r0, r4														@; Guardamos en otra vez la direccion de la matriz en el registro original
-						mov r3, r6														@; Recuperamos el valor del indice
-					.Lendif1:
-				.Lendifblocs:
-					add r3, #1
-					add r2, #1
-					cmp r2, #COLUMNS
-					blo .Lfor2
-			.Lendfor2:
-				add r1, #1
-				cmp r1, #ROWS
-				blo .Lfor1
-		.Lendfor1:
-		b .Lwhile
-	.Lendwhile:
+			mvn r6, r5															@; R6 -> ~R5
+			tst r6, #BLOCK_MASK													@; BLOQUE SÓLIDO O HUECO?
+			beq .Lendif1
+			.Lif1:
+				cmp r1, #HORIZONTAL_ZONE										@; i ≥ ZONA_HORIZONTAL ???
+				blo .Lelse1
+			.Lthen1:
+				.Lif2:
+					cmp r2, #VERTICAL_ZONE										@; j ≥ ZONA_VERTICAL ???
+					bhs .Lendif1 												@; NO HAY MOVIMIENTO
+				.Lthen2:
+					@; MOVIMIENTO HORIZONTAL
+					mov r4, r0													@; R4 -> [matriz]
+					mov r6, r3													@; R6 -> índice
+					mov r3, #ESTE												@; R3 -> dirección
+					bl cuenta_repeticiones
+					cmp r0, #SECUENCIA_MIN										@; HAY SECUENCIA?
+					movhs r0, #1												@; RESULTADO = 1 -> FIN PROGRAMA
+					bhs .Lend
+					mov r0, r4													@; R0 -> [matriz]
+					mov r3, r6													@; R3 -> índice
+					b .Lendif1
+				.Lelse2:
+					@; MOVIMIENTO VERTICAL
+					mov r4, r0													@; R4 -> [matriz]
+					mov r6, r3													@; R6 -> índice
+					mov r3, #SUR												@; R3 -> dirección
+					bl cuenta_repeticiones
+					cmp r0, #SECUENCIA_MIN										@; HAY SECUENCIA?
+					movhs r0, #1												@; RESULTADO = 1 -> FIN PROGRAMA
+					bhs .Lend
+					mov r0, r4													@; R0 -> [matriz]
+					mov r3, r6													@; R3 -> índice
+					b .Lendif1
+				.Lendif2:
+			.Lelse1:
+				cmp r2, #VERTICAL_ZONE											@; j ≥ ZONA_VERTICAL ???
+				bhs .Lelse2
+				@; MOVIMIENTO VERTICAL Y HORIZONTAL
+				mov r4, r0														@; R4 -> [matriz]
+				mov r6, r3														@; R6 -> índice
+				mov r3, #ESTE													@; R3 -> dirección
+				bl cuenta_repeticiones
+				cmp r0, #SECUENCIA_MIN											@; HAY SECUENCIA?
+				movhs r0, #1													@; RESULTADO = 1 -> FIN PROGRAMA
+				bhs .Lend
+				mov r0, r4														@; R0 -> [matriz]
+				mov r3, #SUR
+				bl cuenta_repeticiones
+				cmp r0, #SECUENCIA_MIN											@; HAY SECUENCIA?
+				movhs r0, #1													@; RESULTADO = 1 -> FIN PROGRAMA
+				bhs .Lend
+				mov r0, r4														@; R0 -> [matriz]
+				mov r3, r6														@; R3 -> índice
+			.Lendif1:
+			add r3, #1															@; índice++
+			add r2, #1															@; j++
+			cmp r2, #COLUMNS													@; j < COLUMNS ?
+			blo .Lfor2
+		.Lendfor2:
+			add r1, #1															@; i++
+			cmp r1, #ROWS														@; i < ROWS?
+			blo .Lfor1
+	.Lendfor1:
+	mov r0, #0																	@; FIN DEL RECORRIDO -> RESULTADO = 0 -> FIN PROGRAMA
+	.Lend:
 		
 	pop {r1 - r6, pc}
 
