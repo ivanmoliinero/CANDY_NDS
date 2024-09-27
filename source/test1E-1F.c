@@ -9,7 +9,7 @@ char matrix[ROWS][COLUMNS];		// matriz global de juego
 /* ---------------------------------------------------------------- */
 /* candy1_main.c : función principal main() para test de tarea 1E 	*/
 /* ---------------------------------------------------------------- */
-#define NUMTESTS_E 27
+#define NUMTESTS_E 32
 // Estructura de organización de tests cambiada para poder añadir comentarios sobre el objetivo de cada test (para mejor análisis).
 typedef struct 
 {
@@ -20,6 +20,12 @@ typedef struct
 	short resp;											// Respuesta esperada del test.
 } testing_struct;
 
+/* 
+ * Para testear estas rutinas de la pràctica, se pretende emparejar todos los tipos posibles de elementos afectados con todas las direcciones, para comprobar que realiza correctamente
+ * los filtros de máscara necesarios y todas las comprobaciones de contabilización. También se debe testear el tipo de final, si se devuelve más de un elemento, y si se cuentan elementos
+ * iguales con misma gelatina (descritos como "diferentes" en los tests). Cada una de estas variables tiene dos valores, los cuales deben aparecer por lo menos una vez en todos los tests
+ * en los tests de cada dirección (no hace falta combinar todos con todos, puesto que se estarían probando las mismas funcionalidades de más y el número de tests se puede llegar a disparar
+ */
 testing_struct tests[] =								/* ELEMENTO AFECTADO --------- DIRECCIÓN ----- TIPO DE FINAL --------- OUT OF BOUNDS ------- RETURN > 1? ------ CONTADOS DIFERENTES? */
 {
 	{4, 0, 2, 0, 1},									// Sobre gelatina simple, 	   hacia el este,  final por no repetición.
@@ -40,23 +46,20 @@ testing_struct tests[] =								/* ELEMENTO AFECTADO --------- DIRECCIÓN ----- T
 	{6, 2, 6, 1, 3},									// Sobre hueco, 		  	   hacia el sur,   final por out of bounds (fila = ROWS)	   (más de un elemento).
 	{7, 6, 0, 1, 7},									// Sobre bloque sólido,   	   hacia el sur,   final por no repetición 					   (más de un elemento)	 (elementos diferentes).
 	{7, 0, 8, 0, 8},									// Sobre gelatina vacía,       hacia el este,  final por no repetición					   (más de un elemento)  (elementos diferentes).
+	{7, 6, 6, 3, 7},									// Sobre bloque sólido, 	   hacia el norte, final por out of bounds (fila < 0)   	   (más de un elemento)  (elementos diferentes).
+	{7, 7, 8, 3, 8},									// Sobre casilla vacía, 	   hacia el norte, final por no repetición 					   (más de un elemento).
+	{7, 7, 8, 2, 8},									// Sobre casilla vacía,		   hacia el oeste, final por out of bounds (col < 0)		   (más de un elemento)  (elementos diferentes).
 	{8, 1, 5, 0, 2},									// Sobre elemento básico, 	   hacia el este,  final por no repetición 					   (más de un elemento)  (elementos diferentes).
 	{8, 0, 8, 1, 1},									// Sobre elemento básico, 	   hacia el sur,   final por out of bounds (fila = ROWS)	
 	{8, 0, 0, 0, 9},									// Sobre hueco, 		       hacia el este,  final por out of bounds (fila = ROWS)	   (más de un elemento).
 	{8, 5, 3, 0, 4},									// Sobre bloque sólido,   	   hacia el este,  final por out of bounds (col = COLUMNS)	   (más de un elemento)	 (elementos diferentes).
 	{8, 2, 0, 2, 3},									// Sobre hueco, 		  	   hacia el oeste, final por out of bounds (col < 0)     	   (más de un elemento)
+	{8, 1, 8, 2, 2},									// Sobre bloque sólido,        hacia el oeste, final por out of bounds (col < 0)   		   (más de un elemento).
 	{9, 0, 0, 0, 9},									// Sobre gelatina doble,  	   hacia el este,  final por out of bounds (fila = ROWS) 	   (más de un elemento)  (elementos diferentes).
 	{9, 4, 3, 2, 3},									// Sobre gelatina doble,  	   hacia el oeste, final por no repetición					   (más de un elemento)  (elementos diferentes).
 	{9, 3, 8, 1, 1},									// Sobre gelatina doble vacía, hacia el sur,   final por out of bounds (fila = ROWS).													
-	{11, 0, 8, 3, 9}									// Sobre gelatina vacía,	   hacia el norte, final por out of bounds (col < 0)		   (más de un elemento)  (elementos diferentes).				
-														
-														
-														// Sobre hueco,     		   hacia el norte, 
-														// Sobre bloque sólido, 	   hacia el norte,
-														
-
-
-
+	{11, 0, 8, 3, 9},									// Sobre gelatina vacía,	   hacia el norte, final por out of bounds (col < 0)		   (más de un elemento)  (elementos diferentes).				
+	{11, 3, 5, 3, 3}									// Sobre hueco,     		   hacia el norte, final por no repetición					   (más de un elemento). 													
 };
 
 #define NUMTESTS_F 2
@@ -101,6 +104,17 @@ int main(void)
 			ntest++;				// siguiente test
 			if ((ntest < NUMTESTS_E) && (tests[ntest].nmap != level))
 			{				// si número de mapa del siguiente test diferente
+				level = tests[ntest].nmap;		// del número de mapa actual,
+				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+				copia_matriz(matrix, mapas[level]);
+				escribe_matriz_testing(matrix);
+			}
+		}
+		else if(keysHeld() & KEY_B) // si pulsa 'B'
+		{
+			if(ntest > 0) ntest--;  // test anterior (si no es el primero).
+			if (tests[ntest].nmap != level) // En este caso no hace falta comprobar si el número de tests es el último.
+			{				// si número de mapa del anterior test diferente
 				level = tests[ntest].nmap;		// del número de mapa actual,
 				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
 				copia_matriz(matrix, mapas[level]);
