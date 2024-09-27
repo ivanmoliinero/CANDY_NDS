@@ -2,8 +2,7 @@
 @;=== candy1_comb.s: rutinas para detectar y sugerir combinaciones    ===
 @;=                                                               								=
 @;=== Programador tarea 1G: eric.garcia@estudiants.urv.cat		      						  ===
-@;=== Programador tarea 1H: ivan.molinero@estudiants.urv.cat (genera_posiciones)			  ===
-@;===						javier.mejias@estudiants.urv.cat (detecta_orientacion)			  ===
+@;=== Programador tarea 1H: ivan.molinero@estudiants.urv.cat								  ===
 @;=                                                             	 							=
 
 GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
@@ -20,8 +19,6 @@ INI_VERT_ABAJO = 3																@; Códigos de orientación de las posibles po
 .text	
 		.align 2
 		.arm
-
-
 
 @;TAREA 1G;
 @; hay_combinacion(*matriz): rutina para detectar si existe, por lo menos, una

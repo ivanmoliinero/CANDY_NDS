@@ -518,7 +518,5 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
  *	return(0);					// nunca retornará del main
  *}
  */
- 
-
 
 
