@@ -149,7 +149,8 @@
 		.byte 2, 10, 10, 3, 10, 11, 19, 18, 0
 		.byte 0, 0, 8, 16, 16, 0, 8, 16, 0
 		
-	@; mapa 10: elementos básicos prefijados mas huecos (pensado para testear la caida vertical). 
+	@; MAPAS ESPECÍFICOS CREADOS POR PROG3 PARA TESTEAR SUS TAREAS	
+	@; mapa 10: elementos básicos prefijados mas elementos vacíos. (pensado para testear la caida vertical). 
 		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
 		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
 		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
@@ -160,17 +161,49 @@
 		.byte 1, 0, 3, 4, 5, 6, 1, 2, 3
 		.byte 1, 0, 3, 4, 5, 6, 1, 2, 3
 	
-	@; mapa 11: alguna combinacion disponible pero no secuencia aun (para probar sugiere_combinacion)
+	@; mapa 11: combinación [0, 1] con todo gelatinas simples vacías.
+		.byte 2, 3, 8, 8, 8, 8, 8, 8, 8
+		.byte 3, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 3, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
-		.byte 16, 8, 8, 4, 4, 3, 4, 8, 8
-		.byte 8, 8, 8, 8, 8, 4, 8, 8, 8
-		.byte 16, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 
+	@; mapa 12: combinación [0, 2] con todo lleno de elementos y gelatinas (simples y dobles) en la combinación.
+		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 10, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 4, 5, 6, 9, 2, 19
+		.byte 1, 2, 11, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
+		.byte 1, 18, 3, 4, 5, 6, 1, 2, 11
+		.byte 1, 2, 22, 14, 5, 6, 1, 2, 3
+		.byte 1, 2, 11, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 20, 5, 6, 17, 2, 3
+	
+	@; mapa 13: combinación [0, 3] con gelatinas simples vacías. Falsa [0, 3] con una gelatina vacía que hace imposible la combinación
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 3, 8, 8, 3, 8, 8
+		.byte 8, 8, 8, 3, 8, 8, 3, 8, 8
+		.byte 8, 8, 8, 8, 3, 8, 2, 3, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		
+	@; mapa 14: combinación [0, 5] con gelatinas simples vacías. Falsa [0, 5] con un bloque vacío que hace imposible la combinación.
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 3, 8, 8, 19, 8, 8
+		.byte 8, 8, 8, 0, 19, 8, 2, 11, 8
+		.byte 8, 8, 8, 3, 8, 8, 3, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 	@; etc.
 
 .end
