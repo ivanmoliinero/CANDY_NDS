@@ -130,33 +130,31 @@ elimina_secuencias:
 		bl marca_horizontales
 		bl marca_verticales
 		
-		mov r4, #0 																@; index -> 0
-		mov r2, #0 																@; i -> 0
+		mov r4, #0 																@; R4 -> index
+		mov r2, #0 																@; R2 -> i
 		.Lfor11:
-			mov r3, #0 															@; j -> 0
+			mov r3, #0 															@; R3 -> j
 			.Lfor12:
-			@; CUERPO DEL  BUCLE
-			ldrb r5, [r1, r4]													@; R5 -> matriz_marcas[i][j]
-			cmp r5, #0
-			beq .Lzero
-			
-			ldrb r6, [r0, r4]													@; Guardamos el valor de la matriz de juego en la posición actual
-			
-			tst r6, #GEL_MASK													@; Comprobamos si es gelatina doble
-			movne r6, #GELATINA													@; Si lo es movemos el valor 8(gelatina simple vacía)
-			bne .Lgelatina
-			
-			mov r6, #0															@; En caso de elemento básico o gelatina simple ponemos el valor 0
-			
-			.Lgelatina:
-			strb r6, [r0, r4]													@; Cargamos el valor en la matriz de juego
-			
-			@; INCREMENTOS Y CONTROL DE POSICIÓN
-			.Lzero:
-			add r4, #1															@; index++
-			add r3, #1															@; j++
-			cmp r3, #COLUMNS
-			blo .Lfor12
+				ldrb r5, [r1, r4]												@; R5 -> matriz_marcas[i][j]
+				cmp r5, #0
+				beq .Lzero
+				
+				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
+				
+				tst r6, #GEL_MASK												@; GELATINA DOBLE???
+				movne r6, #GELATINA												@; R6 -> 8(GELATINA VACÍA)
+				bne .Lgelatina
+				
+				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
+				
+				.Lgelatina:
+				strb r6, [r0, r4]												@; matriz_juego[i][j] -> R6
+				
+				.Lzero:
+				add r4, #1														@; index++
+				add r3, #1														@; j++
+				cmp r3, #COLUMNS
+				blo .Lfor12
 			.Lendfor12:
 			add r2, #1															@; i++
 			cmp r2, #ROWS
