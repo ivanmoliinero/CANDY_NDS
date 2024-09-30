@@ -172,7 +172,7 @@
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 
-	@; mapa 12: combinación [0, 2] con todo lleno de elementos y gelatinas (simples y dobles) en la combinación.
+	@; mapa 12: combinación [0, 2] con todo lleno de elementos y gelatinas (simples y dobles) en la combinación. HAY ALGUNOS HUECOS PARA FORZAR LA COMBINACIÓN.
 		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
 		.byte 1, 10, 3, 4, 5, 6, 1, 2, 3
 		.byte 1, 2, 3, 4, 5, 6, 9, 2, 19
@@ -180,7 +180,7 @@
 		.byte 1, 2, 3, 4, 5, 6, 1, 2, 3
 		.byte 1, 18, 3, 4, 5, 6, 1, 2, 11
 		.byte 1, 2, 22, 14, 5, 6, 1, 2, 3
-		.byte 1, 2, 11, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 8, 0, 5, 6, 1, 2, 3
 		.byte 1, 2, 3, 20, 5, 6, 17, 2, 3
 	
 	@; mapa 13: combinación [0, 3] con gelatinas simples vacías. Falsa [0, 3] con una gelatina vacía que hace imposible la combinación
@@ -201,6 +201,17 @@
 		.byte 8, 8, 8, 3, 8, 8, 19, 8, 8
 		.byte 8, 8, 8, 0, 19, 8, 2, 11, 8
 		.byte 8, 8, 8, 3, 8, 8, 3, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		
+	@; mapa 15: combinación [1, 0] con gelatinas simples vacías.
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 1, 3, 1, 9, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8

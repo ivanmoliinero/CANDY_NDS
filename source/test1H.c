@@ -3,7 +3,7 @@
 #include <time.h>
 #include "candy1_incl.h"
 
-#define NUM_TESTS 4
+#define NUM_TESTS 5
 
 char matrix[ROWS][COLUMNS];		// matriz global de juego
 unsigned char pos_sug[6];		// posiciones de una sugerencia de combinación
@@ -25,7 +25,8 @@ test_struct testing_blocks[] =
 	{11, {1, 0, 0, 1, 0, 2}},   		// Combinación [0, 1] y el hecho de ignorar las posiciones vacías.   
 	{12, {5, 6, 3, 6, 2, 6}},			// Combinación [0, 2] con todo lleno de elementos que no forman combinación y gelatinas simples y dobles.
 	{13, {7, 5, 6, 4, 6, 3}},			// Combinación [0, 3] con todo lleno de gelatinas simples vacías y con una falsa combinación con gelatina vacía.
-	{14, {7, 4, 6, 3, 6, 5}}			// Combinación [0, 5] con todo lleno de gelatinas simples vacías y con una falsa combinación con un elemento vacío.
+	{14, {7, 4, 6, 3, 6, 5}},			// Combinación [0, 5] con todo lleno de gelatinas simples vacías y con una falsa combinación con un elemento vacío.
+	{15, {4, 4, 6, 4, 7, 4}}			// Combinación [1, 0] con todo lleno de gelatinas simples vacía.
 };
 
 /* ---------------------------------------------------------------- */
