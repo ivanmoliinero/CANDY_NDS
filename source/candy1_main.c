@@ -90,24 +90,29 @@ int check_case_recombina_matriz(game_matrix_t base, game_matrix_t recombined) {
                 (count_each_type_base[(int)base_element])++;
                 (count_each_type_recombined[(int)recombined_element])++;
 
-                if (base_element != recombined_element)
+                if (base_element != recombined_element) {
                     return 0;
+                }
             }
             else {
 
                 if ((base_element & 0b11000) != (recombined_element & 0b11000)) // la gelatina no se mueve
+                {
                     return 0;
+                }
 
                 (count_each_type_base[(int)(base_element & ~0b11000)])++;
                 (count_each_type_recombined[(int)(recombined_element & ~0b11000)])++;
 
                 if (y >= 2) {
-                    if (cuenta_repeticiones(recombined, y, x, NORTE) >= 3) {
+                    unsigned char tmp = cuenta_repeticiones(recombined, y, x, NORTE);
+                    if (tmp >= 3) {
                         return 0;
                     }
                 }
                 if (x >= 2) {
-                    if (cuenta_repeticiones(recombined, y, x, OESTE) >= 3) {
+                    unsigned char tmp = cuenta_repeticiones(recombined, y, x, OESTE);
+                    if (tmp >= 3) {
                         return 0;
                     }
                 }
@@ -154,7 +159,6 @@ int main(void)
 
 	consoleDemoInit();			// inicialización de pantalla de texto
     printf("IM:correct: %u, wrong: %u\n", correct_cases, wrong_cases);
-    retardo(3);
 
     correct_cases = wrong_cases = 0;
     for (int lev = 0; lev < TOTAL_LEVELS; lev++) {
@@ -166,14 +170,16 @@ int main(void)
         if (check_case_recombina_matriz(initialized_matrix, recombined_matrix) == 1) {
             correct_cases++;
         }
-        else 
+        else {
             wrong_cases++;
+        }
     }
+
 
     // impresión del resultado del test de recombina_matriz
     consoleDemoInit();	
     printf("RM:correct: %u, wrong: %u\n", correct_cases, wrong_cases);
-    retardo(10); // 1s
+    retardo(30); // 1s
 
     consoleDemoInit();
     retardo(3);	// 0.3s

@@ -138,19 +138,85 @@
 		.byte 12,5,4,3,11,5,15,15,15
 		.byte 7,7,17,19,4,6,15,15,15
 
-	@; mapa 9: 
-		.byte 1, 1, 2, 1, 1, 2, 1, 1, 2
-		.byte 2, 2, 1, 2, 2, 1, 2, 2, 1
-		.byte 1, 1, 2, 1, 1, 2, 1, 1, 2
-		.byte 2, 2, 1, 2, 2, 1, 2, 2, 1
-		.byte 1, 1, 2, 1, 1, 2, 1, 1, 2
-		.byte 2, 2, 1, 2, 2, 1, 2, 2, 1
-		.byte 1, 1, 2, 1, 1, 2, 1, 1, 2
-		.byte 2, 2, 1, 2, 2, 1, 2, 2, 1
-		.byte 1, 1, 2, 1, 1, 2, 1, 1, 2
+	@; mapas de configuracion especificos para la funcion inicializa_matriz +++++++++++++++++++++++
+	@; mapa 9: elementos vacios -> posiciones aleatorias manteniendo códigos de gelatina 
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+		.byte 0, 8, 16, 0, 8, 16, 0, 8, 16
+
+	@; mapa 10: se colocan consecutivamente 2 bloques iguales (no hueco y no solido) i se deja un tercero aleatorio,
+	@ 	con el objetivo de verificar que la función no genere secuencias nuevas
+	@ Se debe tener en cuenta que cabe la posibilidad de que se generen secuencias en caso de que haya valores
+	@ definidos diferentes de huecos, bloques solidos o huecos, ya que el algoritmo tiene en cuenta comprovar las secuencias
+	@ "mirando hacia atras", és decir, teniendo cuidado de no formar secuencias únicamente con lo que el algoritmo ha generado anteriormente,
+	@ pero en caso de haber por exemplo -> 0, 4, 4 -> podria generarse un 4 perfectamente en el elemento aleatorio, ya que los cuatros posteriores
+	@ no estan contemplados. No hay problema ya que el algoritmo tiene en cuenta esta situación y la permite sin problema. Además puede interesarnos crear
+	@ secuencias forzadas al inicio de cada mapa para dar al usuario un par de secuencias que animen el inicio de nivel
+		.byte 1,  2,  3,  4,  5,  6,  6,  0,  6
+		.byte 1,  2,  3,  4,  5,  6,  6,  8,  6
+		.byte 0,  0,  0,  0,  0,  9,  9,  0,  9
+		.byte 1,  2,  3,  4,  5,  10, 10, 16, 10
+		.byte 1,  2,  3,  4,  5,  11, 11, 16, 11
+		.byte 8,  8,  8,  8,  8,  12, 12, 8,  12
+		.byte 1,  2,  3,  4,  5,  17, 17, 0,  17
+		.byte 1,  2,  3,  4,  5,  18, 18, 16, 18
+		.byte 16, 16, 16, 16, 16, 19, 19, 0,  19
+	
+	@; mapa 11: elementos tales como {huecos, solidos, no vacios}, no deben ser alterados
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
+		.byte 7, 15, 1, 2, 3, 4, 18, 23, 12
 
 
-	@; etc.
+	@; mapas de configuracion especificos para la funcion recombina_elementos +++++++++++++++++++++++
+	@; mapa 12: solidos, huecos, gelatinas -> no deben moverse
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+		.byte 7, 15, 0, 8, 16, 7, 15, 16, 8
+
+	@; mapa 13: se fuerza un mapa en el que se inicia con secuencias, pero dejando la posibilidad
+	@ 	de que exista un estado recombinable del mapa que no las genere, de tal forma que se verifica
+	@ 	que la funcion no genere secuencias
+		.byte 15, 15, 15, 1,  1,  1,  2,  15, 15
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 3,  15, 15, 15, 15, 15, 15, 15, 15
+		.byte 20, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 20, 15, 15, 15, 15, 15, 15, 15, 22
+		.byte 20, 15, 15, 15, 15, 15, 15, 15, 6
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 22
+		.byte 15, 15, 15, 6,  9,  9,  9,  15, 22
+
+	@; mapa 14: se fuerza un mapa en el que se inicia con secuencias, pero dejando la posibilidad
+	@ 	de que exista un estado recombinable del mapa que no las genere, de tal forma que se verifica
+	@ 	que la funcion no genere secuencias
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 15, 15, 10, 15, 15, 15, 15, 15, 15
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 15, 15, 1, 15, 15, 15, 15, 15, 15
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 11, 10, 10, 15, 15, 15, 15, 15, 15
 
 
 

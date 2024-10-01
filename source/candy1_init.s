@@ -1,8 +1,8 @@
 ﻿@;=                                                          	     	=
 @;=== candy1_init.s: rutinas para inicializar la matriz de juego	  ===
 @;=                                                           	    	=
-@;=== Programador tarea 1A: xxx.xxx@estudiants.urv.cat				  ===
-@;=== Programador tarea 1B: yyy.yyy@estudiants.urv.cat				  ===
+@;=== Programador tarea 1A: javimejias.mejias@estudiants.urv.cat		===
+@;=== Programador tarea 1B: javimejias.mejias@estudiants.urv.cat		===
 @;=                                                       	        	=
 
 
@@ -131,7 +131,7 @@ inicializa_matriz:
 				cmp r1, #2
 				blo .L_if_rows_2_end
 				@ {
-					@ call cuenta_repeticiones(game_matrix, r1, r2, 3) >= 3)
+					@ call cuenta_repeticiones(game_matrix, r1, r2, 3))
 					mov r0, r5
 					mov r3, #NORTE @ orientation = North
 					
@@ -151,7 +151,7 @@ inicializa_matriz:
 				cmp r2, #2
 				blo .L_if_cols_2_end
 				@ {
-					@ call cuenta_repeticiones(game_matrix, r1, r2, 2) >= 3)
+					@ call cuenta_repeticiones(game_matrix, r1, r2, 2))
 					mov r0, r5
 					mov r3, #OESTE @ orientation = West
 					
@@ -264,7 +264,7 @@ recombina_elementos:
 				@ mvn r8, r8
 				@
 				@ como resulta en el mismo numero de operaciones que las instrucciones actuales del código
-				@ no se ha implementado
+				@ 	no se ha implementado
 				@ intento de optimizacion (end)   ----
 				cmp r8, #BLOQUE_SOLIDO
 				beq .L_if_to_0
@@ -342,7 +342,7 @@ recombina_elementos:
 				@ 	se decrementa en 1 el contador
 				@ 3. El proceso de seleccion del elemento de la mat_recomb1 és por defecto aleaorio,
 				@ 	en caso de que el contador sea 0, no será este el proceso de seleccion.
-				@ 4. Proceso de selección determinista. Este tiene como objectivo determinar si es posible
+				@ 4. Proceso de selección determinista. Este tiene como objetivo determinar si es posible
 				@ 	la inserción de algún elemento de mat_recomb1, en la posició actual para mat_recomb2.
 				@ 	Para ello se detecta que direcciones (norte, oeste), pueden provocar una secuencia con la inserción
 				@ 	del nuevo elemento.
@@ -510,6 +510,7 @@ recombina_elementos:
 								add r9, r6, r7
 								sub r9, #COLUMNS
 								ldrb r9, [r9] @ r9 = mat_recomb2[r1 - 1][r2]
+								and r9, #MASCARA_QUITAR_GELATINA
 							@ }
 
 						.L_if_rows_2_end3:
@@ -536,6 +537,7 @@ recombina_elementos:
 								add r10, r6, r7
 								sub r10, #1
 								ldrb r10, [r10] @ r10 = mat_recomb2[r1][r2 - 1]
+								and r10, #MASCARA_QUITAR_GELATINA
 							@ }
 						.L_if_cols_2_end3:
 						@ }
