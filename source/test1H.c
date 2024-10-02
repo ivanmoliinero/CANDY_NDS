@@ -3,7 +3,7 @@
 #include <time.h>
 #include "candy1_incl.h"
 
-#define NUM_TESTS 5
+#define NUM_TESTS 11
 
 char matrix[ROWS][COLUMNS];		// matriz global de juego
 unsigned char pos_sug[6];		// posiciones de una sugerencia de combinación
@@ -22,11 +22,17 @@ typedef struct
 } test_struct;
 test_struct testing_blocks[] = 
 {
-	{11, {1, 0, 0, 1, 0, 2}},   		// Combinación [0, 1] y el hecho de ignorar las posiciones vacías.   
+	{11, {1, 0, 0, 1, 0, 2}},   		// Combinación [0, 1] al principio de la matriz y el hecho de ignorar las posiciones vacías.   
 	{12, {5, 6, 3, 6, 2, 6}},			// Combinación [0, 2] con todo lleno de elementos que no forman combinación y gelatinas simples y dobles.
 	{13, {7, 5, 6, 4, 6, 3}},			// Combinación [0, 3] con todo lleno de gelatinas simples vacías y con una falsa combinación con gelatina vacía.
 	{14, {7, 4, 6, 3, 6, 5}},			// Combinación [0, 5] con todo lleno de gelatinas simples vacías y con una falsa combinación con un elemento vacío.
-	{15, {4, 4, 6, 4, 7, 4}}			// Combinación [1, 0] con todo lleno de gelatinas simples vacía.
+	{15, {4, 4, 6, 4, 7, 4}},			// Combinación [1, 0] con todo lleno de gelatinas simples vacía.
+	{16, {3, 3, 4, 4, 4, 5}},			// Combinación [1, 1] con diferentes tipos de gelatina en la combinación.
+	{17, {3, 7, 4, 6, 4, 5}},			// Combinación [1, 3] con una falsa combinación con una secuencia ya colocada.
+	{18, {7, 7, 8, 6, 8, 8}},			// Combinación [1, 5] al final de la matriz.
+	{19, {2, 5, 3, 4, 4, 4}},			// Combinación [2, 0] con falsa combinación del mismo tipo no permitida por un bloque sólido.
+	{20, {7, 4, 6, 3, 5, 3}},			// Combinación [2, 2] con falsa combinación del mismo tipo no permitida por un bloque sólido.
+	{21, {5, 7, 5, 5, 5, 4}}			// Combinación [2, 3] con elementos con gelatinas diversas (probar que no se modifica la matriz final).
 };
 
 /* ---------------------------------------------------------------- */
@@ -54,19 +60,19 @@ int main()
 		{
 			posiciones_correctas = pos_sug[i] == testing_blocks[num_test].pre_pos_sug[i];
 			if(posiciones_correctas) i++;			// si las posiciones son iguales, continuar con la búsqueda.
-		} while (posiciones_correctas);
+		} while (posiciones_correctas && i < 6);
 		oculta_elementos(matrix, pos_sug);
 		escribe_matriz_testing(matrix);
 		if (posiciones_correctas)
-			printf("\x1b[38m\x1b[2;0H  prueba superada con éxito");
+			printf("\x1b[38m\x1b[2;0H  prueba superada con exito");
 		else
 			printf("\x1b[38m\x1b[2;0H  prueba NO superada");
 			
-		printf("\x1b[39m\x1b[3;19H (pulse A/B)");
+		printf("\x1b[39m\x1b[3;18H (pulse A/B/X)");
 		do
 		{	swiWaitForVBlank();
-			scanKeys();					// esperar pulsación tecla 'A' o 'B'
-		} while (!(keysHeld() & (KEY_A | KEY_B)));
+			scanKeys();					// esperar pulsación tecla 'A' o 'B' o 'X'
+		} while (!(keysHeld() & (KEY_A | KEY_B | KEY_X)));
 		if (keysHeld() & KEY_A)			// si se pulsa la tecla 'A' ...
 		{
 			num_test++;					// ... siguiente test (si lo hay)
@@ -80,13 +86,19 @@ int main()
 		}
 		else if (keysHeld() & KEY_B)  		// si se pulsa la tecla 'B' ...
 		{
-			if (num_test > 0) num_test--;	// ... y el test actual no era el primero
+			if (num_test > 0) num_test--;	// ... y el test actual no era el primero, retroceder un test.
 			level = testing_blocks[num_test].n_map;
 			printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
 			copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
 			escribe_matriz_testing(matrix);
 		}
-		printf("\x1b[3;0H                               ");
+		else if (keysHeld() & KEY_X) 		// si se pulsa la tecla 'X' ...
+		{									// ... mantener número de test y actualizar la matriz en pantalla.
+			copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
+			escribe_matriz_testing(matrix);
+		}
+		printf("\x1b[3;0H                                ");
+		printf("\x1b[38m\x1b[2;0H                           ");
 		retardo(3);
 	} while (num_test < NUM_TESTS);
 	printf("\x1b[38m\x1b[5;19H (fin tests)");

@@ -54,6 +54,24 @@ hay_combinacion:
 @;		R0 = dirección base de la matriz de juego
 @;		R1 = dirección del vector de posiciones (unsigned char *), donde se
 @;				guardarán las coordenadas (x1,y1,x2,y2,x3,y3), consecutivamente.
+
+@; !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+@; ANOTACIÓN DEL PROGRAMADOR: A la hora de hacer el swap, también se intercambian 
+@; los tipos de gelatina de posición. Esto es debido a tres razones:
+@;		1.-Los algoritmos que se llaman para comprobar si hay secuencia después
+@;		   del intercambio no tienen en cuenta el tipo de gelatina, solo el tipo
+@;		   de elemento, por lo tanto seria un trabajo innecesario no intercambiar
+@;		   los bits de gelatina.
+@;		2.-Tal y como está implementado, el swap se realiza con dos operaciones.
+@;		   El filtro de los bits de gelatina supondría realizar operaciones 
+@;		   innecesarias que, como ya se ha comentado, no harían que el programa
+@;		   funcionarà mejor de lo que ya lo hace (de hecho sería menos eficiente).
+@;		3.-La operación realizada es un swap TEMPORAL, es decir, los elementos con
+@;		   sus respectivas máscaras son recolocados en sus posiciones iniciales
+@;		   una vez realizadas las comprobaciones necesarias. Por tanto, el estado
+@;		   de la matriz NO SE VERÁ ERRONIAMENTE ALTERADO.
+@; !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 	.global sugiere_combinacion
 sugiere_combinacion:
 		push {r0, r2 - r10, lr}																	@; Por R1 se devuelve el vector modificado (por referencia), no hay que hacer push a la pila.

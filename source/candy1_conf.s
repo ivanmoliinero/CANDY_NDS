@@ -161,7 +161,7 @@
 		.byte 1, 0, 3, 4, 5, 6, 1, 2, 3
 		.byte 1, 0, 3, 4, 5, 6, 1, 2, 3
 	
-	@; mapa 11: combinación [0, 1] con todo gelatinas simples vacías.
+	@; mapa 11: combinación [0, 1] con todo gelatinas simples vacías al principio de la matriz.
 		.byte 2, 3, 8, 8, 8, 8, 8, 8, 8
 		.byte 3, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 3, 8, 8, 8, 8, 8, 8, 8, 8
@@ -215,6 +215,74 @@
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
 		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		
+	@; mapa 16: combinación [1, 1] con diferentes tipos de gelatina.
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 12, 2, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 4, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 20, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		
+	@; mapa 17: combinación [1, 3] con alguna falsa combinación con una secuencia ya colocada.
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 3, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 3, 8
+		.byte 8, 8, 8, 8, 3, 8, 3, 3, 8
+		.byte 8, 8, 8, 8, 3, 8, 8, 8, 8
+		.byte 8, 8, 8, 3, 2, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		
+	@; mapa 18: combinación [1, 5] al final de la matriz.
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 4
+		.byte 8, 8, 8, 8, 8, 8, 8, 4, 5
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 4
+		
+	@; mapa 19: combinación [2, 0] con una falsa combinación del mismo tipo no permitida por un bloque sólido.
+		.byte 8, 8, 7, 2, 2, 8, 8, 8, 8
+		.byte 8, 8, 2, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 4, 11, 3, 8, 8, 8, 8
+		.byte 8, 8, 3, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		
+	@; mapa 20: combinación [2, 2] con una falsa combinación del mismo tipo no permitida por un hueco.
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 6, 14, 3, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 22, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 6, 6, 15, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 14, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		
+	@; mapa 21: combinación [2, 3] con una matriz llena de elementos con gelatina para probar que la matriz vuelve
+	@; a su estado original aunque se intercambien los bits de gelatina con los elementos.
+		.byte 1, 2, 11, 12, 5, 6, 1, 2, 1
+		.byte 9, 10, 3, 4, 13, 14, 1, 2, 19
+		.byte 1, 18, 19, 4, 5, 6, 1, 10, 3
+		.byte 17, 2, 3, 20, 21, 14, 9, 2, 3
+		.byte 9, 18, 11, 4, 5, 6, 1, 2, 3
+		.byte 1, 2, 3, 20, 21, 22, 1, 18, 3
+		.byte 17, 10, 3, 12, 13, 5, 9, 2, 3
+		.byte 17, 10, 19, 4, 21, 14, 1, 2, 11
+		.byte 9, 2, 3, 20, 5, 13, 1, 2, 3
+			
 	@; etc.
 
 .end
