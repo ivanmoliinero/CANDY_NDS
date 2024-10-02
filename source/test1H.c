@@ -3,7 +3,7 @@
 #include <time.h>
 #include "candy1_incl.h"
 
-#define NUM_TESTS 11
+#define NUM_TESTS 16
 
 char matrix[ROWS][COLUMNS];		// matriz global de juego
 unsigned char pos_sug[6];		// posiciones de una sugerencia de combinación
@@ -32,7 +32,12 @@ test_struct testing_blocks[] =
 	{18, {7, 7, 8, 6, 8, 8}},			// Combinación [1, 5] al final de la matriz.
 	{19, {2, 5, 3, 4, 4, 4}},			// Combinación [2, 0] con falsa combinación del mismo tipo no permitida por un bloque sólido.
 	{20, {7, 4, 6, 3, 5, 3}},			// Combinación [2, 2] con falsa combinación del mismo tipo no permitida por un bloque sólido.
-	{21, {5, 7, 5, 5, 5, 4}}			// Combinación [2, 3] con elementos con gelatinas diversas (probar que no se modifica la matriz final).
+	{21, {5, 7, 5, 5, 5, 4}},			// Combinación [2, 3] con elementos con gelatinas diversas (probar que no se modifica la matriz final).
+	{22, {4, 6, 3, 5, 5, 5}},			// Combinación [2, 4] con una falsa combinación que es una sugerencia que recorre los límites de la matriz.
+	{23, {0, 7, 1, 8, 2, 8}},			// Combinación [3, 0] en esquina inferior izquierda.
+	{24, {8, 0, 8, 2, 8, 3}},			// Combinación [3, 1] en esquina superior derecha.
+	{25, {2, 0, 1, 1, 0, 1}},			// Combinación [3, 2] con matriz llena de gelatinas dobles vacías.
+	{26, {4, 3, 3, 4, 5, 4}}			// Combinación [3, 4] con matriz llena de posiciones vacías sin gelatina (elementos vacíos).
 };
 
 /* ---------------------------------------------------------------- */
@@ -45,12 +50,11 @@ int main()
 	unsigned char posiciones_correctas;						// variable para controlar que las posiciones generadas son las esperadas.
 	unsigned char i;										// variable para recorrer los vectores de posiciones sugeridas (resultante y esperado)
 	
-	copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
-	escribe_matriz_testing(matrix);
-	
 	consoleDemoInit();			// inicialización de pantalla de texto
 	printf("candyNDS (prueba tarea 1H)\n");
 	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
+	copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
+	escribe_matriz_testing(matrix);
 
 	do							// bucle principal de pruebas
 	{
@@ -61,8 +65,6 @@ int main()
 			posiciones_correctas = pos_sug[i] == testing_blocks[num_test].pre_pos_sug[i];
 			if(posiciones_correctas) i++;			// si las posiciones son iguales, continuar con la búsqueda.
 		} while (posiciones_correctas && i < 6);
-		oculta_elementos(matrix, pos_sug);
-		escribe_matriz_testing(matrix);
 		if (posiciones_correctas)
 			printf("\x1b[38m\x1b[2;0H  prueba superada con exito");
 		else
