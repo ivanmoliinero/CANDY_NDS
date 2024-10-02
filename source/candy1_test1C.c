@@ -9,7 +9,7 @@
 #include "candy1_incl.h"
 
 // NÚMERO DE MAPAS PARA TESTING
-#define MAX_VAL 11
+#define MAX_VAL 22
 
 char matrix[ROWS][COLUMNS];		// matriz global de juego
 

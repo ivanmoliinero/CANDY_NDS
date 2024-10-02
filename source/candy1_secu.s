@@ -38,7 +38,7 @@ hay_secuencia:
 	.Lfor1:
 		mov r2, #0 																@; R2 -> j
 		.Lfor2:
-			ldrb r5, [r0, r3]
+			ldrb r5, [r0, r3]													@; R5 -> matriz_juego[i][j]
 			tst r5, #BLOCK_MASK													@; BLOQUE VACÍO?
 			beq .Lendif1
 						
@@ -46,64 +46,67 @@ hay_secuencia:
 			tst r6, #BLOCK_MASK													@; BLOQUE SÓLIDO O HUECO?
 			beq .Lendif1
 			.Lif1:
-				cmp r1, #HORIZONTAL_ZONE										@; i ≥ ZONA_HORIZONTAL ???
+				cmp r1, #HORIZONTAL_ZONE										@; i < ZONA HORIZONTAL ???
 				blo .Lelse1
 			.Lthen1:
 				.Lif2:
-					cmp r2, #VERTICAL_ZONE										@; j ≥ ZONA_VERTICAL ???
+					cmp r2, #VERTICAL_ZONE										@; j < ZONA VERTICAL ???
 					bhs .Lendif1 												@; NO HAY MOVIMIENTO
 				.Lthen2:
+				
 					@; MOVIMIENTO HORIZONTAL
-					mov r4, r0													@; R4 -> [matriz]
+					mov r4, r0													@; R4 -> [matriz_juego]
 					mov r6, r3													@; R6 -> índice
 					mov r3, #ESTE												@; R3 -> dirección
 					bl cuenta_repeticiones
-					cmp r0, #SECUENCIA_MIN										@; HAY SECUENCIA?
+					cmp r0, #SECUENCIA_MIN										@; HAY SECUENCIA ???
 					movhs r0, #1												@; RESULTADO = 1 -> FIN PROGRAMA
 					bhs .Lend
-					mov r0, r4													@; R0 -> [matriz]
+					mov r0, r4													@; R0 -> [matriz_juego]
 					mov r3, r6													@; R3 -> índice
 					b .Lendif1
 				.Lelse2:
+				
 					@; MOVIMIENTO VERTICAL
-					mov r4, r0													@; R4 -> [matriz]
+					mov r4, r0													@; R4 -> [matriz_juego]
 					mov r6, r3													@; R6 -> índice
 					mov r3, #SUR												@; R3 -> dirección
 					bl cuenta_repeticiones
-					cmp r0, #SECUENCIA_MIN										@; HAY SECUENCIA?
+					cmp r0, #SECUENCIA_MIN										@; HAY SECUENCIA ???
 					movhs r0, #1												@; RESULTADO = 1 -> FIN PROGRAMA
 					bhs .Lend
-					mov r0, r4													@; R0 -> [matriz]
+					mov r0, r4													@; R0 -> [matriz_juego]
 					mov r3, r6													@; R3 -> índice
 					b .Lendif1
 				.Lendif2:
 			.Lelse1:
-				cmp r2, #VERTICAL_ZONE											@; j ≥ ZONA_VERTICAL ???
+				cmp r2, #VERTICAL_ZONE											@; j ≥ ZONA VERTICAL ???
 				bhs .Lelse2
+				
 				@; MOVIMIENTO VERTICAL Y HORIZONTAL
-				mov r4, r0														@; R4 -> [matriz]
+				mov r4, r0														@; R4 -> [matriz_juego]
 				mov r6, r3														@; R6 -> índice
 				mov r3, #ESTE													@; R3 -> dirección
 				bl cuenta_repeticiones
 				cmp r0, #SECUENCIA_MIN											@; HAY SECUENCIA?
 				movhs r0, #1													@; RESULTADO = 1 -> FIN PROGRAMA
 				bhs .Lend
-				mov r0, r4														@; R0 -> [matriz]
-				mov r3, #SUR
+				mov r0, r4														@; R0 -> [matriz_juego]
+				mov r3, #SUR													@; R3 -> dirección
 				bl cuenta_repeticiones
-				cmp r0, #SECUENCIA_MIN											@; HAY SECUENCIA?
+				cmp r0, #SECUENCIA_MIN											@; HAY SECUENCIA ???
 				movhs r0, #1													@; RESULTADO = 1 -> FIN PROGRAMA
 				bhs .Lend
-				mov r0, r4														@; R0 -> [matriz]
+				mov r0, r4														@; R0 -> [matriz_juego]
 				mov r3, r6														@; R3 -> índice
 			.Lendif1:
 			add r3, #1															@; índice++
 			add r2, #1															@; j++
-			cmp r2, #COLUMNS													@; j < COLUMNS ?
+			cmp r2, #COLUMNS													@; j < COLUMNS ???
 			blo .Lfor2
 		.Lendfor2:
 			add r1, #1															@; i++
-			cmp r1, #ROWS														@; i < ROWS?
+			cmp r1, #ROWS														@; i < ROWS ???
 			blo .Lfor1
 	.Lendfor1:
 	mov r0, #0																	@; FIN DEL RECORRIDO -> RESULTADO = 0 -> FIN PROGRAMA
@@ -126,22 +129,31 @@ hay_secuencia:
 elimina_secuencias:
 		push {r0 - r6, lr}
 		
+		@;BUCLE PARA INICIALIZAR MATRIZ DE MARCAS
+		mov r2, #0																@; R2 -> valor inicial
+		mov r4, #0																@; R4 -> índice
+		.Linicializa_marcas:	
+		strb r2, [r1, r4]														@; matriz_juego[i][j] -> R2
+		add r4, #1																@; index++
+		cmp r4, #MAX_ELEM														@; índice < índice_max ???														
+		blo .Linicializa_marcas
+		
 		@; LLAMADA A LAS RUTINAS DE SOPORTE
 		bl marca_horizontales
 		bl marca_verticales
 		
 		mov r4, #0 																@; R4 -> index
-		mov r2, #0 																@; R2 -> i
+		mov r2, #0 																@; R2 -> índice
 		.Lfor11:
 			mov r3, #0 															@; R3 -> j
 			.Lfor12:
 				ldrb r5, [r1, r4]												@; R5 -> matriz_marcas[i][j]
-				cmp r5, #0
+				cmp r5, #0														@; matriz_marcas[i][j] != 0 ???
 				beq .Lzero
 				
 				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
 				
-				tst r6, #GEL_MASK												@; GELATINA DOBLE???
+				tst r6, #GEL_MASK												@; GELATINA DOBLE ???
 				movne r6, #GELATINA												@; R6 -> 8(GELATINA VACÍA)
 				bne .Lgelatina
 				
@@ -151,13 +163,13 @@ elimina_secuencias:
 				strb r6, [r0, r4]												@; matriz_juego[i][j] -> R6
 				
 				.Lzero:
-				add r4, #1														@; index++
+				add r4, #1														@; índice++
 				add r3, #1														@; j++
-				cmp r3, #COLUMNS
+				cmp r3, #COLUMNS												@; j < COLUMNS ???
 				blo .Lfor12
 			.Lendfor12:
 			add r2, #1															@; i++
-			cmp r2, #ROWS
+			cmp r2, #ROWS														@; i < ROWS ???
 			blo .Lfor11
 		.Lendfor11:
 		
@@ -183,73 +195,75 @@ elimina_secuencias:
 marca_horizontales:
 		push {r0 - r8, lr}
 		
-		mov r8, #1																@; id -> 1
-		mov r4, #0 																@; index -> 0
-		mov r2, #0 																@; i -> 0
+		mov r8, #1																@; R8 -> id
+		mov r4, #0 																@; R4 -> índice
+		mov r2, #0 																@; R2 -> i
 		.Lfor3:
-			mov r3, #0 															@; j -> 0
+			mov r3, #0 															@; R3 -> j
 			.Lfor4:
-				ldrb r5, [r0, r4]												@; R5 -> mat[i][j]
+				ldrb r5, [r0, r4]												@; R5 -> matriz_juego[i][j]
 				
-				tst r5, #BLOCK_MASK												@; Comprovamos si es un bloque de tipo vacio mediante la máscara
+				tst r5, #BLOCK_MASK												@; BLOQUE VACÍO?
 				beq .Lendif3
 				
-				mvn r6, r5														@; Negamos el valor para poder hacer uso de la misma máscara
-				tst r6, #BLOCK_MASK												@; Comprovamos si es un bloque sólido o un hueco
+				mvn r6, r5														@; R6 -> ~R5
+				tst r6, #BLOCK_MASK												@; BLOQUE SÓLIDO O HUECO?
 				beq .Lendif3
 				
 				.Lif3:
-				cmp r3, #VERTICAL_ZONE											@; Comprovamos la posicion para evitar la zona vertical
-				bhs .Lendif3
-				.Lthen3:
-				mov r6, r0														@; Guardamos las direcciones de las matrices
-				mov r7, r1
-				mov r1, r2														@; Preparamos los parámetros para la llamada a la función
-				mov r2, r3
-				mov r3, #ESTE
-				bl cuenta_repeticiones
-				@; EVALUAR CONDICIONALES PARA GUARDAR VALORES EN LA MATRIZ DE MARCAS
-				cmp r0, #SECUENCIA_MIN
-				movhs r5, r0													@; Recuperamos los parámetros en sus posiciones originales
-				mov r0, r6
-				mov r3, r2
-				mov r2, r1
-				mov r1, r7
-				blo .Lendif3
-				@; BUCLE PARA IMPRIMIR EN LA MATRIZ TEMPORAL LA SECUENCIA
-				mov r6, #0
-				.Lfor5:
-					strb r8, [r1, r4]											@; Actualizamos recorrido de la matriz (filas y columnas) a medida que se guarda la información
-					add r4, #1
+					cmp r3, #VERTICAL_ZONE										@; j ≥ ZONA VERTICAL ???
+					bhs .Lendif3
+					.Lthen3:
+					mov r6, r0													@; R6 -> [matriz_juego]
+					mov r7, r1													@; R7 -> [matriz_marcas]
+					mov r1, r2													@; R1 -> i
+					mov r2, r3													@; R2 -> j
+					mov r3, #ESTE												@; R3 -> dirección
+					bl cuenta_repeticiones
 					
-					add r3, #1													
-					cmp r3, #COLUMNS
-					blo .Lcontinue												@; En caso de no tener que incrementar el número de fila continuamos
+					@; EVALUAR CONDICIONALES PARA GUARDAR VALORES EN LA MATRIZ DE MARCAS
+					cmp r0, #SECUENCIA_MIN										@; R0 ≥ 3 ???
+					movhs r5, r0												@; R5 -> secuencia
+					mov r0, r6													@; R0 -> [matriz_juego]
+					mov r3, r2													@; R3 -> j
+					mov r2, r1													@; R2 -> i
+					mov r1, r7													@; R1 -> [matriz_marcas]
+					blo .Lendif3
 					
-					add r2, #1													
-					cmp r2, #ROWS
-					movlo r3, #0 
-					bhs .Lendfor3
-					
-					.Lcontinue:
-					add r6, #1
-					cmp r6, r5
-					blo .Lfor5
-				.Lendfor5:
-				add r8, #1
-				b .Lfor4
+					@; BUCLE PARA IMPRIMIR EN LA MATRIZ TEMPORAL LA SECUENCIA
+					mov r6, #0													@;  R6 -> índice_temporal
+					.Lfor5:
+						strb r8, [r1, r4]										@; matriz_marcas[i][j] -> id
+						add r4, #1												@; índice++
+						
+						add r3, #1												@; j++
+						cmp r3, #COLUMNS										@; j < COLUMNS ???
+						blo .Lcontinue												
+						
+						add r2, #1												@; i++		
+						cmp r2, #ROWS											@; i < ROWS ???
+						movlo r3, #0 
+						bhs .Lendfor3
+						
+						.Lcontinue:
+						add r6, #1												@; índice_temporal++
+						cmp r6, r5												@; índice_temporal < secuencia ???
+						blo .Lfor5
+					.Lendfor5:
+					add r8, #1													@; id++
+					b .Lfor4
 				.Lendif3:
-				add r4, #1														@; index++
+				add r4, #1														@; índice++
 				add r3, #1														@; j++
-				cmp r3, #COLUMNS
+				cmp r3, #COLUMNS												@; j < COLUMNS ???
 				blo .Lfor4
 			.Lendfor4:
 			add r2, #1															@; i++
-			cmp r2, #ROWS
+			cmp r2, #ROWS														@; i < ROWS ???
 			blo .Lfor3
 		.Lendfor3:
-		ldrb r0, =num_sec														@; Guardamos en la direccion de memória indicada el valor actual del id
-		strb r8, [r0]
+		ldrb r0, =num_sec														@; R0 -> [num_sec]
+		strb r8, [r0]															@; num_sec -> id
 		
 		pop {r0 - r8, pc}
 
@@ -274,109 +288,112 @@ marca_horizontales:
 marca_verticales:
 		push {r0 - r9, lr}
 		
-		ldrb r8, =num_sec														@; id -> último id guardado en horizontales
-		ldrb r8, [r8]
-		mov r4, #0 																@; index -> 0
-		mov r3, #0 																@; j -> 0
+		ldrb r8, =num_sec														@; R8 -> [num_sec]
+		ldrb r8, [r8]															@; R8 -> num_sec
+		mov r4, #0 																@; R4 -> index
+		mov r3, #0 																@; R3 -> j
 		.Lfor7:
-			mov r2, #0 															@; i -> 0
-			mov r4, r3															@; index -> j
+			mov r2, #0 															@; R2 -> i
+			mov r4, r3															@; R4 -> j
 			.Lfor6:
-				ldrb r5, [r0, r4]												@; R5 -> mat[i][j]
+				ldrb r5, [r0, r4]												@; R5 -> matriz_juego[i][j]
 				
-				tst r5, #BLOCK_MASK												@; Comprovamos si es un bloque de tipo vacio mediante la máscara
+				tst r5, #BLOCK_MASK												@; BLOQUE VACÍO?
 				beq .Lendif4
 				
-				mvn r6, r5														@; Negamos el valor para poder hacer uso de la misma máscara
-				tst r6, #BLOCK_MASK												@; Comprovamos si es un bloque sólido o un hueco
+				mvn r6, r5														@; R6 -> ~R5
+				tst r6, #BLOCK_MASK												@; BLOQUE SÓLIDO O HUECO?
 				beq .Lendif4
 				
 				.Lif4:
-				cmp r2, #HORIZONTAL_ZONE										@; Comprovamos la posicion para evitar la zona vertical
-				bhs .Lendif4
-				.Lthen4:
-				mov r6, r0														@; Guardamos las direcciones de las matrices
-				mov r7, r1
-				mov r1, r2														@; Preparamos los parámetros para la llamada a la función
-				mov r2, r3
-				mov r3, #SUR
-				bl cuenta_repeticiones
-				@; EVALUAR CONDICIONES PARA GUARDAR VALORES EN LA MATRIZ DE MARCAS
-				cmp r0, #SECUENCIA_MIN
-				movhs r5, r0													@; Recuperamos los parámetros en sus posiciones originales
-				mov r0, r6
-				mov r3, r2
-				mov r2, r1
-				mov r1, r7
-				blo .Lendif4
-				@;BUCLE DE COMPROBACION DE CRUCES
-				mov r6, #0
-				mov r7, r4
-				.Lfor9:
-				ldrb r9, [r1, r7]
-				add r7, #COLUMNS
-				cmp r9, #0														@; Comprobamos si en la matriz de marcas tenemos algún cruce de secuencias
-				bne .Lnext
-				
-				add r6, #1
-				cmp r6, r5
-				blo .Lfor9
-				
-				.Lendfor9:
-				@; BUCLE PARA IMPRIMIR EN LA MATRIZ TEMPORAL LA SECUENCIA EN CASO DE QUE NO HAYA CRUCE
-				mov r6, #0
-				.Lfor8:
-					strb r8, [r1, r4]
+					cmp r2, #HORIZONTAL_ZONE									@; i ≥ ZONA HORIZONTAL ???
+					bhs .Lendif4
+					.Lthen4:
+					mov r6, r0													@; R6 -> [matriz_juego]
+					mov r7, r1													@; R7 -> [matriz_marcas]
+					mov r1, r2													@; R1 -> i
+					mov r2, r3													@; R2 -> j
+					mov r3, #SUR												@; R3 -> dirección
+					bl cuenta_repeticiones
 					
-					add r4, #COLUMNS											@; Actualizamos el índice para saltar a la siguiente fila
-					add r2, #1													@; Actualizamos recorrido de la matriz (filas y columnas) a medida que se guarda la información						
-					cmp r2, #ROWS
-					blo .Lcontinue1
+					@; EVALUAR CONDICIONES PARA GUARDAR VALORES EN LA MATRIZ DE MARCAS
+					cmp r0, #SECUENCIA_MIN										@; R0 ≥ 3 ???
+					movhs r5, r0												@; R5 -> secuencia
+					mov r0, r6													@; R0 -> [matriz_juego]
+					mov r3, r2													@; R3 -> j
+					mov r2, r1													@; R2 -> i
+					mov r1, r7													@; R1 -> [matriz_marcas]
+					blo .Lendif4
 					
-					add r3, #1													
-					cmp r3, #COLUMNS
-					movlo r2, #0 
-					movlo r4, r3
-					bhs .Lendfor7
+					@;BUCLE DE COMPROBACION DE CRUCES
+					mov r6, #0													@; R6 -> índice_temporal
+					mov r7, r4													@; R7 -> índice
+					.Lfor9:
+						ldrb r9, [r1, r7]										@; R9 -> matriz_marcas[i][j]
+						add r7, #COLUMNS										@; índice++ (debido al recorrido vertical aumentamos con COLUMNS)
+						cmp r9, #0												@; matriz_marcas[i][j] != 0 ???
+						bne .Lnext
+						
+						add r6, #1												@; índice_temporal++
+						cmp r6, r5												@; índice_temporal < secuencia ???
+						blo .Lfor9
+					.Lendfor9:
 					
-					.Lcontinue1:
-					add r6, #1
-					cmp r6, r5
-					blo .Lfor8
-				.Lendfor8:
-				add r8, #1
-				b .Lfor6
-				@; BUCLE PARA IMPRIMIR EN LA MATRIZ TEMPORAL LA SECUENCIA EN CASO DE QUE HAYA CRUCE
-				.Lnext:
-				mov r6, #0
-				.Lfor10:
-				strb r9, [r1, r4]
+					@; BUCLE PARA IMPRIMIR EN LA MATRIZ TEMPORAL LA SECUENCIA EN CASO DE QUE NO HAYA CRUCE
+					mov r6, #0													@; R6 -> índice_temporal
+					.Lfor8:
+						strb r8, [r1, r4]										@; matriz_marcas[i][j] -> id
+						
+						add r4, #COLUMNS										@; índice++ (debido al recorrido vertical aumentamos con COLUMNS)
+						add r2, #1												@; i++						
+						cmp r2, #ROWS											@; i < ROWS ???
+						blo .Lcontinue1
+						
+						add r3, #1												@; j++
+						cmp r3, #COLUMNS										@; j < COLUMNS ???
+						movlo r2, #0 											@; SALTO DE FILA
+						movlo r4, r3											@; R4 -> j
+						bhs .Lendfor7
+						
+						.Lcontinue1:
+						add r6, #1												@; índice_temporal++
+						cmp r6, r5												@; índice_temporal < secuencia ???
+						blo .Lfor8
+					.Lendfor8:
+					add r8, #1													@; id++
+					b .Lfor6
 					
-					add r4, #COLUMNS											@; Actualizamos el índice para saltar a la siguiente fila
-					add r2, #1													@; Actualizamos recorrido de la matriz (filas y columnas) a medida que se guarda la información
-					cmp r2, #ROWS	
-					blo .Lcontinue2
-					
-					add r3, #1													
-					cmp r3, #COLUMNS
-					movlo r2, #0
-					movlo r4, r3 
-					bhs .Lendfor7
-					
-					.Lcontinue2:
-					add r6, #1
-					cmp r6, r5
-					blo .Lfor10
-				.Lendfor10:
-				b .Lfor6
+					@; BUCLE PARA IMPRIMIR EN LA MATRIZ TEMPORAL LA SECUENCIA EN CASO DE QUE HAYA CRUCE
+					.Lnext:
+					mov r6, #0													@; R6 -> índice_temporal
+					.Lfor10:
+						strb r9, [r1, r4]										@; matriz_marcas[i][j] -> id(guardado del cruce)
+						
+						add r4, #COLUMNS										@; índice++ (debido al recorrido vertical aumentamos con COLUMNS)
+						add r2, #1												@; i++		
+						cmp r2, #ROWS											@; i < ROWS ???
+						blo .Lcontinue2
+						
+						add r3, #1												@; j++							
+						cmp r3, #COLUMNS										@; j < COLUMNS ???
+						movlo r2, #0											@; SALTO DE FILA
+						movlo r4, r3 											@; R4 -> j
+						bhs .Lendfor7
+						
+						.Lcontinue2:
+						add r6, #1												@; índice_temporal++
+						cmp r6, r5												@; índice_temporal < secuencia ???
+						blo .Lfor10
+					.Lendfor10:
+					b .Lfor6
 				.Lendif4:
-				add r4, #COLUMNS												@; index++
+				add r4, #COLUMNS												@; índice++ (debido al recorrido vertical aumentamos con COLUMNS)
 				add r2, #1														@; i++
-				cmp r2, #ROWS
+				cmp r2, #ROWS													@; i < ROWS ???
 				blo .Lfor6
 			.Lendfor6:
 			add r3, #1															@; j++
-			cmp r3, #COLUMNS
+			cmp r3, #COLUMNS													@; j < COLUMNS ???
 			blo .Lfor7
 		.Lendfor7:
 		
