@@ -337,6 +337,85 @@
 		.byte 0, 0, 0, 0, 0, 0, 0, 0, 0
 		.byte 0, 0, 0, 0, 0, 0, 0, 0, 0
 		.byte 0, 0, 0, 0, 0, 0, 0, 0, 0
-
+	
+	@; mapa 27: caída vertical con huecos que permiten caída de elementos a través.
+		.byte 15, 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+	
+	@; mapa 28: no se permite la caída vertical por bloques sólidos.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+	
+	@; mapa 29: mezcla de huecos con bloques sólidos: los huecos deben permitir la caída de elementos a través,
+	@; los bloques sólidos no.
+		.byte 7, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 15, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 7, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 15, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 15, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		
+	@; mapa 30: bajada de elementos con todo bloques sólidos arriba: no se deben generar nuevos bloques.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 14, 8, 8, 8, 8
+		.byte 8, 8, 3, 8, 8, 8, 4, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+	
+	@; mapa 31: intento de bajada lateral con elementos vacíos/elementos válidos/bloques sólidos/huecos
+	@; encima del vacío donde se quiere realizar la bajada.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 8, 8, 8, 3, 15, 4, 8, 8, 8
+		.byte 8, 8, 7, 7, 8, 7, 7, 8, 8
+		.byte 3, 8, 4, 7, 7, 7, 3, 2, 4
+		.byte 7, 8, 7, 7, 7, 7, 7, 8, 7
+		.byte 7, 7, 7, 7, 8, 7, 7, 7, 7
+		.byte 8, 8, 8, 3, 7, 4, 8, 8, 8
+		.byte 8, 8, 7, 7, 8, 7, 7, 8, 8
+		.byte 8, 8, 8, 7, 7, 7, 8, 8, 8
+		
+	@; mapa 32: intento de bajada diagonal con un hueco que tiene un elemento arriba: debería producirse la bajada vertical
+	@; Mismo caso con un bloque sólido: debería producirse la bajada diagonal.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 2, 8, 8, 8, 8, 8, 2, 8
+		.byte 3, 15, 4, 8, 8, 8, 3, 7, 4
+		.byte 7, 8, 7, 7, 7, 7, 7, 8, 7
+		.byte 7, 7, 7, 8, 8, 7, 7, 7, 7
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8, 8
+	
+	@; mapa 33: caída diagonal de varios elementos consecutiva.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 4, 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 7, 2, 8, 8, 8, 8, 8, 8, 8
+		.byte 7, 7, 14, 8, 8, 8, 8, 8, 8
+		.byte 7, 7, 7, 8, 8, 8, 8, 8, 8
+		.byte 7, 7, 7, 7, 8, 8, 8, 8, 8
+		.byte 7, 7, 7, 7, 7, 8, 8, 8, 8
+		.byte 7, 7, 7, 7, 7, 7, 8, 8, 8
+		.byte 7, 7, 7, 7, 7, 7, 7, 8, 8
 .end
 	

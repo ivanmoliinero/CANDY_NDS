@@ -43,67 +43,67 @@ test_struct testing_blocks[] =
 /* ---------------------------------------------------------------- */
 /* candy1_main.c : función principal main() para test de tarea 1H 	*/
 /* ---------------------------------------------------------------- */
-int main()
-{
-	unsigned char num_test = 0;								// variable para controlar el número de test actual.
-	unsigned char level = testing_blocks[num_test].n_map;	// mapa del test inicial.
-	unsigned char posiciones_correctas;						// variable para controlar que las posiciones generadas son las esperadas.
-	unsigned char i;										// variable para recorrer los vectores de posiciones sugeridas (resultante y esperado)
-	
-	consoleDemoInit();			// inicialización de pantalla de texto
-	printf("candyNDS (prueba tarea 1H)\n");
-	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
-	copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
-	escribe_matriz_testing(matrix);
-
-	do							// bucle principal de pruebas
-	{
-		sugiere_combinacion(matrix, pos_sug); 		// genera las posiciones sugeridas.
-		i = 0;
-		do											// la primera comprobación siempre se realiza.
-		{
-			posiciones_correctas = pos_sug[i] == testing_blocks[num_test].pre_pos_sug[i];
-			if(posiciones_correctas) i++;			// si las posiciones son iguales, continuar con la búsqueda.
-		} while (posiciones_correctas && i < 6);
-		if (posiciones_correctas)
-			printf("\x1b[38m\x1b[2;0H  prueba superada con exito");
-		else
-			printf("\x1b[38m\x1b[2;0H  prueba NO superada");
-			
-		printf("\x1b[39m\x1b[3;18H (pulse A/B/X)");
-		do
-		{	swiWaitForVBlank();
-			scanKeys();					// esperar pulsación tecla 'A' o 'B' o 'X'
-		} while (!(keysHeld() & (KEY_A | KEY_B | KEY_X)));
-		if (keysHeld() & KEY_A)			// si se pulsa la tecla 'A' ...
-		{
-			num_test++;					// ... siguiente test (si lo hay)
-			if (num_test < NUM_TESTS)
-			{
-				level = testing_blocks[num_test].n_map;
-				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
-				copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
-				escribe_matriz_testing(matrix);
-			}
-		}
-		else if (keysHeld() & KEY_B)  		// si se pulsa la tecla 'B' ...
-		{
-			if (num_test > 0) num_test--;	// ... y el test actual no era el primero, retroceder un test.
-			level = testing_blocks[num_test].n_map;
-			printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
-			copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
-			escribe_matriz_testing(matrix);
-		}
-		else if (keysHeld() & KEY_X) 		// si se pulsa la tecla 'X' ...
-		{									// ... mantener número de test y actualizar la matriz en pantalla.
-			copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
-			escribe_matriz_testing(matrix);
-		}
-		printf("\x1b[3;0H                                ");
-		printf("\x1b[38m\x1b[2;0H                           ");
-		retardo(3);
-	} while (num_test < NUM_TESTS);
-	printf("\x1b[38m\x1b[5;19H (fin tests)");
-	do { swiWaitForVBlank(); } while(1);	// bucle infinito
-	return 0;
-}
+//int main()
+//{
+//	unsigned char num_test = 0;								// variable para controlar el número de test actual.
+//	unsigned char level = testing_blocks[num_test].n_map;	// mapa del test inicial.
+//	unsigned char posiciones_correctas;						// variable para controlar que las posiciones generadas son las esperadas.
+//	unsigned char i;										// variable para recorrer los vectores de posiciones sugeridas (resultante y esperado)
+//	
+//	consoleDemoInit();			// inicialización de pantalla de texto
+//	printf("candyNDS (prueba tarea 1H)\n");
+//	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
+//	copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
+//	escribe_matriz_testing(matrix);
+//
+//	do							// bucle principal de pruebas
+//	{
+//		sugiere_combinacion(matrix, pos_sug); 		// genera las posiciones sugeridas.
+//		i = 0;
+//		do											// la primera comprobación siempre se realiza.
+//		{
+//			posiciones_correctas = pos_sug[i] == testing_blocks[num_test].pre_pos_sug[i];
+//			if(posiciones_correctas) i++;			// si las posiciones son iguales, continuar con la búsqueda.
+//		} while (posiciones_correctas && i < 6);
+//		if (posiciones_correctas)
+//			printf("\x1b[38m\x1b[2;0H  prueba superada con exito");
+//		else
+//			printf("\x1b[38m\x1b[2;0H  prueba NO superada");
+//			
+//		printf("\x1b[39m\x1b[3;18H (pulse A/B/X)");
+//		do
+//		{	swiWaitForVBlank();
+//			scanKeys();					// esperar pulsación tecla 'A' o 'B' o 'X'
+//		} while (!(keysHeld() & (KEY_A | KEY_B | KEY_X)));
+//		if (keysHeld() & KEY_A)			// si se pulsa la tecla 'A' ...
+//		{
+//			num_test++;					// ... siguiente test (si lo hay)
+//			if (num_test < NUM_TESTS)
+//			{
+//				level = testing_blocks[num_test].n_map;
+//				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+//				copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
+//				escribe_matriz_testing(matrix);
+//			}
+//		}
+//		else if (keysHeld() & KEY_B)  		// si se pulsa la tecla 'B' ...
+//		{
+//			if (num_test > 0) num_test--;	// ... y el test actual no era el primero, retroceder un test.
+//			level = testing_blocks[num_test].n_map;
+//			printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+//			copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
+//			escribe_matriz_testing(matrix);
+//		}
+//		else if (keysHeld() & KEY_X) 		// si se pulsa la tecla 'X' ...
+//		{									// ... mantener número de test y actualizar la matriz en pantalla.
+//			copia_matriz(matrix, mapas[level]);	// sustituye a inicializa_matriz(), utilizado para evitar la generación indeseada de aleatorios.
+//			escribe_matriz_testing(matrix);
+//		}
+//		printf("\x1b[3;0H                                ");
+//		printf("\x1b[38m\x1b[2;0H                           ");
+//		retardo(3);
+//	} while (num_test < NUM_TESTS);
+//	printf("\x1b[38m\x1b[5;19H (fin tests)");
+//	do { swiWaitForVBlank(); } while(1);	// bucle infinito
+//	return 0;
+//}
