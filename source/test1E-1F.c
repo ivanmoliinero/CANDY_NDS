@@ -78,138 +78,138 @@ short testing_maps[] = {
 	33								// Testeo de caídas laterales consecutivas (simulando una especie de tobogán).
 };
 
-int main(void)
-{
-	unsigned char level;			// nivel del juego
-	unsigned char ntest = 0;		// número de test
-	unsigned char result;			// resultado de cuenta_repeticiones()
-	unsigned char continua = 0;		// booleano para controlar la continuidad a las pruebas de 1F.
-
-	consoleDemoInit();			// inicialización de pantalla de texto
-	printf("candyNDS (prueba tarea 1E)\n");
-	level = tests[0].nmap;
-	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
-	copia_matriz(matrix, mapas[level]);
-	escribe_matriz_testing(matrix);
-	do							// bucle principal de pruebas
-	{
-		printf("\x1b[39m\x1b[2;0H test %d: posXY (%d, %d), c.ori %d",
-									ntest, tests[ntest].posX, tests[ntest].posY, tests[ntest].cori);
-		printf("\x1b[39m\x1b[3;0H resultado esperado: %d", tests[ntest].resp);
-		
-		result = cuenta_repeticiones(matrix, tests[ntest].posY, tests[ntest].posX, tests[ntest].cori);
-		
-		printf("\x1b[39m\x1b[4;0H resultado obtenido: %d", result);
-		retardo(3);
-		printf("\x1b[38m\x1b[5;18H (pulse A/B/X)");
-		do
-		{	swiWaitForVBlank();
-			scanKeys();					// esperar pulsación tecla 'A' o 'B' o 'X'
-		} while (!(keysHeld() & (KEY_A | KEY_B | KEY_X)));
-		printf("\x1b[2;0H                               ");
-		printf("\x1b[3;0H                               ");
-		printf("\x1b[4;0H                               ");
-		printf("\x1b[38m\x1b[5;19H            ");
-		retardo(3);
-		if (keysHeld() & KEY_A)		// si pulsa 'A',
-		{
-			ntest++;				// siguiente test
-			if ((ntest < NUMTESTS_E) && (tests[ntest].nmap != level))
-			{				// si número de mapa del siguiente test diferente
-				level = tests[ntest].nmap;		// del número de mapa actual,
-				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
-				copia_matriz(matrix, mapas[level]);
-				escribe_matriz_testing(matrix);
-			}
-		}
-		else if(keysHeld() & KEY_B) // si pulsa 'B'
-		{
-			if(ntest > 0) ntest--;  // test anterior (si no es el primero).
-			if (tests[ntest].nmap != level) // En este caso no hace falta comprobar si el número de tests es el último.
-			{				// si número de mapa del anterior test diferente
-				level = tests[ntest].nmap;		// del número de mapa actual,
-				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
-				copia_matriz(matrix, mapas[level]);
-				escribe_matriz_testing(matrix);
-			}
-		}
-		else if (keysHeld() & KEY_X) // si pulsa 'X'
-			continua = 1;
-			
-	} while (ntest < NUMTESTS_E && !continua);		// bucle de pruebas
-	
-	consoleDemoInit();			// reinicialización de pantalla de texto
-	printf("candyNDS (prueba tarea 1F)\n");
-	ntest = 0; 					// reinicialización del número de tests.
-	level = testing_maps[ntest];			
-	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
-	copia_matriz(matrix, mapas[level]);
-	escribe_matriz_testing(matrix);
-	do
-	{
-		printf("\x1b[38m\x1b[3;15H A: Siguiente");
-		printf("\x1b[38m\x1b[4;15H B: Ejecutar");
-
-		do
-		{	swiWaitForVBlank();
-			scanKeys();					// esperar pulsación tecla 'A' o 'B'
-		} while (!(keysHeld() & (KEY_A | KEY_B)));
-		
-		if (keysHeld() & KEY_B) 			// si se pulsa B
-		{								// se ejecuta el test.
-			printf("\x1b[38m\x1b[3;15H             ");
-			printf("\x1b[38m\x1b[4;15H            "); // Se borran los mensajes.
-			do
-			{
-				retardo(10); 	// retardo para ver las bajadas correctamente. La caída es algo más lenta a comparación a la velocidad del
-								// programa final.
-				continua = baja_elementos(matrix);
-				if (continua) escribe_matriz_testing(matrix); // si se ha producido caida, reescribir matriz.
-			} while(continua); // se continua mientras haya habido movimiento (simulación del estado de grafos propuesto en el main).
-			
-			printf("\x1b[38m\x1b[5;19H (pulse A/B)");
-			do
-			{	swiWaitForVBlank();
-				scanKeys();					// esperar pulsación tecla 'A' o 'B'
-			} while (!(keysHeld() & (KEY_A | KEY_B)));
-			
-			printf("\x1b[2;0H                               ");
-			printf("\x1b[3;0H                               ");
-			printf("\x1b[4;0H                               ");
-			if (keysHeld() & KEY_A) 		// si se pulsa 'A'
-			{
-				ntest++;					// avanzar al siguiente test.
-				if ((ntest < NUMTESTS_F))
-				{
-					level = testing_maps[ntest];		// del número de mapa actual,
-					printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
-					copia_matriz(matrix, mapas[level]);
-					escribe_matriz_testing(matrix);
-					retardo(2);							// Se necesita este retardo para no detectar más de una pulsación.
-				}
-			}
-			else if (keysHeld() & KEY_B)	// si se pulsa 'B'
-			{
-				// reiniciar test actual.
-				copia_matriz(matrix, mapas[level]);
-				escribe_matriz_testing(matrix);
-			}
-			printf("\x1b[38m\x1b[5;19H            ");
-		}
-		else if (keysHeld() & KEY_A)// si se ha pulsado la tecla 'A'
-		{
-			ntest++;					// avanzar al siguiente test.
-			if ((ntest < NUMTESTS_F))
-			{
-				level = testing_maps[ntest];		// del número de mapa actual,
-				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
-				copia_matriz(matrix, mapas[level]);
-				escribe_matriz_testing(matrix);
-			}
-			retardo(2);					// si no se añade esta sincronización, se detectan varias As pulsadas.
-		}		
-	} while(ntest < NUMTESTS_F);
-	printf("\x1b[38m\x1b[5;19H (fin tests)");
-	do { swiWaitForVBlank(); } while(1);	// bucle infinito
-	return(0);
-}
+//int main(void)
+//{
+//	unsigned char level;			// nivel del juego
+//	unsigned char ntest = 0;		// número de test
+//	unsigned char result;			// resultado de cuenta_repeticiones()
+//	unsigned char continua = 0;		// booleano para controlar la continuidad a las pruebas de 1F.
+//
+//	consoleDemoInit();			// inicialización de pantalla de texto
+//	printf("candyNDS (prueba tarea 1E)\n");
+//	level = tests[0].nmap;
+//	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
+//	copia_matriz(matrix, mapas[level]);
+//	escribe_matriz_testing(matrix);
+//	do							// bucle principal de pruebas
+//	{
+//		printf("\x1b[39m\x1b[2;0H test %d: posXY (%d, %d), c.ori %d",
+//									ntest, tests[ntest].posX, tests[ntest].posY, tests[ntest].cori);
+//		printf("\x1b[39m\x1b[3;0H resultado esperado: %d", tests[ntest].resp);
+//		
+//		result = cuenta_repeticiones(matrix, tests[ntest].posY, tests[ntest].posX, tests[ntest].cori);
+//		
+//		printf("\x1b[39m\x1b[4;0H resultado obtenido: %d", result);
+//		retardo(3);
+//		printf("\x1b[38m\x1b[5;18H (pulse A/B/X)");
+//		do
+//		{	swiWaitForVBlank();
+//			scanKeys();					// esperar pulsación tecla 'A' o 'B' o 'X'
+//		} while (!(keysHeld() & (KEY_A | KEY_B | KEY_X)));
+//		printf("\x1b[2;0H                               ");
+//		printf("\x1b[3;0H                               ");
+//		printf("\x1b[4;0H                               ");
+//		printf("\x1b[38m\x1b[5;19H            ");
+//		retardo(3);
+//		if (keysHeld() & KEY_A)		// si pulsa 'A',
+//		{
+//			ntest++;				// siguiente test
+//			if ((ntest < NUMTESTS_E) && (tests[ntest].nmap != level))
+//			{				// si número de mapa del siguiente test diferente
+//				level = tests[ntest].nmap;		// del número de mapa actual,
+//				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+//				copia_matriz(matrix, mapas[level]);
+//				escribe_matriz_testing(matrix);
+//			}
+//		}
+//		else if(keysHeld() & KEY_B) // si pulsa 'B'
+//		{
+//			if(ntest > 0) ntest--;  // test anterior (si no es el primero).
+//			if (tests[ntest].nmap != level) // En este caso no hace falta comprobar si el número de tests es el último.
+//			{				// si número de mapa del anterior test diferente
+//				level = tests[ntest].nmap;		// del número de mapa actual,
+//				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+//				copia_matriz(matrix, mapas[level]);
+//				escribe_matriz_testing(matrix);
+//			}
+//		}
+//		else if (keysHeld() & KEY_X) // si pulsa 'X'
+//			continua = 1;
+//			
+//	} while (ntest < NUMTESTS_E && !continua);		// bucle de pruebas
+//	
+//	consoleDemoInit();			// reinicialización de pantalla de texto
+//	printf("candyNDS (prueba tarea 1F)\n");
+//	ntest = 0; 					// reinicialización del número de tests.
+//	level = testing_maps[ntest];			
+//	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
+//	copia_matriz(matrix, mapas[level]);
+//	escribe_matriz_testing(matrix);
+//	do
+//	{
+//		printf("\x1b[38m\x1b[3;15H A: Siguiente");
+//		printf("\x1b[38m\x1b[4;15H B: Ejecutar");
+//
+//		do
+//		{	swiWaitForVBlank();
+//			scanKeys();					// esperar pulsación tecla 'A' o 'B'
+//		} while (!(keysHeld() & (KEY_A | KEY_B)));
+//		
+//		if (keysHeld() & KEY_B) 			// si se pulsa B
+//		{								// se ejecuta el test.
+//			printf("\x1b[38m\x1b[3;15H             ");
+//			printf("\x1b[38m\x1b[4;15H            "); // Se borran los mensajes.
+//			do
+//			{
+//				retardo(10); 	// retardo para ver las bajadas correctamente. La caída es algo más lenta a comparación a la velocidad del
+//								// programa final.
+//				continua = baja_elementos(matrix);
+//				if (continua) escribe_matriz_testing(matrix); // si se ha producido caida, reescribir matriz.
+//			} while(continua); // se continua mientras haya habido movimiento (simulación del estado de grafos propuesto en el main).
+//			
+//			printf("\x1b[38m\x1b[5;19H (pulse A/B)");
+//			do
+//			{	swiWaitForVBlank();
+//				scanKeys();					// esperar pulsación tecla 'A' o 'B'
+//			} while (!(keysHeld() & (KEY_A | KEY_B)));
+//			
+//			printf("\x1b[2;0H                               ");
+//			printf("\x1b[3;0H                               ");
+//			printf("\x1b[4;0H                               ");
+//			if (keysHeld() & KEY_A) 		// si se pulsa 'A'
+//			{
+//				ntest++;					// avanzar al siguiente test.
+//				if ((ntest < NUMTESTS_F))
+//				{
+//					level = testing_maps[ntest];		// del número de mapa actual,
+//					printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+//					copia_matriz(matrix, mapas[level]);
+//					escribe_matriz_testing(matrix);
+//					retardo(2);							// Se necesita este retardo para no detectar más de una pulsación.
+//				}
+//			}
+//			else if (keysHeld() & KEY_B)	// si se pulsa 'B'
+//			{
+//				// reiniciar test actual.
+//				copia_matriz(matrix, mapas[level]);
+//				escribe_matriz_testing(matrix);
+//			}
+//			printf("\x1b[38m\x1b[5;19H            ");
+//		}
+//		else if (keysHeld() & KEY_A)// si se ha pulsado la tecla 'A'
+//		{
+//			ntest++;					// avanzar al siguiente test.
+//			if ((ntest < NUMTESTS_F))
+//			{
+//				level = testing_maps[ntest];		// del número de mapa actual,
+//				printf("\x1b[38m\x1b[1;8H %d", level); // cambiar el mapa actual
+//				copia_matriz(matrix, mapas[level]);
+//				escribe_matriz_testing(matrix);
+//			}
+//			retardo(2);					// si no se añade esta sincronización, se detectan varias As pulsadas.
+//		}		
+//	} while(ntest < NUMTESTS_F);
+//	printf("\x1b[38m\x1b[5;19H (fin tests)");
+//	do { swiWaitForVBlank(); } while(1);	// bucle infinito
+//	return(0);
+//}

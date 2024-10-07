@@ -74,7 +74,7 @@ hay_combinacion:
 
 	.global sugiere_combinacion
 sugiere_combinacion:
-		push {r0, r2 - r10, lr}																	@; Por R1 se devuelve el vector modificado (por referencia), no hay que hacer push a la pila.
+		push {r0, r2 - r8, lr}																	@; Por R1 se devuelve el vector modificado (por referencia), no hay que hacer push a la pila.
 		mov r4, r0																				@; r4 = dirección base de la matriz de juego
 		mov r5, r1																				@; r5 = dirección del vector de posiciones															
 		mov r0, #ROWS - 1
@@ -106,10 +106,9 @@ sugiere_combinacion:
 		bhs .LcasoColumnas
 		add r9, r6, #COLUMNS																	
 		ldrb r7, [r4, r9]																		@; Carga del elemento inferior (i + 1).
-		and r8, r3, #GEL_MASK																	
-		and r10, r7, #GEL_MASK																	@; Filtro de las máscaras para comparar los diferentes elementos.
-		cmp r8, r10																				@; Si los dos elementos cargados son iguales ...
-		beq .LcasoColumnas																		@; ... saltar a la comprobación por columnas.
+		eor r8, r3, r7																			@; Se ponen los bits iguales a 0.
+		tst r8, #GEL_MASK																		@; Si los bits de elemento son 0 ...
+		beq .LcasoColumnas																		@; ... son iguales: saltar a la comprobación por columnas.
 		tst r7, #GEL_MASK																		@; Si el elemento es un bloque vacío (0, 8, 16) ...
 		beq .LcasoColumnas																		@; ... no se comprueba si hay posible combinación con dicho elemento.
 		mvn r8, r7				
@@ -137,10 +136,9 @@ sugiere_combinacion:
 		bhs .LfinCasos
 		add r9, r6, #1
 		ldrb r7, [r4, r9]																		@; Carga del elemento de la derecha (j + 1).
-		and r8, r3, #GEL_MASK
-		and r10, r7, #GEL_MASK																	@; Filtro de las máscaras para comparar los diferentes elementos.
-		cmp r8, r10																				@; Si los dos elementos cargados son iguales ...
-		beq .LfinCasos																			@; ... saltar a la comprobación por columnas.
+		eor r8, r3, r7																			@; Se ponen los bits iguales a 0.
+		tst r8, #GEL_MASK																		@; Si la parte de elemento es igual a 0 ...
+		beq .LfinCasos																			@; ... son elementos iguales: saltar a la comprobación del siguiente elemento.
 		tst r7, #GEL_MASK																		@; Si el elemento es un bloque vacío (0, 8, 16) ...
 		beq .LfinCasos																			@; ... no se comprueba si hay posible combinación con dicho elemento.
 		mvn r8, r7				
@@ -192,7 +190,7 @@ sugiere_combinacion:
 @;.LfinWhileFilas: De este bucle SOLO SE SALDRÁ AL HABER ENCONTRADO UNA COMBINACIÓN VÁLIDA.
 
 .LfinFunc:
-		pop {r0, r2 - r10, pc}
+		pop {r0, r2 - r8, pc}
 
 
 
