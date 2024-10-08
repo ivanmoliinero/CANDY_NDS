@@ -132,7 +132,7 @@ int check_case_recombina_matriz(game_matrix_t base, game_matrix_t recombined) {
 
 int main(void)
 {
-	unsigned char level = 0;		// nivel del juego (nivel inicial = 0)
+	unsigned char level = 9;		// nivel del juego (nivel inicial = 0)
     const unsigned TOTAL_LEVELS = sizeof(mapas) / sizeof(game_matrix_t);
     unsigned correct_cases = 0, wrong_cases = 0;
     
@@ -187,11 +187,13 @@ int main(void)
 	printf("candyNDS (prueba tarea 1B)\n");
 	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
 
+    unsigned char inicializar_matriz = 1;
+
 	do							// bucle principal de pruebas
 	{
-		inicializa_matriz(matrix, level);
+        if (inicializar_matriz)
+            inicializa_matriz(matrix, level);
 
-        L_no_inicializar_matriz:
 		escribe_matriz_testing(matrix);
 		retardo(3);
 		printf("\x1b[39m\x1b[3;8H (pulse A o B)");
@@ -205,12 +207,13 @@ int main(void)
 		{								// pasa a siguiente nivel
 			level = (level + 1) % MAXLEVEL;
 			printf("\x1b[38m\x1b[1;8H %d", level);
+            inicializar_matriz = 1;
 		}
 
         if (keysHeld() & KEY_B)			// si pulsa 'B',
 		{								// recombina matriz
             recombina_elementos(matrix);
-            goto L_no_inicializar_matriz;
+            inicializar_matriz = 0;
 		}
 	} while (1);
 	return(0);
