@@ -3,20 +3,7 @@
 @;=== Programador tarea 1H: ivan.molinero@estudiants.urv.cat								      ===
 @;=                                                             	 							  =
 
-GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
-ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
-
-ELEMENTOS_MATRIZ = ROWS*COLUMNS
-
-BLOQUE_SOLIDO = 7
-HUECO = 15
-GELATINA_SIMPLE = 8
-GELATINA_DOBLE = 16
-
-INI_HORIZ_IZQ = 0
-INI_HORIZ_DER = 1
-INI_VERT_ARRIBA = 2
-INI_VERT_ABAJO = 3																@; Códigos de orientación de las posibles posiciones iniciales de una posible combinación.
+															@; Códigos de orientación de las posibles posiciones iniciales de una posible combinación.
 .include "candy1_incl.i"
 
 
@@ -38,46 +25,46 @@ INI_VERT_ABAJO = 3																@; Códigos de orientación de las posibles po
 hay_combinacion:
 		push {r1-r6, lr}
 
-		@ registros (start) ++++
-		@
-		@ r1 = fila
-		@ r2 = columna
-		@ r3 = offset respecto matriz actual del elemento actual
-		@ r4 = matriz
-		@
-		@ registros (end)   ----
+		@; registros (start) ++++
+		@;
+		@; r1 = fila
+		@; r2 = columna
+		@; r3 = offset respecto matriz actual del elemento actual
+		@; r4 = matriz
+		@;
+		@; registros (end)   ----
 
-		mov r4, r0 @ r4 = matriz
+		mov r4, r0 @; r4 = matriz
 		mov r3, r0
 
-		@ bucle para recorrer la matriz
+		@; bucle para recorrer la matriz
 		mov r1, #0
 		.L_for_fila:
 		
 			mov r2, #0
 			.L_for_columna:
 
-			@ 0b00000 || 0b01000 || 0b10000 = 0bxx000
-			@ 0b00111 || 0b01111 = 0bxx111
-			@ si ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar posicion
-			ldrb r5, [r3]	@ r5 = elemento[fila][columna]
+			@; 0b00000 || 0b01000 || 0b10000 = 0bxx000
+			@; 0b00111 || 0b01111 = 0bxx111
+			@; si ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar posicion
+			ldrb r5, [r3]	@; r5 = elemento[fila][columna]
 
-			tst r5, #GEL_MASK	@ (0, 8, 16)
+			tst r5, #GEL_MASK	@; (0, 8, 16)
 			beq .L_ignorar_element
 			cmp r5, #BLOQUE_SOLIDO
 			beq .L_ignorar_element
 			cmp r5, #HUECO
 			beq .L_ignorar_element
 
-			@ comprovaciones horizontales +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+			@; comprovaciones horizontales +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 			add r2, #1
 			cmp r2, #COLUMNS
 			sub r2, #1
 			bhs .L_ignorar_horizontal
 
-			@ si elemento[fila][columna] == elemento[fila][columna + 1] -> ignorar posicion
-			ldrb r6, [r3, #1]	@ elemento[fila][columna + 1]
+			@; si elemento[fila][columna] == elemento[fila][columna + 1] -> ignorar posicion
+			ldrb r6, [r3, #1]	@; elemento[fila][columna + 1]
 			// comparación sin tener encuenta la gelatina
 			eor r0, r5, r6
 			tst r0, #GEL_MASK
@@ -85,89 +72,89 @@ hay_combinacion:
 			// 0 	-> son iguales
 			beq .L_ignorar_horizontal
 			
-			@ si elemento[fila][columna + 1] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
-			tst r6, #GEL_MASK	@ (0, 8, 16)
+			@; si elemento[fila][columna + 1] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
+			tst r6, #GEL_MASK	@; (0, 8, 16)
 			beq .L_ignorar_horizontal
 			cmp r6, #BLOQUE_SOLIDO
 			beq .L_ignorar_horizontal
 			cmp r6, #HUECO
 			beq .L_ignorar_horizontal
 
-			@ swap element[fila][columna], element[fila][columna + 1]
-			strb r5, [r3, #1]	@ matriz[fila][columna + 1] = elemento[fila][columna]
-			strb r6, [r3]		@ matriz[fila][columna] = elemento[fila][columna + 1]
+			@; swap element[fila][columna], element[fila][columna + 1]
+			strb r5, [r3, #1]	@; matriz[fila][columna + 1] = elemento[fila][columna]
+			strb r6, [r3]		@; matriz[fila][columna] = elemento[fila][columna + 1]
 
 			bl detecta_orientacion
 
-			@ swap element[fila][columna], element[fila][columna + 1] si != 6
+			@; swap element[fila][columna], element[fila][columna + 1] si != 6
 			cmp r0, #6
 			addeq r2, #1
 			bleq detecta_orientacion
 			subeq r2, #1
 
-			strb r6, [r3, #1]	@ matriz[fila][columna + 1] = elemento[fila][columna]
-			strb r5, [r3]		@ matriz[fila][columna] = elemento[fila][columna + 1]
+			strb r6, [r3, #1]	@; matriz[fila][columna + 1] = elemento[fila][columna]
+			strb r5, [r3]		@; matriz[fila][columna] = elemento[fila][columna + 1]
 
 			cmp r0, #6
-			movne r0, #1	@ si detecta_orientacion != 6 se ha detectado secuencia i se retorna un 1
+			movne r0, #1	@; si detecta_orientacion != 6 se ha detectado secuencia i se retorna un 1
 			bne .L_return_cmb
 
 			.L_ignorar_horizontal:
 
-			@ comprovaciones verticales +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+			@; comprovaciones verticales +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 			add r1, #1
 			cmp r1, #ROWS
 			sub r1, #1
 			bhs .L_ignorar_element
 
-			@ si elemento[fila][columna] == elemento[fila + 1][columna] -> ignorar posicion
-			ldrb r6, [r3, #COLUMNS]	@ elemento[fila + 1][columna]
+			@; si elemento[fila][columna] == elemento[fila + 1][columna] -> ignorar posicion
+			ldrb r6, [r3, #COLUMNS]	@; elemento[fila + 1][columna]
 			eor r0, r5, r6
 			tst r0, #GEL_MASK
 			// != 0 -> no son iguals
 			// 0 	-> son iguals
 			beq .L_ignorar_element
 			
-			@ si elemento[fila + 1][columna] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
-			tst r6, #GEL_MASK	@ (0, 8, 16)
+			@; si elemento[fila + 1][columna] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
+			tst r6, #GEL_MASK	@; (0, 8, 16)
 			beq .L_ignorar_element
 			cmp r6, #BLOQUE_SOLIDO
 			beq .L_ignorar_element
 			cmp r6, #HUECO
 			beq .L_ignorar_element
 
-			@ swap element[fila][columna], element[fila + 1][columna]
-			strb r5, [r3, #COLUMNS]	@ matriz[fila + 1][columna] = elemento[fila][columna]
-			strb r6, [r3]	@ matriz[fila][columna] = elemento[fila + 1][columna]
+			@; swap element[fila][columna], element[fila + 1][columna]
+			strb r5, [r3, #COLUMNS]	@; matriz[fila + 1][columna] = elemento[fila][columna]
+			strb r6, [r3]	@; matriz[fila][columna] = elemento[fila + 1][columna]
 
 			bl detecta_orientacion
 
-			@ swap element[fila][columna], element[fila + 1][columna] si != 6
+			@; swap element[fila][columna], element[fila + 1][columna] si != 6
 			cmp r0, #6
 			addeq r1, #1
 			bleq detecta_orientacion
 			subeq r1, #1
 
-			strb r6, [r3, #COLUMNS]	@ matriz[fila + 1][columna] = elemento[fila][columna]
-			strb r5, [r3]			@ matriz[fila][columna] = elemento[fila + 1][columna]
+			strb r6, [r3, #COLUMNS]	@; matriz[fila + 1][columna] = elemento[fila][columna]
+			strb r5, [r3]			@; matriz[fila][columna] = elemento[fila + 1][columna]
 
 			cmp r0, #6
-			movne r0, #1	@ si detecta_orientacion != 6 se ha detectado secuencia i se retorna un 1
+			movne r0, #1	@; si detecta_orientacion != 6 se ha detectado secuencia i se retorna un 1
 			bne .L_return_cmb
 
 
 			.L_ignorar_element:
-			add r2, #1 	@ indice de columna
-			add r3, #1	@ offset
+			add r2, #1 	@; indice de columna
+			add r3, #1	@; offset
 			cmp r2, #COLUMNS
 			blo .L_for_columna
 
-		add r1, #1		@ indice de fila
+		add r1, #1		@; indice de fila
 		cmp r1, #ROWS
 		blo .L_for_fila
 
-		@ si no se ha retornado en ningun momento un 1, se retorna un 0
+		@; si no se ha retornado en ningun momento un 1, se retorna un 0
 		mov r0, #0
 		
 		.L_return_cmb:

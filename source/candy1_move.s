@@ -6,15 +6,9 @@
 @;=                                                         	      	=
 
 .include "candy1_incl.i"
-
-GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
-ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
-LAST_ELEM_IND = ROWS * COLUMNS - 1												@; Cálculo del índice del último elemento de la matriz. Se realiza con constantes porque se prevee que si la matriz sufre modificaciones,
-																				@; siempre se deberá recompilar el código, provocando el recálculo de esta constante (por las modificaciones que se deben realizar en 
-																				@; ROWS i COLUMNS). De esta manera, se puede evitar realizar mul en medio de las rutinas y ahorrar tiempo de ejecución (además con dicha
-																				@; instrucción, que puede llegar a ocupar más de un ciclo de ejecución de la CPU).
-BLOQUE_SOLIDO = 7
-HUECO = 15
+															@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
+LAST_ELEM_IND = ELEMENTOS_MATRIZ - 1						@; Cálculo del índice del último elemento de la matriz. Se realiza con constantes porque se prevee que si la matriz sufre modificaciones,
+															@; siempre se deberá recompilar el código, provocando el recálculo de esta constante (por las modificaciones que se deben realizar en 																	@; ROWS i COLUMNS). De esta manera, se puede evitar realizar mul en medio de las rutinas y ahorrar tiempo de ejecución (además con dicha																	@; instrucción, que puede llegar a ocupar más de un ciclo de ejecución de la CPU).
 
 @;-- .text. código de las rutinas ---
 .text	
@@ -156,6 +150,7 @@ baja_verticales:
 		push {r1 - r3, r5 - r7, lr}
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
 		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz por el cual se comienza el recorrido..LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
+.LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la
 																				@; eficiencia haciendo la primera vuelta del bucle for directamente. EN CASO DE QUE LA MATRIZ DE
 																				@; JUEGO CAMBIARA Y PUDIERA NO TENER FILAS, DICHA ESTRATEGIA NO FUNCIONARÍA (no es algo esperado
 																				@; en nuestro programa, a parte de ser algo ilógico).

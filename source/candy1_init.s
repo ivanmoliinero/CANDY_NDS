@@ -10,22 +10,6 @@
 
 .include "candy1_incl.i"
 
-BLOQUE_SOLIDO = 7
-HUECO = 15
-GELATINA_SIMPLE = 8
-GELATINA_DOBLE = 16
-
-MASCARA_QUITAR_GELATINA = 0b00111
-MASCARA_GELATINA = 0b11000
-
-ELEMENTOS_MATRIZ = ROWS*COLUMNS
-
-NORTE = 3
-OESTE = 2
-SUR = 1
-ESTE = 0
-
-
 @;-- .bss. variables (globales) no inicializadas ---
 .bss
 		.align 2
@@ -283,11 +267,11 @@ recombina_elementos:
 
 				.L_else_to_0:
 					@; transformar a código básico (quitar gelatina)
-					and r8, #MASCARA_QUITAR_GELATINA
+					and r8, #GEL_MASK
 
 				.L_endif_to_0:
 
-				strb r8, [r5, r7] @; mat_recomb1[r1][r2] = elemento_actual & MASCARA_QUITAR_GELATINA
+				strb r8, [r5, r7] @; mat_recomb1[r1][r2] = elemento_actual & GEL_MASK
 
 				add r7, #1
 			@;
@@ -460,7 +444,7 @@ recombina_elementos:
 					mov r0, #0
 					strb r0, [r5, r10]
 
-					and r0, r8, #MASCARA_GELATINA
+					and r0, r8, #ELEM_MASK
 					add r9, r0 						@; r9 + posible_gelatina
 					strb r9, [r6, r7] 				@; mat_recomb2[r1][r2] = mat_recomb2[r1][r2] + posible_gelatina
 
@@ -506,7 +490,7 @@ recombina_elementos:
 								add r9, r6, r7
 								sub r9, #COLUMNS
 								ldrb r9, [r9] @; r9 = mat_recomb2[r1 - 1][r2]
-								and r9, #MASCARA_QUITAR_GELATINA
+								and r9, #GEL_MASK
 							@; }
 
 						.L_if_rows_2_end3:
@@ -533,7 +517,7 @@ recombina_elementos:
 								add r10, r6, r7
 								sub r10, #1
 								ldrb r10, [r10] @; r10 = mat_recomb2[r1][r2 - 1]
-								and r10, #MASCARA_QUITAR_GELATINA
+								and r10, #GEL_MASK
 							@; }
 						.L_if_cols_2_end3:
 						@; }
@@ -564,7 +548,7 @@ recombina_elementos:
 						mov r10, #0
 						strb r10, [r5, r0] @; *(mat_recomb1 + indice del elemento valido) = 0
 						
-						and r0, r8, #MASCARA_GELATINA
+						and r0, r8, #ELEM_MASK
 						add r11, r0 						@; r11 + posible_gelatina
 						strb r11, [r6, r7] 					@; mat_recomb2[r1][r2] = elemento_valido_de_mat_recomb1 + posible_gelatina
 
