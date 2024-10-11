@@ -5,8 +5,6 @@
 @;=== Programador tarea 1F: ivan.molinero@estudiants.urv.cat  		  ===
 @;=                                                         	      	=
 
-
-
 .include "candy1_incl.i"
 
 GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
