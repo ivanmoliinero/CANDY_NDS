@@ -6,10 +6,9 @@
 	(2º curso de Grado de Ingeniería Informática - ETSE - URV)
 	
 	Analista-programador: santiago.romani@urv.cat
-	Programador 1: xxx.xxx@estudiants.urv.cat
-	Programador 2: yyy.yyy@estudiants.urv.cat
-	Programador 3: zzz.zzz@estudiants.urv.cat
-	Programador 4: uuu.uuu@estudiants.urv.cat
+	Programador 1: javier.mejias@estudiants.urv.cat
+	Programador 2: eric.garcia@estudiants.urv.cat	
+	Programador 3: ivan.molinero@estudiants.urv.cat
 
 ------------------------------------------------------------------------------*/
 #include <nds.h>
@@ -444,7 +443,7 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
 
 
 /* Programa principal: control general del juego */
-int main(void)
+/*int main(void)
 {
 	unsigned char level = 0;		// nivel del juego (nivel inicial = 0)
 	short points = 0;				// contador de puntos
@@ -515,5 +514,5 @@ int main(void)
 	} while (1);				// bucle infinito
 	
 	return(0);					// nunca retornará del main
-}
+}*/
 
