@@ -11,6 +11,12 @@
 
 GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
 ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
+LAST_ELEM_IND = ROWS * COLUMNS - 1												@; Cálculo del índice del último elemento de la matriz. Se realiza con constantes porque se prevee que si la matriz sufre modificaciones,
+																				@; siempre se deberá recompilar el código, provocando el recálculo de esta constante (por las modificaciones que se deben realizar en 
+																				@; ROWS i COLUMNS). De esta manera, se puede evitar realizar mul en medio de las rutinas y ahorrar tiempo de ejecución (además con dicha
+																				@; instrucción, que puede llegar a ocupar más de un ciclo de ejecución de la CPU).
+BLOQUE_SOLIDO = 7
+HUECO = 15
 
 @;-- .text. código de las rutinas ---
 .text	
@@ -151,15 +157,7 @@ baja_elementos:
 baja_verticales:
 		push {r1 - r3, r5 - r7, lr}
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
-		mov r1, #ROWS															
-		mov r2, #COLUMNS														@; Es necesario cargar ROWS y COLUMNS en un registro para poder realizar la multiplicación
-																				@; para acceder al último elemento de la matriz (último índice).
-												
-		mul r2, r1, r2															
-		sub r2, #1																@; R2 = índice. Se podría realizar la multiplicación con la fórmula de acceso a la matriz, pero en 
-																				@; este caso resulta más sencillo y eficiente calcular el área de dicha matriz y restar uno para 
-																				@; acceder al último elemento.
-.LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
+		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz por el cual se comienza el recorrido..LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
 																				@; eficiencia haciendo la primera vuelta del bucle for directamente. EN CASO DE QUE LA MATRIZ DE
 																				@; JUEGO CAMBIARA Y PUDIERA NO TENER FILAS, DICHA ESTRATEGIA NO FUNCIONARÍA (no es algo esperado
 																				@; en nuestro programa, a parte de ser algo ilógico).
@@ -178,10 +176,9 @@ baja_verticales:
 		ldrb r6, [r4, r3]														@; Carga del elemento superior.
 		tst r6, #GEL_MASK														@; Filtro de la gelatina para comprobar tipo de bloque.
 		beq .Lfinwhile															@; Bloque vacío, se acaba la búsqueda.
-		mvn r5, r6
-		tst r5, #0x0F															@; Comprobar si es un hueco.
+		cmp r6, #HUECO															@; Comprobar si es un hueco.
 		beq .Lcontinue															@; Nueva vuelta, se salta esta posición.
-		tst r5, #GEL_MASK														@; Verificar si no es un bloque sólido.
+		cmp r6, #BLOQUE_SOLIDO													@; Verificar si no es un bloque sólido.
 		beq .Lfinwhile															@; Se acaba la búsqueda.
 		@; Es un elemento válido, se procede a realizar el intercambio.
 		and r7, r6, #GEL_MASK													@; Filtrar los bits del tipo de gelatina del elemento encontrado para obtener el tipo de elemento puro.
@@ -222,19 +219,16 @@ baja_laterales:
 		push {r1 - r3, r5 - r9, lr}												@; Como en la rutina 1E, R0 no se debe apilar debido a que es el valor a retornar.
 		
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
-		mov r2, #ROWS															
-		mov r5, #COLUMNS														@; Es necesario cargar ROWS y COLUMNS en un registro para poder realizar la multiplicación
-																				@; para acceder al último elemento de la matriz (último índice). A diferencia de la rutina 
+		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz.
+		mov r5, #COLUMNS														@; A diferencia de la rutina 
 																				@; 1E, donde se podía hacer el acceso interpretando la matriz como un vector puesto que las
 																				@; comprobaciones necesarias dentro de la rutina así lo permiten (comprobar si el índice es
 																				@; menor a 0 para evitar salir de rango puesto que solo se recorre la matriz verticalmente, 
 																				@; o comprobar que es menor al número de columnas para finalizar el recorrido), en este caso
-																				@; es necesario tener constancia de la fila de la matriz como mínimo para poder determinar
+																				@; es necesario tener constancia de la columna de la matriz como mínimo para poder determinar
 																				@; si los elementos lateralmente superiores existen o no (solo con el índice no se puede 
 																				@; determinar, puesto que se puede dar el caso de existir el índice de la matriz al analizar-
 																				@; se como vector pero no ser el índice correcto en realidad).
-		mul r2, r5, r2
-		sub r2, #1																@; Índice de recorrido de la matriz.
 		sub r5, #1																@; Reajuste del índice de la columna.
 .LforLat:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
 																				@; eficiencia haciendo la primera vuelta del bucle for directamente. EN CASO DE QUE LA MATRIZ DE
@@ -261,8 +255,7 @@ baja_laterales:
 																				@; realizar el intercambio lateral.
 		b .LfinifLat															@; El elemento inmediatamente superior es un elemento válido, se continua con el recorrido.
 .Lthen:
-		mov r7, r5																@; Guardado del índice de columna actual.
-		sub r7, #1																
+		sub r7, r5, #1															@; Se utiliza R7 para evitar modificar el índice de la columna inicial.																
 		cmp r7, #0																@; Si no existe la posición izquierda ...
 		blt .LnoLeft															@; ... consultar posibilidad sin izq.
 		add r7, #2																

@@ -1,13 +1,18 @@
-﻿@;=                                                               		=
-@;=== candy1_comb.s: rutinas para detectar y sugerir combinaciones    ===
-@;=                                                               								=
-@;=== Programador tarea 1G: eric.garcia@estudiants.urv.cat		      						  ===
-@;=== Programador tarea 1H: ivan.molinero@estudiants.urv.cat (genera_posiciones)			  ===
-@;===						javier.mejias@estudiants.urv.cat (detecta_orientacion)			  ===
-@;=                                                             	 							=
+﻿@;=                                                               								  =
+@;=== Programador tarea 1G: javimejias.mejias@estudiants.urv.cat | eric.garcia@estudiants.urv.cat ===
+@;=== Programador tarea 1H: ivan.molinero@estudiants.urv.cat								      ===
+@;=                                                             	 							  =
 
 GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
 ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
+
+ELEMENTOS_MATRIZ = ROWS*COLUMNS
+
+BLOQUE_SOLIDO = 7
+HUECO = 15
+GELATINA_SIMPLE = 8
+GELATINA_DOBLE = 16
+
 INI_HORIZ_IZQ = 0
 INI_HORIZ_DER = 1
 INI_VERT_ARRIBA = 2
@@ -15,12 +20,10 @@ INI_VERT_ABAJO = 3																@; Códigos de orientación de las posibles po
 .include "candy1_incl.i"
 
 
-
 @;-- .text. código de las rutinas ---
 .text	
 		.align 2
 		.arm
-
 
 
 @;TAREA 1G;
@@ -33,101 +36,143 @@ INI_VERT_ABAJO = 3																@; Códigos de orientación de las posibles po
 @;		R0 = 1 si hay una secuencia, 0 en otro caso
 	.global hay_combinacion
 hay_combinacion:
-		push {r1 - r8, lr}
-		
-		mov r4, r0
-		mov r5, #0
+		push {r1-r6, lr}
+
+		@ registros (start) ++++
+		@
+		@ r1 = fila
+		@ r2 = columna
+		@ r3 = offset respecto matriz actual del elemento actual
+		@ r4 = matriz
+		@
+		@ registros (end)   ----
+
+		mov r4, r0 @ r4 = matriz
+		mov r3, r0
+
+		@ bucle para recorrer la matriz
 		mov r1, #0
-		.Lfor1:
+		.L_for_fila:
+		
 			mov r2, #0
-			.Lfor2:
-			ldrb r3, [r4, r5]
-			tst r3, #0x07
-			beq .Lendblocs
-			mvn r6, r3				
-			tst r6, #0x07
-			beq .Lendblocs
-			
-			@; CASO FILAS
-			cmp r1, #ROWS - 1
-			bhs .Lcolumnas
-			add r8, r5, #COLUMNS																	
-			ldrb r6, [r4, r8]
-			eor r7, r3, r6
-			tst r7, #0x07
-			beq .Lcolumnas
-			tst r6, #0x07
-			beq .Lcolumnas
-			mvn r7, r6				
-			tst r7, #0x07
-			beq .Lcolumnas
-			
-			@; VALORES VALIDOS FILA
-			strb r3, [r4, r8]
-			strb r6, [r4, r5]
-			bl detecta_orientacion
-			cmp r0, #6
-			movne r0, #1
-			bne .Lsecuencia
-			add r1, #1
-			bl detecta_orientacion
-			cmp r0, #6
-			movne r0, #1
-			bne .Lsecuencia
-			sub r1, #1
-			strb r6, [r4, r8]																		
-			strb r3, [r4, r5]
-			
-			@; CASO COLUMNAS
-			.Lcolumnas:
-			cmp r2, #COLUMNS - 1
-			bhs .Lendblocs
-			add r8, r5, #1
-			ldrb r6, [r4, r8]
-			eor r7, r3, r6
-			tst r7, #0x07
-			beq .Lendblocs
-			tst r6, #0x07
-			beq .Lendblocs
-			mvn r7, r6				
-			tst r7, #0x07
-			beq .Lendblocs
-			
-			@; VALORES VALIDOS
-			strb r3, [r4, r8]
-			strb r6, [r4, r5]
-			bl detecta_orientacion
-			cmp r0, #6
-			movne r0, #1
-			bne .Lsecuencia
-			add r2, #1
-			bl detecta_orientacion
-			cmp r0, #6
-			movne r0, #1
-			bne .Lsecuencia
-			sub r2, #1
-			strb r6, [r4, r8]																		
-			strb r3, [r4, r5]
-			
-			.Lendblocs:
-			add r5, #1
+			.L_for_columna:
+
+			@ 0b00000 || 0b01000 || 0b10000 = 0bxx000
+			@ 0b00111 || 0b01111 = 0bxx111
+			@ si ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar posicion
+			ldrb r5, [r3]	@ r5 = elemento[fila][columna]
+
+			tst r5, #GEL_MASK	@ (0, 8, 16)
+			beq .L_ignorar_element
+			cmp r5, #BLOQUE_SOLIDO
+			beq .L_ignorar_element
+			cmp r5, #HUECO
+			beq .L_ignorar_element
+
+			@ comprovaciones horizontales +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
 			add r2, #1
 			cmp r2, #COLUMNS
-			blo .Lfor2
-			.Lendfor2:
-		add r1, #1
+			sub r2, #1
+			bhs .L_ignorar_horizontal
+
+			@ si elemento[fila][columna] == elemento[fila][columna + 1] -> ignorar posicion
+			ldrb r6, [r3, #1]	@ elemento[fila][columna + 1]
+			// comparación sin tener encuenta la gelatina
+			eor r0, r5, r6
+			tst r0, #GEL_MASK
+			// != 0 -> no son iguales
+			// 0 	-> son iguales
+			beq .L_ignorar_horizontal
+			
+			@ si elemento[fila][columna + 1] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
+			tst r6, #GEL_MASK	@ (0, 8, 16)
+			beq .L_ignorar_horizontal
+			cmp r6, #BLOQUE_SOLIDO
+			beq .L_ignorar_horizontal
+			cmp r6, #HUECO
+			beq .L_ignorar_horizontal
+
+			@ swap element[fila][columna], element[fila][columna + 1]
+			strb r5, [r3, #1]	@ matriz[fila][columna + 1] = elemento[fila][columna]
+			strb r6, [r3]		@ matriz[fila][columna] = elemento[fila][columna + 1]
+
+			bl detecta_orientacion
+
+			@ swap element[fila][columna], element[fila][columna + 1] si != 6
+			cmp r0, #6
+			addeq r2, #1
+			bleq detecta_orientacion
+			subeq r2, #1
+
+			strb r6, [r3, #1]	@ matriz[fila][columna + 1] = elemento[fila][columna]
+			strb r5, [r3]		@ matriz[fila][columna] = elemento[fila][columna + 1]
+
+			cmp r0, #6
+			movne r0, #1	@ si detecta_orientacion != 6 se ha detectado secuencia i se retorna un 1
+			bne .L_return_cmb
+
+			.L_ignorar_horizontal:
+
+			@ comprovaciones verticales +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+			add r1, #1
+			cmp r1, #ROWS
+			sub r1, #1
+			bhs .L_ignorar_element
+
+			@ si elemento[fila][columna] == elemento[fila + 1][columna] -> ignorar posicion
+			ldrb r6, [r3, #COLUMNS]	@ elemento[fila + 1][columna]
+			eor r0, r5, r6
+			tst r0, #GEL_MASK
+			// != 0 -> no son iguals
+			// 0 	-> son iguals
+			beq .L_ignorar_element
+			
+			@ si elemento[fila + 1][columna] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
+			tst r6, #GEL_MASK	@ (0, 8, 16)
+			beq .L_ignorar_element
+			cmp r6, #BLOQUE_SOLIDO
+			beq .L_ignorar_element
+			cmp r6, #HUECO
+			beq .L_ignorar_element
+
+			@ swap element[fila][columna], element[fila + 1][columna]
+			strb r5, [r3, #COLUMNS]	@ matriz[fila + 1][columna] = elemento[fila][columna]
+			strb r6, [r3]	@ matriz[fila][columna] = elemento[fila + 1][columna]
+
+			bl detecta_orientacion
+
+			@ swap element[fila][columna], element[fila + 1][columna] si != 6
+			cmp r0, #6
+			addeq r1, #1
+			bleq detecta_orientacion
+			subeq r1, #1
+
+			strb r6, [r3, #COLUMNS]	@ matriz[fila + 1][columna] = elemento[fila][columna]
+			strb r5, [r3]			@ matriz[fila][columna] = elemento[fila + 1][columna]
+
+			cmp r0, #6
+			movne r0, #1	@ si detecta_orientacion != 6 se ha detectado secuencia i se retorna un 1
+			bne .L_return_cmb
+
+
+			.L_ignorar_element:
+			add r2, #1 	@ indice de columna
+			add r3, #1	@ offset
+			cmp r2, #COLUMNS
+			blo .L_for_columna
+
+		add r1, #1		@ indice de fila
 		cmp r1, #ROWS
-		blo .Lfor1
-		.Lendfor1:
+		blo .L_for_fila
+
+		@ si no se ha retornado en ningun momento un 1, se retorna un 0
 		mov r0, #0
 		
-		.Lsecuencia:
-		strb r6, [r4, r8]																		
-		strb r3, [r4, r5]
-		
-		pop {r1 - r8, pc}
+		.L_return_cmb:
 
-
+		pop {r1-r6, pc}
 
 @;TAREA 1H;
 @; sugiere_combinacion(*matriz, *psug): rutina para detectar una combinación
@@ -146,6 +191,24 @@ hay_combinacion:
 @;		R0 = dirección base de la matriz de juego
 @;		R1 = dirección del vector de posiciones (unsigned char *), donde se
 @;				guardarán las coordenadas (x1,y1,x2,y2,x3,y3), consecutivamente.
+
+@; !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+@; ANOTACIÓN DEL PROGRAMADOR: A la hora de hacer el swap, también se intercambian 
+@; los tipos de gelatina de posición. Esto es debido a tres razones:
+@;		1.-Los algoritmos que se llaman para comprobar si hay secuencia después
+@;		   del intercambio no tienen en cuenta el tipo de gelatina, solo el tipo
+@;		   de elemento, por lo tanto seria un trabajo innecesario no intercambiar
+@;		   los bits de gelatina.
+@;		2.-Tal y como está implementado, el swap se realiza con dos operaciones.
+@;		   El filtro de los bits de gelatina supondría realizar operaciones 
+@;		   innecesarias que, como ya se ha comentado, no harían que el programa
+@;		   funcionarà mejor de lo que ya lo hace (de hecho sería menos eficiente).
+@;		3.-La operación realizada es un swap TEMPORAL, es decir, los elementos con
+@;		   sus respectivas máscaras son recolocados en sus posiciones iniciales
+@;		   una vez realizadas las comprobaciones necesarias. Por tanto, el estado
+@;		   de la matriz NO SE VERÁ ERRONIAMENTE ALTERADO.
+@; !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
 	.global sugiere_combinacion
 sugiere_combinacion:
 		push {r0, r2 - r9, lr}																	@; Por R1 se devuelve el vector modificado (por referencia), no hay que hacer push a la pila.
@@ -180,8 +243,9 @@ sugiere_combinacion:
 		bhs .LcasoColumnas
 		add r9, r6, #COLUMNS																	
 		ldrb r7, [r4, r9]																		@; Carga del elemento inferior (i + 1).
-		cmp r3, r7																				@; Si los dos elementos cargados son iguales ...
-		beq .LcasoColumnas																		@; ... saltar a la comprobación por columnas.
+		eor r8, r3, r7																			@; Se ponen los bits iguales a 0.
+		tst r8, #GEL_MASK																		@; Si los bits de elemento son 0 ...
+		beq .LcasoColumnas																		@; ... son iguales: saltar a la comprobación por columnas.
 		tst r7, #GEL_MASK																		@; Si el elemento es un bloque vacío (0, 8, 16) ...
 		beq .LcasoColumnas																		@; ... no se comprueba si hay posible combinación con dicho elemento.
 		mvn r8, r7				
@@ -209,8 +273,9 @@ sugiere_combinacion:
 		bhs .LfinCasos
 		add r9, r6, #1
 		ldrb r7, [r4, r9]																		@; Carga del elemento de la derecha (j + 1).
-		cmp r3, r7																				@; Si los dos elementos cargados son iguales ...
-		beq .LfinCasos																			@; ... saltar a la comprobación por columnas.
+		eor r8, r3, r7																			@; Se ponen los bits iguales a 0.
+		tst r8, #GEL_MASK																		@; Si la parte de elemento es igual a 0 ...
+		beq .LfinCasos																			@; ... son elementos iguales: saltar a la comprobación del siguiente elemento.
 		tst r7, #GEL_MASK																		@; Si el elemento es un bloque vacío (0, 8, 16) ...
 		beq .LfinCasos																			@; ... no se comprueba si hay posible combinación con dicho elemento.
 		mvn r8, r7				
