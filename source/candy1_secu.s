@@ -3,7 +3,23 @@
 @;=                                                             	  	=
 @;=== Programador tarea 1C: eric.garcia@estudiants.urv.cat			    ===
 @;=== Programador tarea 1D: eric.garcia@estudiants.urv.cat				===
-@;=                                                           		   	=
+@;=        
+
+MAX_ELEM = ROWS * COLUMNS
+
+HORIZONTAL_ZONE = ROWS - 2
+VERTICAL_ZONE = COLUMNS - 2
+
+BLOCK_MASK = 0x07
+GEL_MASK = 0x10
+GELATINA = 0x08
+
+NORTE = 3
+SUR = 1
+ESTE = 0
+OESTE = 2
+
+SECUENCIA_MIN = 3                                                   		   	
 
 .include "candy1_incl.i"
 
