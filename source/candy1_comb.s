@@ -33,7 +33,7 @@ INI_VERT_ABAJO = 3																@; Códigos de orientación de las posibles po
 @;		R0 = 1 si hay una secuencia, 0 en otro caso
 	.global hay_combinacion
 hay_combinacion:
-		push {r1 - r5, r7 - r9, lr}
+		push {r1 - r8, lr}
 		
 		mov r4, r0
 		mov r5, #0
@@ -44,26 +44,27 @@ hay_combinacion:
 			ldrb r3, [r4, r5]
 			tst r3, #0x07
 			beq .Lendblocs
-			mvn r7, r3				
-			tst r7, #0x07
+			mvn r6, r3				
+			tst r6, #0x07
 			beq .Lendblocs
 			
 			@; CASO FILAS
 			cmp r1, #ROWS - 1
 			bhs .Lcolumnas
-			add r9, r5, #COLUMNS																	
-			ldrb r7, [r4, r9]
-			cmp r3, r7
-			beq .Lcolumnas
+			add r8, r5, #COLUMNS																	
+			ldrb r6, [r4, r8]
+			eor r7, r3, r6
 			tst r7, #0x07
 			beq .Lcolumnas
-			mvn r8, r7				
-			tst r8, #0x07
+			tst r6, #0x07
+			beq .Lcolumnas
+			mvn r7, r6				
+			tst r7, #0x07
 			beq .Lcolumnas
 			
 			@; VALORES VALIDOS FILA
-			strb r3, [r4, r9]
-			strb r7, [r4, r5]
+			strb r3, [r4, r8]
+			strb r6, [r4, r5]
 			bl detecta_orientacion
 			cmp r0, #6
 			movne r0, #1
@@ -74,26 +75,27 @@ hay_combinacion:
 			movne r0, #1
 			bne .Lsecuencia
 			sub r1, #1
-			strb r7, [r4, r9]																		
+			strb r6, [r4, r8]																		
 			strb r3, [r4, r5]
 			
 			@; CASO COLUMNAS
 			.Lcolumnas:
 			cmp r2, #COLUMNS - 1
 			bhs .Lendblocs
-			add r9, r5, #1
-			ldrb r7, [r4, r9]
-			cmp r3, r7
-			beq .Lendblocs
+			add r8, r5, #1
+			ldrb r6, [r4, r8]
+			eor r7, r3, r6
 			tst r7, #0x07
 			beq .Lendblocs
-			mvn r8, r7				
-			tst r8, #0x07
+			tst r6, #0x07
+			beq .Lendblocs
+			mvn r7, r6				
+			tst r7, #0x07
 			beq .Lendblocs
 			
 			@; VALORES VALIDOS
-			strb r3, [r4, r9]
-			strb r7, [r4, r5]
+			strb r3, [r4, r8]
+			strb r6, [r4, r5]
 			bl detecta_orientacion
 			cmp r0, #6
 			movne r0, #1
@@ -104,7 +106,7 @@ hay_combinacion:
 			movne r0, #1
 			bne .Lsecuencia
 			sub r2, #1
-			strb r7, [r4, r9]																		
+			strb r6, [r4, r8]																		
 			strb r3, [r4, r5]
 			
 			.Lendblocs:
@@ -120,8 +122,10 @@ hay_combinacion:
 		mov r0, #0
 		
 		.Lsecuencia:
+		strb r6, [r4, r8]																		
+		strb r3, [r4, r5]
 		
-		pop {r1 - r5, r7 - r9, pc}
+		pop {r1 - r8, pc}
 
 
 
