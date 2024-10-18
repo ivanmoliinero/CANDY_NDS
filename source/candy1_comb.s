@@ -65,11 +65,11 @@ hay_combinacion:
 
 			@; si elemento[fila][columna] == elemento[fila][columna + 1] -> ignorar posicion
 			ldrb r6, [r3, #1]	@; elemento[fila][columna + 1]
-			// comparación sin tener encuenta la gelatina
+			@; comparación sin tener encuenta la gelatina
 			eor r0, r5, r6
 			tst r0, #GEL_MASK
-			// != 0 -> no son iguales
-			// 0 	-> son iguales
+			@; != 0 -> no son iguales
+			@; 0 	-> son iguales
 			beq .L_ignorar_horizontal
 			
 			@; si elemento[fila][columna + 1] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
@@ -112,8 +112,8 @@ hay_combinacion:
 			ldrb r6, [r3, #COLUMNS]	@; elemento[fila + 1][columna]
 			eor r0, r5, r6
 			tst r0, #GEL_MASK
-			// != 0 -> no son iguals
-			// 0 	-> son iguals
+			@; != 0 -> no son iguals
+			@; 0 	-> son iguals
 			beq .L_ignorar_element
 			
 			@; si elemento[fila + 1][columna] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
