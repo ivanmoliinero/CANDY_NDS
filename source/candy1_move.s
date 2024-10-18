@@ -61,7 +61,7 @@ cuenta_repeticiones:
 		add r5, #1																@; Actualizar índice de acceso a la matriz.
 		add r2, #1																@; Actualizar número de columna en la que se encuentra la búsqueda para interrumpirla.
 		cmp r2, r6																@; while (c < COLUMNS ...
-		bge .LendSwitch		
+		bhs .LendSwitch		
 		ldrb r3, [r4, r5]
 		and r3, #GEL_MASK
 		cmp r7, r3																@; ... && R7 (elemento original) == R2 (nuevo elemento cargado) )
@@ -73,7 +73,7 @@ cuenta_repeticiones:
 		add r5, r6																@; Actualizar índice de acceso a la matriz.
 		add r1, #1																@; Actualizar número de fila en la que se encuentra la búsqueda para interrumpirla.
 		cmp r1, #ROWS															@; while (f < ROWS ...
-		bge .LendSwitch		
+		bhs .LendSwitch		
 		ldrb r3, [r4, r5]
 		and r3, #GEL_MASK
 		cmp r7, r3																@; ... && R7 (elemento original) == R2 (nuevo elemento cargado) )
@@ -213,7 +213,7 @@ baja_laterales:
 		
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
 		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz.
-		mov r5, #COLUMNS														@; A diferencia de la rutina 
+		mov r5, #(COLUMNS - 1)													@; A diferencia de la rutina 
 																				@; 1E, donde se podía hacer el acceso interpretando la matriz como un vector puesto que las
 																				@; comprobaciones necesarias dentro de la rutina así lo permiten (comprobar si el índice es
 																				@; menor a 0 para evitar salir de rango puesto que solo se recorre la matriz verticalmente, 
@@ -222,7 +222,6 @@ baja_laterales:
 																				@; si los elementos lateralmente superiores existen o no (solo con el índice no se puede 
 																				@; determinar, puesto que se puede dar el caso de existir el índice de la matriz al analizar-
 																				@; se como vector pero no ser el índice correcto en realidad).
-		sub r5, #1																@; Reajuste del índice de la columna.
 .LforLat:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
 																				@; eficiencia haciendo la primera vuelta del bucle for directamente. EN CASO DE QUE LA MATRIZ DE
 																				@; JUEGO CAMBIARA Y PUDIERA NO TENER FILAS, DICHA ESTRATEGIA NO FUNCIONARÍA (no es algo esperado
