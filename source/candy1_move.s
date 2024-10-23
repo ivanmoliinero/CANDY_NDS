@@ -190,7 +190,7 @@ baja_verticales:
 		bge .Lwhile																@; Sí (índice < 0), se ha acabado la búsqueda de este bucle while, y se finaliza el bucle, en caso contrario,
 																				@; volver a repetir la iteración hasta encontrar el elemento deseado.
 .Lfinwhile:		
-.LfinifVert:																	@; finin y finwhile referencian el mismo punto de continuidad, se utilizan dos etiquetas distintas para
+.LfinifVert:																	@; finif y finwhile referencian el mismo punto de continuidad, se utilizan dos etiquetas distintas para
 																				@; diferenciar claramente desde donde se puede llegar a este punto y mejorar legibilidad (evitando usar
 																				@; etiquetas de finif dentro del bucle while, hecho que puede causar conclusion.
 		sub r2, #1																@; índice--;

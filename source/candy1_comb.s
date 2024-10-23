@@ -341,7 +341,7 @@ sugiere_combinacion:
 @;	Resultado:
 @;		vector de posiciones (x1,y1,x2,y2,x3,y3), devuelto por referencia
 genera_posiciones:
-		push {r1, r2, r5, lr}
+		push {r1 - r7, lr}
 		
 		@; PRIMER PASO: Generar las coordenadas de la posición inicial x1, y1 (columna, fila).
 		mov r6, r1
@@ -390,7 +390,7 @@ genera_posiciones:
 		strb r2, [r0, #4]
 		strb r1, [r0, #5]																		@; Cargar nueva posición.
 .Lend:
-		pop {r1, r2, r5, pc}
+		pop {r1 - r7, pc}
 
 
 

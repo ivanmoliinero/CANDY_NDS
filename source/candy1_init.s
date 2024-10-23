@@ -299,15 +299,13 @@ recombina_elementos:
 			@;
 				ldrb r8, [r4, r7] @; elemento actual matriz de juego
 
-				@; si (BLOQUE_SOLIDO || HUECO || GELATINA_SIMPLE || GELATINA_DOBLE)
+				@; si (BLOQUE_SOLIDO || HUECO || VACIO)
 				@; ignorar posicion
 				cmp r8, #BLOQUE_SOLIDO
 				beq .L_endif_ignorar_posicion
 				cmp r8, #HUECO
 				beq .L_endif_ignorar_posicion
-				cmp r8, #GELATINA_SIMPLE
-				beq .L_endif_ignorar_posicion
-				cmp r8, #GELATINA_DOBLE
+				tst r8, #GEL_MASK
 				beq .L_endif_ignorar_posicion
 
 				@; si no
