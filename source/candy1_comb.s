@@ -215,7 +215,7 @@ hay_combinacion:
 
 	.global sugiere_combinacion
 sugiere_combinacion:
-		push {r0, r2 - r8, lr}																	@; Por R1 se devuelve el vector modificado (por referencia), no hay que hacer push a la pila.
+		push {r0, r2 - r9, lr}																	@; Por R1 se devuelve el vector modificado (por referencia), no hay que hacer push a la pila.
 		mov r4, r0																				@; r4 = dirección base de la matriz de juego
 		mov r5, r1																				@; r5 = dirección del vector de posiciones															
 		mov r0, #ROWS - 1
@@ -331,7 +331,7 @@ sugiere_combinacion:
 @;.LfinWhileFilas: De este bucle SOLO SE SALDRÁ AL HABER ENCONTRADO UNA COMBINACIÓN VÁLIDA.
 
 .LfinFunc:
-		pop {r0, r2 - r8, pc}
+		pop {r0, r2 - r9, pc}
 
 
 
@@ -358,7 +358,7 @@ sugiere_combinacion:
 @;	Resultado:
 @;		vector de posiciones (x1,y1,x2,y2,x3,y3), devuelto por referencia
 genera_posiciones:
-		push {r1, r2, r5, lr}
+		push {r1 - r7, lr}
 		
 		@; PRIMER PASO: Generar las coordenadas de la posición inicial x1, y1 (columna, fila).
 		mov r6, r1
@@ -407,7 +407,7 @@ genera_posiciones:
 		strb r2, [r0, #4]
 		strb r1, [r0, #5]																		@; Cargar nueva posición.
 .Lend:
-		pop {r1, r2, r5, pc}
+		pop {r1 - r7, pc}
 
 
 

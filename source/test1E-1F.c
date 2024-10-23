@@ -28,6 +28,7 @@ typedef struct
  */
 testing_struct tests[] =								/* ELEMENTO AFECTADO --------- DIRECCIÓN ----- TIPO DE FINAL --------- OUT OF BOUNDS ------- RETURN > 1? ------ CONTADOS DIFERENTES? */
 {
+	{3, 4, 6, 3, 7},									// Sobre gelatina vacía,	   hacia el norte, final por out of bounds (col < 0)		   (más de un elemento).				
 	{4, 0, 2, 0, 1},									// Sobre gelatina simple, 	   hacia el este,  final por no repetición.
 	{4, 0, 2, 1, 2},									// Sobre gelatina simple, 	   hacia el sur,   final por no repetición  				   (más de un elemento).
 	{4, 0, 2, 2, 1},									// Sobre gelatina simple, 	   hacia el oeste, final por out of bounds (col < 0).
@@ -44,6 +45,7 @@ testing_struct tests[] =								/* ELEMENTO AFECTADO --------- DIRECCIÓN ----- T
 	{6, 1, 3, 1, 2},									// Sobre elemento básico, 	   hacia el sur,   final por no repetición 					   (más de un elemento).
 	{6, 1, 3, 3, 4},									// Sobre elemento básico, 	   hacia el norte, final por out of bounds (fila < 0).
 	{6, 2, 6, 1, 3},									// Sobre hueco, 		  	   hacia el sur,   final por out of bounds (fila = ROWS)	   (más de un elemento).
+	{6, 1, 8, 3, 4},									// Sobre hueco,     		   hacia el norte, final por no repetición					   (más de un elemento)  (elementos diferentes).													
 	{7, 6, 0, 1, 7},									// Sobre bloque sólido,   	   hacia el sur,   final por no repetición 					   (más de un elemento)	 (elementos diferentes).
 	{7, 0, 8, 0, 8},									// Sobre gelatina vacía,       hacia el este,  final por no repetición					   (más de un elemento)  (elementos diferentes).
 	{7, 6, 6, 3, 7},									// Sobre bloque sólido, 	   hacia el norte, final por out of bounds (fila < 0)   	   (más de un elemento)  (elementos diferentes).
@@ -57,9 +59,7 @@ testing_struct tests[] =								/* ELEMENTO AFECTADO --------- DIRECCIÓN ----- T
 	{8, 1, 8, 2, 2},									// Sobre bloque sólido,        hacia el oeste, final por out of bounds (col < 0)   		   (más de un elemento).
 	{9, 0, 0, 0, 9},									// Sobre gelatina doble,  	   hacia el este,  final por out of bounds (fila = ROWS) 	   (más de un elemento)  (elementos diferentes).
 	{9, 4, 3, 2, 3},									// Sobre gelatina doble,  	   hacia el oeste, final por no repetición					   (más de un elemento)  (elementos diferentes).
-	{9, 3, 8, 1, 1},									// Sobre gelatina doble vacía, hacia el sur,   final por out of bounds (fila = ROWS).													
-	{11, 0, 8, 3, 9},									// Sobre gelatina vacía,	   hacia el norte, final por out of bounds (col < 0)		   (más de un elemento)  (elementos diferentes).				
-	{11, 3, 5, 3, 3}									// Sobre hueco,     		   hacia el norte, final por no repetición					   (más de un elemento). 													
+	{9, 3, 8, 1, 1}										// Sobre gelatina doble vacía, hacia el sur,   final por out of bounds (fila = ROWS).													
 };
 
 #define NUMTESTS_F 9
@@ -109,7 +109,7 @@ short testing_maps[] = {
 //		printf("\x1b[2;0H                               ");
 //		printf("\x1b[3;0H                               ");
 //		printf("\x1b[4;0H                               ");
-//		printf("\x1b[38m\x1b[5;19H            ");
+//		printf("\x1b[38m\x1b[5;19H             ");
 //		retardo(3);
 //		if (keysHeld() & KEY_A)		// si pulsa 'A',
 //		{
