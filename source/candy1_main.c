@@ -58,8 +58,6 @@ int main(void)
     
 
     // ##################### test 1A #####################
-    game_matrix_t initialized_matrix;
-
     for (unsigned n_test = 0; n_test < TOTAL_TESTS_1A_1B; n_test++) {
 
         inicializa_matriz(matrix, n_test);
@@ -80,11 +78,10 @@ int main(void)
 
     for (int lev = 0; lev < TOTAL_TESTS_1A_1B; lev++) {
 
-        inicializa_matriz(initialized_matrix, lev);
-        copia_matriz(recombined_matrix, initialized_matrix);
+        copia_matriz(recombined_matrix, mapas[lev]);
         recombina_elementos(recombined_matrix);
 
-        if (check_case_recombina_matriz(initialized_matrix, recombined_matrix) == 1) {
+        if (check_case_recombina_matriz(mapas[lev], recombined_matrix) == 1) {
             correct_cases_1B++;
         }
         else {
@@ -180,8 +177,8 @@ int check_case_recombina_matriz(game_matrix_t base, game_matrix_t recombined) {
             char recombined_element = recombined[y][x];
 
 
-            // si (BLOQUE_SOLIDO || HUECO || GELATINA_SIMPLE || GELATINA_DOBLE)
-            if (base_element == BLOQUE_SOLIDO || base_element == HUECO || base_element == GELATINA_SIMPLE || base_element == GELATINA_DOBLE) {
+            // si (BLOQUE_SOLIDO || HUECO)
+            if (base_element == BLOQUE_SOLIDO || base_element == HUECO) {
                 (count_each_type_base[(int)base_element])++;
                 (count_each_type_recombined[(int)recombined_element])++;
 
@@ -199,18 +196,22 @@ int check_case_recombina_matriz(game_matrix_t base, game_matrix_t recombined) {
                 (count_each_type_base[(int)(base_element & ~0b11000)])++;
                 (count_each_type_recombined[(int)(recombined_element & ~0b11000)])++;
 
-                if (y >= 2) {
-                    unsigned char tmp = cuenta_repeticiones(recombined, y, x, NORTE);
-                    if (tmp >= 3) {
-                        return 0;
+                if (((recombined_element & 0x7) != 0) && recombined_element != BLOQUE_SOLIDO && recombined_element != HUECO) {
+
+                    if (y >= 2) {
+                        unsigned char tmp = cuenta_repeticiones(recombined, y, x, NORTE);
+                        if (tmp >= 3) {
+                            return 0;
+                        }
+                    }
+                    if (x >= 2) {
+                        unsigned char tmp = cuenta_repeticiones(recombined, y, x, OESTE);
+                        if (tmp >= 3) {
+                            return 0;
+                        }
                     }
                 }
-                if (x >= 2) {
-                    unsigned char tmp = cuenta_repeticiones(recombined, y, x, OESTE);
-                    if (tmp >= 3) {
-                        return 0;
-                    }
-                }
+
             }
             
         }

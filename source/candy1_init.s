@@ -320,9 +320,7 @@ recombina_elementos:
 				beq .L_endif_ignorar_posicion
 				cmp r8, #HUECO
 				beq .L_endif_ignorar_posicion
-				cmp r8, #GELATINA_SIMPLE
-				beq .L_endif_ignorar_posicion
-				cmp r8, #GELATINA_DOBLE
+				tst r8, #MASCARA_QUITAR_GELATINA
 				beq .L_endif_ignorar_posicion
 
 				@; si no
