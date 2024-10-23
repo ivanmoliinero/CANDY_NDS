@@ -33,40 +33,135 @@ unsigned seed32;
 // global variables (end)   --------------------------------
 
 /**
+ * @brief Automatiza los tests de los mapas para la función 1A
  * @returns test_case_successful -> 1; else -> 0
  */
-int check_case_inicializa_matriz(game_matrix_t config_matrix, game_matrix_t output_matrix) {
+int check_case_inicializa_matriz(game_matrix_t config_matrix, game_matrix_t output_matrix);
 
-    for (unsigned char row = 0; row < ROWS; row++) {
-        for (unsigned char column = 0; column < COLUMNS; column++) {
+/**
+ * @brief Automatiza los tests de los mapas para la función 1B
+ * @returns test_case_successful -> 1; else -> 0
+ */
+int check_case_recombina_matriz(game_matrix_t base, game_matrix_t recombined);
 
-            unsigned config_element = config_matrix[row][column];
-            unsigned output_element = output_matrix[row][column];
+int main(void)
+{
+	unsigned char level = 0;		// nivel del juego (nivel inicial = 0)
+    const unsigned TOTAL_TESTS_1A_1B = 15;
+    unsigned correct_cases_1A = 0, wrong_cases_1A = 0;
+    unsigned correct_cases_1B = 0, wrong_cases_1B = 0;
 
-            if (config_element == 0 || config_element == 8 || config_element == 16) {
-                // variable object
-                if (output_element < (1 + config_element) || output_element > (6 + config_element)) {
-                    return 0;
-                }
-                else {
-                    if (row >= 2 && (cuenta_repeticiones(output_matrix, row, column, 3) >= 3))
-                        return 0;
-                    
-                    if (column >= 2 && (cuenta_repeticiones(output_matrix, row, column, 2) >= 3))
-                        return 0;
+    seed32 = time(NULL);		// fija semilla de números aleatorios
 
-                }
-            }
-            else {
-                if (output_element != config_element) {
-                    return 0;
-                }
-            }
-            
+    consoleDemoInit();
+    printf("Ejecutando tests ...");
+    
+
+    // ##################### test 1A #####################
+    game_matrix_t initialized_matrix;
+
+    for (unsigned n_test = 0; n_test < TOTAL_TESTS_1A_1B; n_test++) {
+
+        inicializa_matriz(matrix, n_test);
+
+        if (check_case_inicializa_matriz(mapas[n_test], matrix)) {
+            correct_cases_1A++;
+        }
+        else {
+            wrong_cases_1A++;
         }
     }
 
-    return 1;
+    retardo(1);
+    printf("\n1A terminado");
+
+    // ##################### test 1B #####################
+    game_matrix_t recombined_matrix;
+
+    for (int lev = 0; lev < TOTAL_TESTS_1A_1B; lev++) {
+
+        inicializa_matriz(initialized_matrix, lev);
+        copia_matriz(recombined_matrix, initialized_matrix);
+        recombina_elementos(recombined_matrix);
+
+        if (check_case_recombina_matriz(initialized_matrix, recombined_matrix) == 1) {
+            correct_cases_1B++;
+        }
+        else {
+            wrong_cases_1B++;
+        }
+    }
+
+    retardo(1);
+    printf("\n1B terminado");
+    printf("\nResultados:");
+
+    retardo(1);
+    printf("\n1A -> total: %u, correct: %u", TOTAL_TESTS_1A_1B, correct_cases_1A);
+
+    retardo(1);
+    printf("\n1B -> total: %u, correct: %u", TOTAL_TESTS_1A_1B, correct_cases_1B);
+    printf("\nPulsa A para continuar");
+
+    do
+    {	
+        swiWaitForVBlank();
+        scanKeys();					
+    } while (!(keysHeld() & KEY_A));
+
+    // ##################### test 1G #####################
+
+    consoleDemoInit();
+	printf("candyNDS (test manual 1G)\n");
+
+    level = 16; // mapa de inicio para los tests de la rutina 1G
+	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
+
+    unsigned char inicializar_matriz = 1;
+
+	do							// bucle principal de pruebas
+	{
+		if (inicializar_matriz)
+			inicializa_matriz(matrix, level);
+			
+		if (level == 31) {
+			copia_matriz(matrix, mapas[level]);
+		}
+
+        // debido a la recombinacion, si permitimos que se empieze de nuevo
+        // desde el inicio del do-while, se inicializaria de nuevo la matriz y no se apreciaria la recombinacion
+
+        printf("\x1b[38m\x1b[2;0H hay_cmb: %d", hay_combinacion(matrix) == (unsigned char)1 ? (int)1 : (int)0);
+
+		escribe_matriz_testing(matrix);
+		retardo(3);
+		printf("\x1b[39m\x1b[3;8H (pulse A o B)");
+		do
+		{	swiWaitForVBlank();
+			scanKeys();					// esperar pulsación tecla 'A' o 'B'
+		} while (!(keysHeld() & (KEY_A | KEY_B)));
+		printf("\x1b[3;8H              ");
+		retardo(3);
+		if (keysHeld() & KEY_A)			// si pulsa 'A',
+		{								// pasa a siguiente nivel
+			level++;
+            if (level >= 31)
+                level = 16;
+			printf("\x1b[38m\x1b[1;8H %02d", level);
+			inicializar_matriz = 1;
+		}
+
+		if (keysHeld() & KEY_B)			// si pulsa 'B',
+		{								// pasa a anterior nivel
+			level--;
+            if (level <= 15)
+                level = 16;
+			printf("\x1b[38m\x1b[1;8H %02d", level);
+			inicializar_matriz = 1;
+		}
+
+	} while (1);
+	return(0);
 }
 
 int check_case_recombina_matriz(game_matrix_t base, game_matrix_t recombined) {
@@ -130,91 +225,36 @@ int check_case_recombina_matriz(game_matrix_t base, game_matrix_t recombined) {
     return 1;
 }
 
-int main(void)
-{
-	unsigned char level = 9;		// nivel del juego (nivel inicial = 0)
-    const unsigned TOTAL_LEVELS = sizeof(mapas) / sizeof(game_matrix_t);
-    unsigned correct_cases = 0, wrong_cases = 0;
-    
-    game_matrix_t recombined_matrix, initialized_matrix;
+int check_case_inicializa_matriz(game_matrix_t config_matrix, game_matrix_t output_matrix) {
 
-    for (unsigned n_test = 0; n_test < TOTAL_LEVELS; n_test++) {
+    for (unsigned char row = 0; row < ROWS; row++) {
+        for (unsigned char column = 0; column < COLUMNS; column++) {
 
-        inicializa_matriz(matrix, n_test);
+            unsigned config_element = config_matrix[row][column];
+            unsigned output_element = output_matrix[row][column];
 
-        if (check_case_inicializa_matriz(mapas[n_test], matrix)) {
-            correct_cases++;
-        }
-        else {
-            wrong_cases++;
-        }
-    }
+            if (config_element == 0 || config_element == 8 || config_element == 16) {
+                // variable object
+                if (output_element < (1 + config_element) || output_element > (6 + config_element)) {
+                    return 0;
+                }
+                else {
+                    if (row >= 2 && (cuenta_repeticiones(output_matrix, row, column, 3) >= 3))
+                        return 0;
+                    
+                    if (column >= 2 && (cuenta_repeticiones(output_matrix, row, column, 2) >= 3))
+                        return 0;
 
-    seed32 = time(NULL);		// fija semilla de números aleatorios
-
-    // impresión del resultado del test de inicializa_matriz
-    consoleDemoInit();
-    printf("total tests: %d", TOTAL_LEVELS);
-    retardo(10);
-
-	consoleDemoInit();			// inicialización de pantalla de texto
-    printf("IM:correct: %u, wrong: %u\n", correct_cases, wrong_cases);
-
-    correct_cases = wrong_cases = 0;
-    for (int lev = 0; lev < TOTAL_LEVELS; lev++) {
-
-        inicializa_matriz(initialized_matrix, lev);
-        copia_matriz(recombined_matrix, initialized_matrix);
-        recombina_elementos(recombined_matrix);
-
-        if (check_case_recombina_matriz(initialized_matrix, recombined_matrix) == 1) {
-            correct_cases++;
-        }
-        else {
-            wrong_cases++;
+                }
+            }
+            else {
+                if (output_element != config_element) {
+                    return 0;
+                }
+            }
+            
         }
     }
 
-
-    // impresión del resultado del test de recombina_matriz
-    consoleDemoInit();	
-    printf("RM:correct: %u, wrong: %u\n", correct_cases, wrong_cases);
-    retardo(30); // 1s
-
-    consoleDemoInit();
-    retardo(3);	// 0.3s
-
-	printf("candyNDS (prueba tarea 1B)\n");
-	printf("\x1b[38m\x1b[1;0H  nivel: %d", level);
-
-    unsigned char inicializar_matriz = 1;
-
-	do							// bucle principal de pruebas
-	{
-        if (inicializar_matriz)
-            inicializa_matriz(matrix, level);
-
-		escribe_matriz_testing(matrix);
-		retardo(3);
-		printf("\x1b[39m\x1b[3;8H (pulse A o B)");
-		do
-		{	swiWaitForVBlank();
-			scanKeys();					// esperar pulsación tecla 'A' o 'B'
-		} while (!(keysHeld() & (KEY_A | KEY_B)));
-		printf("\x1b[3;8H              ");
-		retardo(3);
-		if (keysHeld() & KEY_A)			// si pulsa 'A',
-		{								// pasa a siguiente nivel
-			level = (level + 1) % MAXLEVEL;
-			printf("\x1b[38m\x1b[1;8H %d", level);
-            inicializar_matriz = 1;
-		}
-
-        if (keysHeld() & KEY_B)			// si pulsa 'B',
-		{								// recombina matriz
-            recombina_elementos(matrix);
-            inicializar_matriz = 0;
-		}
-	} while (1);
-	return(0);
+    return 1;
 }
