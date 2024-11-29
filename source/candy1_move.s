@@ -5,18 +5,11 @@
 @;=== Programador tarea 1F: ivan.molinero@estudiants.urv.cat  		  ===
 @;=                                                         	      	=
 
-
-
 .include "candy1_incl.i"
+															@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
+LAST_ELEM_IND = ELEMENTOS_MATRIZ - 1						@; Cálculo del índice del último elemento de la matriz. Se realiza con constantes porque se prevee que si la matriz sufre modificaciones,
+															@; siempre se deberá recompilar el código, provocando el recálculo de esta constante (por las modificaciones que se deben realizar en 																	@; ROWS i COLUMNS). De esta manera, se puede evitar realizar mul en medio de las rutinas y ahorrar tiempo de ejecución (además con dicha																	@; instrucción, que puede llegar a ocupar más de un ciclo de ejecución de la CPU).
 
-GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
-ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
-LAST_ELEM_IND = ROWS * COLUMNS - 1												@; Cálculo del índice del último elemento de la matriz. Se realiza con constantes porque se prevee que si la matriz sufre modificaciones,
-																				@; siempre se deberá recompilar el código, provocando el recálculo de esta constante (por las modificaciones que se deben realizar en 
-																				@; ROWS i COLUMNS). De esta manera, se puede evitar realizar mul en medio de las rutinas y ahorrar tiempo de ejecución (además con dicha
-																				@; instrucción, que puede llegar a ocupar más de un ciclo de ejecución de la CPU).
-BLOQUE_SOLIDO = 7
-HUECO = 15
 @;-- .text. código de las rutinas ---
 .text	
 		.align 2
@@ -68,7 +61,7 @@ cuenta_repeticiones:
 		add r5, #1																@; Actualizar índice de acceso a la matriz.
 		add r2, #1																@; Actualizar número de columna en la que se encuentra la búsqueda para interrumpirla.
 		cmp r2, r6																@; while (c < COLUMNS ...
-		bge .LendSwitch		
+		bhs .LendSwitch		
 		ldrb r3, [r4, r5]
 		and r3, #GEL_MASK
 		cmp r7, r3																@; ... && R7 (elemento original) == R2 (nuevo elemento cargado) )
@@ -80,7 +73,7 @@ cuenta_repeticiones:
 		add r5, r6																@; Actualizar índice de acceso a la matriz.
 		add r1, #1																@; Actualizar número de fila en la que se encuentra la búsqueda para interrumpirla.
 		cmp r1, #ROWS															@; while (f < ROWS ...
-		bge .LendSwitch		
+		bhs .LendSwitch		
 		ldrb r3, [r4, r5]
 		and r3, #GEL_MASK
 		cmp r7, r3																@; ... && R7 (elemento original) == R2 (nuevo elemento cargado) )
