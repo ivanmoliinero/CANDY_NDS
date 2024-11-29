@@ -1,29 +1,14 @@
 ﻿@;=                                                          	     	=
 @;=== candy1_init.s: rutinas para inicializar la matriz de juego	  ===
 @;=                                                           	    	=
-@;=== Programador tarea 1A: xxx.xxx@estudiants.urv.cat				  ===
-@;=== Programador tarea 1B: yyy.yyy@estudiants.urv.cat				  ===
+
+@;=== Programador tarea 1A: javimejias.mejias@estudiants.urv.cat		===
+@;=== Programador tarea 1B: javimejias.mejias@estudiants.urv.cat		===
 @;=                                                       	        	=
 
 
 
 .include "candy1_incl.i"
-
-BLOQUE_SOLIDO = 7
-HUECO = 15
-GELATINA_SIMPLE = 8
-GELATINA_DOBLE = 16
-
-MASCARA_QUITAR_GELATINA = 0b00111
-MASCARA_GELATINA = 0b11000
-
-ELEMENTOS_MATRIZ = ROWS*COLUMNS
-
-NORTE = 3
-OESTE = 2
-SUR = 1
-ESTE = 0
-
 
 @;-- .bss. variables (globales) no inicializadas ---
 .bss
@@ -131,7 +116,7 @@ inicializa_matriz:
 				cmp r1, #2
 				blo .L_if_rows_2_end
 				@; {
-					@; call cuenta_repeticiones(game_matrix, r1, r2, 3) >= 3)
+					@; call cuenta_repeticiones(game_matrix, r1, r2, 3))
 					mov r0, r5
 					mov r3, #NORTE @; orientation = North
 					
@@ -151,7 +136,7 @@ inicializa_matriz:
 				cmp r2, #2
 				blo .L_if_cols_2_end
 				@; {
-					@; call cuenta_repeticiones(game_matrix, r1, r2, 2) >= 3)
+					@; call cuenta_repeticiones(game_matrix, r1, r2, 2))
 					mov r0, r5
 					mov r3, #OESTE @; orientation = West
 					
@@ -264,7 +249,7 @@ recombina_elementos:
 				@; mvn r8, r8
 				@;
 				@; como resulta en el mismo numero de operaciones que las instrucciones actuales del código
-				@; no se ha implementado
+				@; 	no se ha implementado
 				@; intento de optimizacion (end)   ----
 				cmp r8, #BLOQUE_SOLIDO
 				beq .L_if_to_0
@@ -282,11 +267,11 @@ recombina_elementos:
 
 				.L_else_to_0:
 					@; transformar a código básico (quitar gelatina)
-					and r8, #MASCARA_QUITAR_GELATINA
+					and r8, #GEL_MASK
 
 				.L_endif_to_0:
 
-				strb r8, [r5, r7] @; mat_recomb1[r1][r2] = elemento_actual & MASCARA_QUITAR_GELATINA
+				strb r8, [r5, r7] @; mat_recomb1[r1][r2] = elemento_actual & GEL_MASK
 
 				add r7, #1
 			@;
@@ -314,15 +299,13 @@ recombina_elementos:
 			@;
 				ldrb r8, [r4, r7] @; elemento actual matriz de juego
 
-				@; si (BLOQUE_SOLIDO || HUECO || GELATINA_SIMPLE || GELATINA_DOBLE)
+				@; si (BLOQUE_SOLIDO || HUECO || VACIO)
 				@; ignorar posicion
 				cmp r8, #BLOQUE_SOLIDO
 				beq .L_endif_ignorar_posicion
 				cmp r8, #HUECO
 				beq .L_endif_ignorar_posicion
-				cmp r8, #GELATINA_SIMPLE
-				beq .L_endif_ignorar_posicion
-				cmp r8, #GELATINA_DOBLE
+				tst r8, #GEL_MASK
 				beq .L_endif_ignorar_posicion
 
 				@; si no
@@ -342,7 +325,7 @@ recombina_elementos:
 				@; 	se decrementa en 1 el contador
 				@; 3. El proceso de seleccion del elemento de la mat_recomb1 és por defecto aleaorio,
 				@; 	en caso de que el contador sea 0, no será este el proceso de seleccion.
-				@; 4. Proceso de selección determinista. Este tiene como objectivo determinar si es posible
+				@; 4. Proceso de selección determinista. Este tiene como objetivo determinar si es posible
 				@; 	la inserción de algún elemento de mat_recomb1, en la posició actual para mat_recomb2.
 				@; 	Para ello se detecta que direcciones (norte, oeste), pueden provocar una secuencia con la inserción
 				@; 	del nuevo elemento.
@@ -400,11 +383,6 @@ recombina_elementos:
 					@; while (*(mat_recomb1 + r0) == 0)
 					@;	r0++
 
-					@; CORREGIR: no asegura que r9 sea diferente de 0 antes de salir de la busqueda por indice fuera de rango (start) ++++++++++++++++++++++++++++++++++++++
-					@;
-					
-					@;
-					@; CORREGIR: no asegura que r9 sea diferente de 0 antes de salir de la busqueda por indice fuera de rango (end)   --------------------------------------
 					.L_while_not_0_next:
 						ldrb r9, [r5, r0]
 						cmp r9, #0
@@ -464,7 +442,7 @@ recombina_elementos:
 					mov r0, #0
 					strb r0, [r5, r10]
 
-					and r0, r8, #MASCARA_GELATINA
+					and r0, r8, #ELEM_MASK
 					add r9, r0 						@; r9 + posible_gelatina
 					strb r9, [r6, r7] 				@; mat_recomb2[r1][r2] = mat_recomb2[r1][r2] + posible_gelatina
 
@@ -510,6 +488,7 @@ recombina_elementos:
 								add r9, r6, r7
 								sub r9, #COLUMNS
 								ldrb r9, [r9] @; r9 = mat_recomb2[r1 - 1][r2]
+								and r9, #GEL_MASK
 							@; }
 
 						.L_if_rows_2_end3:
@@ -536,6 +515,7 @@ recombina_elementos:
 								add r10, r6, r7
 								sub r10, #1
 								ldrb r10, [r10] @; r10 = mat_recomb2[r1][r2 - 1]
+								and r10, #GEL_MASK
 							@; }
 						.L_if_cols_2_end3:
 						@; }
@@ -566,7 +546,7 @@ recombina_elementos:
 						mov r10, #0
 						strb r10, [r5, r0] @; *(mat_recomb1 + indice del elemento valido) = 0
 						
-						and r0, r8, #MASCARA_GELATINA
+						and r0, r8, #ELEM_MASK
 						add r11, r0 						@; r11 + posible_gelatina
 						strb r11, [r6, r7] 					@; mat_recomb2[r1][r2] = elemento_valido_de_mat_recomb1 + posible_gelatina
 

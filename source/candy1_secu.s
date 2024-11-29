@@ -5,19 +5,11 @@
 @;=== Programador tarea 1D: eric.garcia@estudiants.urv.cat				===
 @;=        
 
-MAX_ELEM = ROWS * COLUMNS
-
 HORIZONTAL_ZONE = ROWS - 2
 VERTICAL_ZONE = COLUMNS - 2
 
-BLOCK_MASK = 0x07
-GEL_MASK = 0x10
-GELATINA = 0x08
-
-NORTE = 3
-SUR = 1
-ESTE = 0
-OESTE = 2
+GEL_DOBLE_MASK = 0x10
+GEL_SIMPLE_MASK = 0x08
 
 SECUENCIA_MIN = 3                                                   		   	
 
@@ -55,11 +47,11 @@ hay_secuencia:
 		mov r2, #0 																@; R2 -> j
 		.Lfor2:
 			ldrb r5, [r0, r3]													@; R5 -> matriz_juego[i][j]
-			tst r5, #BLOCK_MASK													@; BLOQUE VACÍO?
+			tst r5, #GEL_MASK													@; BLOQUE VACÍO?
 			beq .Lendif1
 						
 			mvn r6, r5															@; R6 -> ~R5
-			tst r6, #BLOCK_MASK													@; BLOQUE SÓLIDO O HUECO?
+			tst r6, #GEL_MASK													@; BLOQUE SÓLIDO O HUECO?
 			beq .Lendif1
 			.Lif1:
 				cmp r1, #HORIZONTAL_ZONE										@; i < ZONA HORIZONTAL ???
@@ -151,7 +143,7 @@ elimina_secuencias:
 		.Linicializa_marcas:	
 		strb r2, [r1, r4]														@; matriz_juego[i][j] -> R2
 		add r4, #1																@; index++
-		cmp r4, #MAX_ELEM														@; índice < índice_max ???														
+		cmp r4, #ELEMENTOS_MATRIZ														@; índice < índice_max ???														
 		blo .Linicializa_marcas
 		
 		@; LLAMADA A LAS RUTINAS DE SOPORTE
@@ -169,8 +161,8 @@ elimina_secuencias:
 				
 				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
 				
-				tst r6, #GEL_MASK												@; GELATINA DOBLE ???
-				movne r6, #GELATINA												@; R6 -> 8(GELATINA VACÍA)
+				tst r6, #GEL_DOBLE_MASK												@; GEL_SIMPLE_MASK DOBLE ???
+				movne r6, #GEL_SIMPLE_MASK												@; R6 -> 8(GEL_SIMPLE_MASK VACÍA)
 				bne .Lgelatina
 				
 				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
@@ -219,11 +211,11 @@ marca_horizontales:
 			.Lfor4:
 				ldrb r5, [r0, r4]												@; R5 -> matriz_juego[i][j]
 				
-				tst r5, #BLOCK_MASK												@; BLOQUE VACÍO?
+				tst r5, #GEL_MASK												@; BLOQUE VACÍO?
 				beq .Lendif3
 				
 				mvn r6, r5														@; R6 -> ~R5
-				tst r6, #BLOCK_MASK												@; BLOQUE SÓLIDO O HUECO?
+				tst r6, #GEL_MASK												@; BLOQUE SÓLIDO O HUECO?
 				beq .Lendif3
 				
 				.Lif3:
@@ -314,11 +306,11 @@ marca_verticales:
 			.Lfor6:
 				ldrb r5, [r0, r4]												@; R5 -> matriz_juego[i][j]
 				
-				tst r5, #BLOCK_MASK												@; BLOQUE VACÍO?
+				tst r5, #GEL_MASK												@; BLOQUE VACÍO?
 				beq .Lendif4
 				
 				mvn r6, r5														@; R6 -> ~R5
-				tst r6, #BLOCK_MASK												@; BLOQUE SÓLIDO O HUECO?
+				tst r6, #GEL_MASK												@; BLOQUE SÓLIDO O HUECO?
 				beq .Lendif4
 				
 				.Lif4:

@@ -5,18 +5,11 @@
 @;=== Programador tarea 1F: ivan.molinero@estudiants.urv.cat  		  ===
 @;=                                                         	      	=
 
-
-
 .include "candy1_incl.i"
+															@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
+LAST_ELEM_IND = ELEMENTOS_MATRIZ - 1						@; Cálculo del índice del último elemento de la matriz. Se realiza con constantes porque se prevee que si la matriz sufre modificaciones,
+															@; siempre se deberá recompilar el código, provocando el recálculo de esta constante (por las modificaciones que se deben realizar en 																	@; ROWS i COLUMNS). De esta manera, se puede evitar realizar mul en medio de las rutinas y ahorrar tiempo de ejecución (además con dicha																	@; instrucción, que puede llegar a ocupar más de un ciclo de ejecución de la CPU).
 
-GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
-ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
-LAST_ELEM_IND = ROWS * COLUMNS - 1												@; Cálculo del índice del último elemento de la matriz. Se realiza con constantes porque se prevee que si la matriz sufre modificaciones,
-																				@; siempre se deberá recompilar el código, provocando el recálculo de esta constante (por las modificaciones que se deben realizar en 
-																				@; ROWS i COLUMNS). De esta manera, se puede evitar realizar mul en medio de las rutinas y ahorrar tiempo de ejecución (además con dicha
-																				@; instrucción, que puede llegar a ocupar más de un ciclo de ejecución de la CPU).
-BLOQUE_SOLIDO = 7
-HUECO = 15
 @;-- .text. código de las rutinas ---
 .text	
 		.align 2
@@ -68,7 +61,7 @@ cuenta_repeticiones:
 		add r5, #1																@; Actualizar índice de acceso a la matriz.
 		add r2, #1																@; Actualizar número de columna en la que se encuentra la búsqueda para interrumpirla.
 		cmp r2, r6																@; while (c < COLUMNS ...
-		bge .LendSwitch		
+		bhs .LendSwitch		
 		ldrb r3, [r4, r5]
 		and r3, #GEL_MASK
 		cmp r7, r3																@; ... && R7 (elemento original) == R2 (nuevo elemento cargado) )
@@ -80,7 +73,7 @@ cuenta_repeticiones:
 		add r5, r6																@; Actualizar índice de acceso a la matriz.
 		add r1, #1																@; Actualizar número de fila en la que se encuentra la búsqueda para interrumpirla.
 		cmp r1, #ROWS															@; while (f < ROWS ...
-		bge .LendSwitch		
+		bhs .LendSwitch		
 		ldrb r3, [r4, r5]
 		and r3, #GEL_MASK
 		cmp r7, r3																@; ... && R7 (elemento original) == R2 (nuevo elemento cargado) )
@@ -156,9 +149,8 @@ baja_elementos:
 baja_verticales:
 		push {r1 - r3, r5 - r7, lr}
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
-		
-		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz por el cual se comienza el recorrido.
-.LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
+		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz por el cual se comienza el recorrido..LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
+.LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la
 																				@; eficiencia haciendo la primera vuelta del bucle for directamente. EN CASO DE QUE LA MATRIZ DE
 																				@; JUEGO CAMBIARA Y PUDIERA NO TENER FILAS, DICHA ESTRATEGIA NO FUNCIONARÍA (no es algo esperado
 																				@; en nuestro programa, a parte de ser algo ilógico).
@@ -198,7 +190,7 @@ baja_verticales:
 		bge .Lwhile																@; Sí (índice < 0), se ha acabado la búsqueda de este bucle while, y se finaliza el bucle, en caso contrario,
 																				@; volver a repetir la iteración hasta encontrar el elemento deseado.
 .Lfinwhile:		
-.LfinifVert:																	@; finin y finwhile referencian el mismo punto de continuidad, se utilizan dos etiquetas distintas para
+.LfinifVert:																	@; finif y finwhile referencian el mismo punto de continuidad, se utilizan dos etiquetas distintas para
 																				@; diferenciar claramente desde donde se puede llegar a este punto y mejorar legibilidad (evitando usar
 																				@; etiquetas de finif dentro del bucle while, hecho que puede causar conclusion.
 		sub r2, #1																@; índice--;
@@ -221,7 +213,7 @@ baja_laterales:
 		
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
 		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz.
-		mov r5, #COLUMNS														@; A diferencia de la rutina 
+		mov r5, #(COLUMNS - 1)													@; A diferencia de la rutina 
 																				@; 1E, donde se podía hacer el acceso interpretando la matriz como un vector puesto que las
 																				@; comprobaciones necesarias dentro de la rutina así lo permiten (comprobar si el índice es
 																				@; menor a 0 para evitar salir de rango puesto que solo se recorre la matriz verticalmente, 
@@ -230,7 +222,6 @@ baja_laterales:
 																				@; si los elementos lateralmente superiores existen o no (solo con el índice no se puede 
 																				@; determinar, puesto que se puede dar el caso de existir el índice de la matriz al analizar-
 																				@; se como vector pero no ser el índice correcto en realidad).
-		sub r5, #1																@; Reajuste del índice de la columna.
 .LforLat:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
 																				@; eficiencia haciendo la primera vuelta del bucle for directamente. EN CASO DE QUE LA MATRIZ DE
 																				@; JUEGO CAMBIARA Y PUDIERA NO TENER FILAS, DICHA ESTRATEGIA NO FUNCIONARÍA (no es algo esperado
