@@ -1,32 +1,17 @@
-﻿@;=                                                               		=
-@;=== candy1_comb.s: rutinas para detectar y sugerir combinaciones    ===
-@;=                                                               								  =
+﻿@;=                                                               								  =
 @;=== Programador tarea 1G: javimejias.mejias@estudiants.urv.cat | eric.garcia@estudiants.urv.cat ===
 @;=== Programador tarea 1H: ivan.molinero@estudiants.urv.cat								      ===
 @;=                                                             	 							  =
 
-GEL_MASK = 0x07																	@; Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
-ELEM_MASK = 0x18																@; Filtra los bits que indican el tipo de gelatina al aplicar una AND.
-
-ELEMENTOS_MATRIZ = ROWS*COLUMNS
-
-BLOQUE_SOLIDO = 7
-HUECO = 15
-GELATINA_SIMPLE = 8
-GELATINA_DOBLE = 16
-
-INI_HORIZ_IZQ = 0
-INI_HORIZ_DER = 1
-INI_VERT_ARRIBA = 2
-INI_VERT_ABAJO = 3																@; Códigos de orientación de las posibles posiciones iniciales de una posible combinación.
+															@; Códigos de orientación de las posibles posiciones iniciales de una posible combinación.
 .include "candy1_incl.i"
-
 
 
 @;-- .text. código de las rutinas ---
 .text	
 		.align 2
 		.arm
+
 
 @;TAREA 1G;
 @; hay_combinacion(*matriz): rutina para detectar si existe, por lo menos, una
@@ -80,11 +65,11 @@ hay_combinacion:
 
 			@; si elemento[fila][columna] == elemento[fila][columna + 1] -> ignorar posicion
 			ldrb r6, [r3, #1]	@; elemento[fila][columna + 1]
-			// comparación sin tener encuenta la gelatina
+			@; comparación sin tener encuenta la gelatina
 			eor r0, r5, r6
 			tst r0, #GEL_MASK
-			// != 0 -> no son iguales
-			// 0 	-> son iguales
+			@; != 0 -> no son iguales
+			@; 0 	-> son iguales
 			beq .L_ignorar_horizontal
 			
 			@; si elemento[fila][columna + 1] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
@@ -127,8 +112,8 @@ hay_combinacion:
 			ldrb r6, [r3, #COLUMNS]	@; elemento[fila + 1][columna]
 			eor r0, r5, r6
 			tst r0, #GEL_MASK
-			// != 0 -> no son iguals
-			// 0 	-> son iguals
+			@; != 0 -> no son iguals
+			@; 0 	-> son iguals
 			beq .L_ignorar_element
 			
 			@; si elemento[fila + 1][columna] ESPACIO_VACIO, BLOQUE_SOLIDO O HUECO -> ignorar_horizontal
@@ -176,8 +161,6 @@ hay_combinacion:
 
 		pop {r1-r6, pc}
 
-
-
 @;TAREA 1H;
 @; sugiere_combinacion(*matriz, *psug): rutina para detectar una combinación
 @;	entre dos elementos (diferentes) consecutivos que provoquen una secuencia
@@ -215,7 +198,7 @@ hay_combinacion:
 
 	.global sugiere_combinacion
 sugiere_combinacion:
-		push {r0, r2 - r8, lr}																	@; Por R1 se devuelve el vector modificado (por referencia), no hay que hacer push a la pila.
+		push {r0, r2 - r9, lr}																	@; Por R1 se devuelve el vector modificado (por referencia), no hay que hacer push a la pila.
 		mov r4, r0																				@; r4 = dirección base de la matriz de juego
 		mov r5, r1																				@; r5 = dirección del vector de posiciones															
 		mov r0, #ROWS - 1
@@ -331,7 +314,7 @@ sugiere_combinacion:
 @;.LfinWhileFilas: De este bucle SOLO SE SALDRÁ AL HABER ENCONTRADO UNA COMBINACIÓN VÁLIDA.
 
 .LfinFunc:
-		pop {r0, r2 - r8, pc}
+		pop {r0, r2 - r9, pc}
 
 
 
@@ -358,7 +341,7 @@ sugiere_combinacion:
 @;	Resultado:
 @;		vector de posiciones (x1,y1,x2,y2,x3,y3), devuelto por referencia
 genera_posiciones:
-		push {r1, r2, r5, lr}
+		push {r1 - r7, lr}
 		
 		@; PRIMER PASO: Generar las coordenadas de la posición inicial x1, y1 (columna, fila).
 		mov r6, r1
@@ -407,7 +390,7 @@ genera_posiciones:
 		strb r2, [r0, #4]
 		strb r1, [r0, #5]																		@; Cargar nueva posición.
 .Lend:
-		pop {r1, r2, r5, pc}
+		pop {r1 - r7, pc}
 
 
 
