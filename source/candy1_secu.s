@@ -135,7 +135,7 @@ hay_secuencia:
 @;		R1 = dirección de la matriz de marcas
 	.global elimina_secuencias
 elimina_secuencias:
-		push {r0 - r6, lr}
+		push {r0 - r8, lr}
 		
 		@;BUCLE PARA INICIALIZAR MATRIZ DE MARCAS
 		mov r2, #0																@; R2 -> valor inicial
@@ -143,7 +143,7 @@ elimina_secuencias:
 		.Linicializa_marcas:	
 		strb r2, [r1, r4]														@; matriz_juego[i][j] -> R2
 		add r4, #1																@; index++
-		cmp r4, #ELEMENTOS_MATRIZ														@; índice < índice_max ???														
+		cmp r4, #ELEMENTOS_MATRIZ												@; índice < índice_max ???														
 		blo .Linicializa_marcas
 		
 		@; LLAMADA A LAS RUTINAS DE SOPORTE
@@ -151,7 +151,7 @@ elimina_secuencias:
 		bl marca_verticales
 		
 		mov r4, #0 																@; R4 -> index
-		mov r2, #0 																@; R2 -> índice
+		mov r2, #0 																@; R2 -> i
 		.Lfor11:
 			mov r3, #0 															@; R3 -> j
 			.Lfor12:
@@ -161,10 +161,29 @@ elimina_secuencias:
 				
 				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
 				
-				tst r6, #GEL_DOBLE_MASK												@; GEL_SIMPLE_MASK DOBLE ???
-				movne r6, #GEL_SIMPLE_MASK												@; R6 -> 8(GEL_SIMPLE_MASK VACÍA)
-				bne .Lgelatina
+				tst r6, #GEL_DOBLE_MASK											@; GEL_SIMPLE_MASK DOBLE ???
+				beq .Lelemento
+				mov r6, r0
+				mov r7, r1
+				mov r8, r2
+				ldr r0, =0x06000000
+				mov r1, r2
+				mov r2, r3
+				bl elimina_gelatina
+				mov r0, r6
+				mov r1, r7
+				mov r2, r8
+				mov r6, #GEL_SIMPLE_MASK										@; R6 -> 8(GEL_SIMPLE_MASK VACÍA)
+				b .Lgelatina
 				
+				.Lelemento:
+				mov r6, r0
+				mov r7, r1
+				mov r0, r2
+				mov r1, r3
+				bl elimina_elemento
+				mov r0, r6
+				mov r1, r7
 				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
 				
 				.Lgelatina:
@@ -181,7 +200,7 @@ elimina_secuencias:
 			blo .Lfor11
 		.Lendfor11:
 		
-		pop {r0 - r6, pc}
+		pop {r0 - r8, pc}
 
 @;:::RUTINAS DE SOPORTE:::
 
