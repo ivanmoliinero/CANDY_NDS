@@ -238,13 +238,13 @@ desactiva_escalado:
 @;		R3 :	índice de metabaldosa (imeta)
 	.global fija_metabaldosa
 fija_metabaldosa:
-		push {lr}
-		
-		
-		@; /* código extra para que funcionen las tareas 2Bb, 2Cb y 2G */
-		
-		
+	push {r0 - r8, lr}
+	@; /* código extra para que funcionen las tareas 2Bb, 2Cb y 2G */
+	
 	@;	i_baldosa = imeta*MTOTAL;
+	mov r4, #MTOTAL
+	mul r4, r3, r4
+	
 	@;	for (df = 0; df < MTROWS; df++)
 	@;	{								// dir. base en mapa de fila actual
 	@;		base_fila = mapbase + (fil*MTROWS + df)*32;
@@ -254,8 +254,25 @@ fija_metabaldosa:
 	@;			i_baldosa++;
 	@;		}
 	@;	}
+	mov r5, #0
+	.Lfor_fila_fija_metabaldosa:
+	mov r6, #0
+	mov r7, #MTROWS
+	mla r7, r1, r7, r5
+	add r7, r0, r7, lsl #5
+	.Lfor_columna_fija_metabaldosa:
+	mov r8, #MTCOLS
+	mla r8, r2, r8, r6
+	strb r4, [r8, r7]
+	add r4, #1
+	add r6, #1
+	cmp r6, #MTCOLS
+	blo .Lfor_columna_fija_metabaldosa
+	add r5, #1
+	cmp r5, #MTROWS
+	blo .Lfor_fila_fija_metabaldosa
 		
-		pop {pc}
+	pop {r0 - r8, pc}
 
 
 @;elimina_gelatina(u16 * mapaddr, unsigned char fil, unsigned char col);
