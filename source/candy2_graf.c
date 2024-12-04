@@ -6,7 +6,7 @@
 
 	Analista-programador: santiago.romani@urv.cat
 	Programador tarea 2A: xxx.xxx@estudiants.urv.cat
-	Programador tarea 2B: yyy.yyy@estudiants.urv.cat
+	Programador tarea 2B: eric.garcia@estudiants.urv.cat
 	Programador tarea 2C: zzz.zzz@estudiants.urv.cat
 	Programador tarea 2D: uuu.uuu@estudiants.urv.cat
 
@@ -45,8 +45,23 @@ void genera_sprites(char mat[][COLUMNS])
 	sin elementos, excluyendo solo los huecos.*/
 void genera_mapa2(char mat[][COLUMNS])
 {
-
-
+	int i, j, indice_baldosa;
+	
+	for (i = 0; i < ROWS; i++)
+	{
+		for (j = 0; i < COLUMNS; j++)
+		{
+			if(mat[i][j] != 15)													// HUECO?
+			{
+				indice_baldosa = ((fila + columna) % 2 == 0) ? 17 : 18;			// indice_baldose(AJEDREADO): PAR --> 17 (AZUL CLARO), IMPAR --> 18 (AZUL OSCURO)
+				fija_metabaldosa(?, i, j, indice_baldosa);						// mapa_baldosas[i][j] --> indice_baldosa
+			}
+			else
+			{
+				fija_metabaldosa(?, i, j, 19);									// mapa_baldosas[i][j] --> baldosa_transparente
+			}
+		}
+	}
 }
 
 
@@ -95,6 +110,7 @@ void init_grafA()
 
 // Tareas 2Ba y 2Ca:
 	// reservar banco E para fondos 1 y 2, a partir de 0x06000000
+	vramSetBankE(VRAM_E_MAIN_BG);
 
 // Tarea 2Da:
 	// reservar bancos A y B para fondo 3, a partir de 0x06020000
@@ -108,23 +124,23 @@ void init_grafA()
 	// de paleta asociados contenidos en la variable SpritesPal[]
 
 
+// Tarea 2Ba:
+	// inicializar el fondo 2 con prioridad 2
+	bg2A = bgInit(2, BgType_Text8bpp, BgSize_T_256x256, ?, ?); 					// PREGUNTAR EN CLASE
+	bgSetPriority(bg2A, 2);
+
 
 // Tareas 2Ba y 2Ca:
 	// descomprimir (y cargar) las baldosas de la variable BaldosasTiles[] a
 	// partir de la dirección virtual correspondiente al primer bloque de
 	// memoria gráfica (+16 Kbytes), cargar los colores de paleta asociados
 	// contenidos en la variable BaldosasPal[]
-
-
+	decompress(BaldosasTiles,bgGetGfxPtr(bg2A),LZ77Vram);
+	dmaCopy(BaldosasPal, BG_PALETTE, sizeof(BaldosasPal));
+	
 	
 // Tarea 2Ca:
 	//inicializar el fondo 1 con prioridad 0
-
-
-
-// Tarea 2Ba:
-	// inicializar el fondo 2 con prioridad 2
-
 
 	
 // Tarea 2Da:
