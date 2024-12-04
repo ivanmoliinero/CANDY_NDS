@@ -162,7 +162,7 @@ elimina_secuencias:
 				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
 				
 				tst r6, #GEL_DOBLE_MASK											@; GEL_SIMPLE_MASK DOBLE ???
-				beq .Lelemento
+				bne .Lgelatina_simple
 				mov r6, r0
 				mov r7, r1
 				mov r8, r2
@@ -174,7 +174,23 @@ elimina_secuencias:
 				mov r1, r7
 				mov r2, r8
 				mov r6, #GEL_SIMPLE_MASK										@; R6 -> 8(GEL_SIMPLE_MASK VACÍA)
-				b .Lgelatina
+				b .Lstore
+				
+				.Lgelatina_simple:
+				tst r6, #GEL_SIMPLE_MASK
+				bne .Lelemento
+				mov r6, r0
+				mov r7, r1
+				mov r8, r2
+				ldr r0, =0x06000000
+				mov r1, r2
+				mov r2, r3
+				bl elimina_gelatina
+				mov r0, r6
+				mov r1, r7
+				mov r2, r8
+				mov r6, #0
+				b .Lstore
 				
 				.Lelemento:
 				mov r6, r0
@@ -186,7 +202,7 @@ elimina_secuencias:
 				mov r1, r7
 				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
 				
-				.Lgelatina:
+				.Lstore:
 				strb r6, [r0, r4]												@; matriz_juego[i][j] -> R6
 				
 				.Lzero:
