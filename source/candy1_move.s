@@ -147,7 +147,7 @@ baja_elementos:
 @;	Resultado:
 @;		R0 = 1 indica que se ha realizado algún movimiento; 0 si no ha movido nada  
 baja_verticales:
-		push {r1 - r3, r5 - r7, lr}
+		push {r1 - r3, r6 - r7, lr}
 		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
 		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz por el cual se comienza el recorrido.
 .LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
@@ -198,7 +198,7 @@ baja_verticales:
 		bhs .LforVert															@; índice < COLUMNS -> fin bucle for (se ha recorrido toda la matriz hasta la segunda fila correctamente).
 @;.Lfinfor:
 		bl genera_aleatorios													@; Se generan los elementos aleatorios para la primera fila (o inferiores) de la matriz.
-		pop {r1 - r3, r5 - r7, pc}
+		pop {r1 - r3, r6 - r7, pc}
 
 
 @; baja_laterales(mat): rutina para bajar elementos hacia las posiciones vacías
@@ -353,7 +353,7 @@ baja_laterales:
 @; Parámetros:
 @; 		r4 -> matriz de juego
 genera_aleatorios:
-		push {r1 - r3, r5, lr}
+		push {r0 - r3, r5, lr}
 		mov r5, #0																@; Índice de desplazamiento por la matriz. Se podría utilizar R0, pero dado que dicho registro
 																				@; se necesita para las posibles llamadas a mod_random, se ha decidido no utilizarlo
 																				@; y aprovechar el catálogo de registros que ARM de 32 bits ofrece.
@@ -401,5 +401,5 @@ genera_aleatorios:
 		cmp r5, #COLUMNS														@; Si índice < num_de_columnas ...
 		blo .LforAleat															@; ... continuar con el recorrido por la fila.
 @;.LfinforAleat
-		pop {r1 - r3, r5, pc}
+		pop {r0 - r3, r5, pc}
 .end
