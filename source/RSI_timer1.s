@@ -10,9 +10,9 @@
 @;-- .data. variables (globales) inicializadas ---
 .data
 		.global timer1_on
-	timer1_on:	.byte	0 			@;1 -> timer1 en marcha, 0 -> apagado
+	timer1_on:	.byte	0 						@;1 -> timer1 en marcha, 0 -> apagado
 		.align 1
-	divFreq1: .hword	?			@;divisor de frecuencia para timer 1
+	divFreq1: .hword	-5727			@;divisor de frecuencia para timer 1 --> valor real: -5727,487158
 
 
 @;-- .bss. variables (globales) no inicializadas ---
@@ -46,10 +46,18 @@ activa_timer1:
 @;desactiva_timer1(); rutina para desactivar el timer 1.
 	.global desactiva_timer1
 desactiva_timer1:
-		push {lr}
+		push {r0 - r1, lr}
 		
+		ldr r0, =TIMER1_CR				@; R0 -> 0x04000106
+		ldrh r1, [r0]					@; R1 -> TIMER1_CR
+		bic r1, #0x80					@; BIT 7(START/STOP) DEL TIMER1_CR A 0
+		strh r1, [r0]
 		
-		pop {pc}
+		ldr r0, =timer1_on				@; R0 -> [timer1_on]
+		mov r1, #0			
+		strh r1, [r0]					@; timer1_on -> false
+		
+		pop {r0 - r1, pc}
 
 
 
