@@ -6,6 +6,7 @@
 
 .include "candy2_incl.i"
 
+TIMER1_CR = 0x04000106
 
 @;-- .data. variables (globales) inicializadas ---
 .data

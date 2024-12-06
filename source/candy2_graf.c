@@ -36,7 +36,6 @@ void genera_sprites(char mat[][COLUMNS])
 }
 
 
-
 // TAREA 2Bb
 /* genera_mapa2(*mat): generar un mapa de baldosas (en la segunda base para
 	mapas de baldosas) como un tablero ajedrezado de metabaldosas de 32x32
@@ -49,16 +48,16 @@ void genera_mapa2(char mat[][COLUMNS])
 	
 	for (i = 0; i < ROWS; i++)
 	{
-		for (j = 0; i < COLUMNS; j++)
+		for (j = 0; j < COLUMNS; j++)
 		{
 			if(mat[i][j] != 15)													// HUECO?
 			{
-				indice_baldosa = ((fila + columna) % 2 == 0) ? 17 : 18;			// indice_baldose(AJEDREADO): PAR --> 17 (AZUL CLARO), IMPAR --> 18 (AZUL OSCURO)
-				fija_metabaldosa(?, i, j, indice_baldosa);						// mapa_baldosas[i][j] --> indice_baldosa
+				indice_baldosa = ((i + j) % 2 == 0) ? 17 : 18;					// indice_baldose(AJEDREADO): PAR --> 17 (AZUL CLARO), IMPAR --> 18 (AZUL OSCURO)
+				fija_metabaldosa((u16 *) 0x06000800, i, j, indice_baldosa);		// mapa_baldosas[i][j] --> indice_baldosa
 			}
 			else
 			{
-				fija_metabaldosa(?, i, j, 19);									// mapa_baldosas[i][j] --> baldosa_transparente
+				fija_metabaldosa((u16 *) 0x06000800, i, j, 19);					// mapa_baldosas[i][j] --> baldosa_transparente
 			}
 		}
 	}
@@ -101,7 +100,7 @@ void ajusta_imagen3(unsigned char ibg)
 				generando el fondo 3 y fijando la transparencia entre fondos.*/
 void init_grafA()
 {
-	int bg1A, bg2A, bg3A;
+	int bg2A;
 
 	videoSetMode(MODE_3_2D | DISPLAY_SPR_1D_LAYOUT | DISPLAY_SPR_ACTIVE);
 	
@@ -126,7 +125,7 @@ void init_grafA()
 
 // Tarea 2Ba:
 	// inicializar el fondo 2 con prioridad 2
-	bg2A = bgInit(2, BgType_Text8bpp, BgSize_T_256x256, ?, ?); 					// PREGUNTAR EN CLASE
+	bg2A = bgInit(2, BgType_Text8bpp, BgSize_T_256x256, 1, 1);
 	bgSetPriority(bg2A, 2);
 
 
@@ -135,7 +134,7 @@ void init_grafA()
 	// partir de la dirección virtual correspondiente al primer bloque de
 	// memoria gráfica (+16 Kbytes), cargar los colores de paleta asociados
 	// contenidos en la variable BaldosasPal[]
-	decompress(BaldosasTiles,bgGetGfxPtr(bg2A),LZ77Vram);
+	decompress(BaldosasTiles, bgGetGfxPtr(bg2A), LZ77Vram);
 	dmaCopy(BaldosasPal, BG_PALETTE, sizeof(BaldosasPal));
 	
 	

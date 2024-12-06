@@ -259,11 +259,12 @@ fija_metabaldosa:
 	mov r6, #0
 	mov r7, #MTROWS
 	mla r7, r1, r7, r5
-	add r7, r0, r7, lsl #5
+	add r7, r0, r7, lsl #6
 	.Lfor_columna_fija_metabaldosa:
 	mov r8, #MTCOLS
 	mla r8, r2, r8, r6
-	strb r4, [r8, r7]
+	mov r8, r8, lsl #1
+	strh r4, [r8, r7]
 	add r4, #1
 	add r6, #1
 	cmp r6, #MTCOLS

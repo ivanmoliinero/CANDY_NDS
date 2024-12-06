@@ -169,7 +169,7 @@ elimina_secuencias:
 				mov r6, r0	
 				mov r7, r1
 				mov r8, r2														@; GUARDAMOS VALORES EN REGISTROS AUXILIARES
-				ldr r0, =????????? @; MOV?SOLAPAMIENTO?
+				mov r0, #0x06000000												@; R0 -> [mapa_gelatinas]
 				mov r1, r2
 				mov r2, r3
 				bl elimina_gelatina
