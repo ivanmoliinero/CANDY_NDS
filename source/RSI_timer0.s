@@ -8,6 +8,13 @@
 
 .include "candy2_incl.i"
 
+@; ##################### CONSTANTES #####################
+OAM_MEM = 0x07000000	
+TIMER0_DATA = 0x04000100
+TIMER0_CR = 0x04000102
+VARIACION = 290					// TODO: Preguntar si es correcto
+LIMITE_DIV_FREQ = -1694		
+@; ##################### ---------- ##################### // TODO: Actualizar constantes en archivo de conf, temporalmente en este.
 
 @;-- .data. variables (globales) inicializadas ---
 .data
@@ -16,7 +23,11 @@
 		.global timer0_on
 	timer0_on:	.byte	0 			@;1 -> timer0 en marcha, 0 -> apagado
 			.align 1
-	divFreq0: .hword	?			@;divisor de frecuencia inicial para timer 0
+	divFreq0: .hword	-5754		@; divisor de frecuencia inicial para timer 0 
+									@; Frecuencia de entrada: F/64 (segunda más alta).
+									@; Número de tics / 0.35 segundos (n) = 32, según inicialización de campo ii propuesto
+									@; en el manual de la práctica 2 (sin esta limitación, n se podría escoger a gusto
+									@; para conseguir un movimiento más o menos fluido). // TODO: Revisar corrección divFreq0 
 
 
 @;-- .bss. variables (globales) no inicializadas ---
@@ -37,18 +48,25 @@
 @;Tarea 2H: actualiza el desplazamiento del fondo 3
 	.global rsi_vblank
 rsi_vblank:
-		push {lr}
+		push {r0 - r3, lr}
 		
 @;Tareas 2Ea
-		
-		
+		ldr r2, =update_srp
+		ldrsb r3, [r2]				@; R3 = update_spr + actualizar flags en la carga (si es 0, Z =1). // TODO: Testear si funciona.
+		beq .Lrsi_vblank_cont		@; Si R3 == 0, no actualizar sprites en OAM ...
+		mov r0, #OAM_MEM
+		mov r1, #128
+		bl SPR_actualiza_sprites	@;... si no, actualizar los 128 sprites de OAM ...
+		mov r3, #0
+		strb r3, [r2]				@; ... y update_spr = 0 de nuevo pues ya se ha realizado la actualización.
+.Lrsi_vblank_cont:	
 @;Tarea 2Ga
 		
 		
 @;Tarea 2Ha
 		
 		
-		pop {pc}
+		pop {r0 - r3, pc} // TODO: Actualizar consecuentemente según el código del resto de programadores.
 
 
 
@@ -60,20 +78,46 @@ rsi_vblank:
 @;		R0 = init; si 1, restablecer divisor de frecuencia original divFreq0
 	.global activa_timer0
 activa_timer0:
-		push {lr}
-		
-		
-		pop {pc}
+		push {r1, r2, lr}
+
+		cmp r0, #0						@; Si init == 0...
+		ldrne r2, =TIMER0_DATA			@; ... cargar en R2 TIMER0_DATA ...
+		beq .Lactiva_timer0_activate	@; ... e ir a activar el timer ...
+
+		ldr r1, =divFreq0				
+		ldrh r1, [r1]					@; ... si no, R1 = div freq inicial timer0 ...
+		ldr r2, =divF0
+		strh r1, [r2]					@; ... divF0 = divFreq0 ...
+		ldr r2, =TIMER0_DATA
+		strh r1, [r2]					@; ... y TIMER0_DATA = divFreq0.
+
+.Lactiva_timer0_end:
+		mov r1, #0x 					// TODO: Freq entrada????
+		strh r1, [r2, #2]				@; Actualizar TIMER0_CR // TODO: Explicar que se está actualizando exactamente.
+
+		mov r1, #1
+		ldr r2, =timer0_on				@; Finalmente, indicar que timer0_on = 1 (iniciado).
+		strb r1, [r2]	
+
+		pop {r1, r2, pc}
 
 
 @;TAREA 2Ec;
 @;desactiva_timer0(); rutina para desactivar el timer 0.
 	.global desactiva_timer0
 desactiva_timer0:
-		push {lr}
+		push {r0, r1, lr}
+
+		mov r0, #0					
+		ldr r1, =TIMER0_CR				@; Desactivar timer con registro de control (se pone todo a 0
+										@; para poder reaprovechar el mov parar timer0_on, en la activación
+										@; del timer se reconfigura la frecuencia de entrada para dicho timer).
+		str r0, [r1]
+
+		ldr r1, =timer0_on
+		strb r0, [r1]					@; Indicar que timer0_on = 0 (parado).
 		
-		
-		pop {pc}
+		pop {r0, r1, pc}
 
 
 
@@ -88,11 +132,64 @@ desactiva_timer0:
 @;  el efecto de aceleración (con un límite).
 	.global rsi_timer0
 rsi_timer0:
-		push {lr}
-		
-		
-		pop {pc}
+		push {r0 - r7, lr}
+		ldr r3, =n_sprites
+		ldrb r3, [r3] 					@; R3 = n_sprites
+		mov r0, #0						@; R0 = índice del sprite actual.			// TODO: Índice OAM coincide con índice vect_elem (según manual parece que sí).
+		ldr r4, =vect_elem				@; R4 = vect_elem (== &(vect_elem[0])).
+		mov r6, #0						@; R6 = hay_movimiento (booleano).
 
+.Lrsi_timer0_for:
+		cmp r0, r3						@; Si índice == n_sprites ...
+		beq .Lrsi_timer0_end_for		@; ... fin de bucle de la interrupción.
+		@; A diferencia de otros bucles for realizados a lo largo del proyecto,
+		@; en este caso NO SE PUEDE ANTICIPAR QUE SIEMPRE VAYA A HABER UNA ITERACIÓN
+		@; COMO MÍNIMO; puede darse el caso (aunque no debería pasar) que n_sprites = 0.
 
+	@; Procesamiento del sprite en vect_elem[r0]
+		add r5, r4, r0, lsl #1			@; R5 = @(vect_elem[r0])
+		ldssh r1, [r5]					@; R1 = (vect_elem[r0]).ii // TODO: Testear si funciona predicación con s.
+		ble .Lrsi_timer0_next
+
+		mov r6, #1						@; Indicar que ha habido movimiento de sprite.
+		sub r1, #1
+		strh r1, [r5]					@; (vect_elem[r0]).ii--;
+
+		ldrh r1, [r5, #ELE_PX]			@; R1 = px
+		ldrh r2, [r5, #ELE_PY]			@; R2 = py
+		ldrh r7, [r5, #ELE_VX]			@; R7 = vx
+		add r1, r7						@; R1 (px) += vx (si la velocidad es negativa, se decrementará).
+		ldrh r7, [r5, #ELE_VY]			@; R7 = vy
+		add r2, r7						@; R2 (py) += vy (si la velocidad es negativa, se decrementará). // TODO: Consultar dicha suposición.
+		strh r1, [r5, #ELE_PX]
+		strh r2, [r5, #ELE_PY]			@; Actualizar la nueva posición del sprite en vect_elem ...
+		bl SPR_mueve_sprite				@; ... y en oam_data. // TODO: Índice correcto???
+
+.Lrsi_timer0_next
+		add r0, #1						@; Siguiente elemento / posición en vect_elem ...
+		b .Lrsi_timer0_for				@; ... y vuelta a inicio de for.
+
+.Lrsi_timer0_end_for:
+
+		cmp r6, #0						@; Si no ha habido movimiento ...
+		beq .Lrsi_timer0_deactivate		@; ... ir a desactivar timer 0.
+
+		ldr r0, =update_spr				@; Si no, cargamos dir mem de update_spr ...
+		strb r6, [r0]					@; ... y lo ponemos a 1 (ha habido movimiento de sprites) ...			
+		ldr r0, =divF0
+		ldrh r1, [r0]
+		cmp r1, #LIMITE_DIV_FREQ		@; ... además si no se ha llegado a la velocidad máxima ...
+		beq .Lrsi_timer0_end
+
+		add r1, #VARIACION				@; ... modificar divF0 para efecto aceleración ...
+		strh r1, [r0]					@; ... y guardarlo tanto en divF0 ...
+		ldr r0, =TIMER0_DATA	
+		strh r1, [r0]					@; ... como en TIMER0_DATA.
+
+.Lrsi_timer0_deactivate:
+		bl desactivar_timer0
+
+.Lrsi_timer0_end:
+		pop {r0 - r7, pc}
 
 .end

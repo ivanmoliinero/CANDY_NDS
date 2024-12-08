@@ -12,7 +12,7 @@
 		.global timer1_on
 	timer1_on:	.byte	0 			@;1 -> timer1 en marcha, 0 -> apagado
 		.align 1
-	divFreq1: .hword	?			@;divisor de frecuencia para timer 1
+	divFreq1: .hword	0			@;divisor de frecuencia para timer 1 // TODO: Eliminar 0, introducido para la compilación de la rama.
 
 
 @;-- .bss. variables (globales) no inicializadas ---

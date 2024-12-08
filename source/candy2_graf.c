@@ -5,7 +5,7 @@
 	Funciones de inicialización de gráficos (ver 'candy2_main.c')
 
 	Analista-programador: santiago.romani@urv.cat
-	Programador tarea 2A: xxx.xxx@estudiants.urv.cat
+	Programador tarea 2A: ivan.molinero@estudiants.urv.cat
 	Programador tarea 2B: yyy.yyy@estudiants.urv.cat
 	Programador tarea 2C: zzz.zzz@estudiants.urv.cat
 	Programador tarea 2D: uuu.uuu@estudiants.urv.cat
@@ -16,6 +16,31 @@
 #include "Graphics_data.h"
 #include "Sprites_sopo.h"
 
+
+// TODO: Eliminar cuando prog1 complete su implementación de la subtarea crea_elemento 2Ja.
+// ##################### FUNCIÓN CREA ELEMENTO BYPASS PARA PROG3 #####################
+int crea_elemento(int tipo)
+{
+	unsigned char i = 0;
+		
+	while ((vect_elem[i].ii != -1) && (i < ROWS*COLUMNS))
+		i++;
+	if (i < ROWS*COLUMNS)		// si lo ha encontrado
+	{							// inicializa sus campos principales
+		SPR_crea_sprite(i, 0, 2, 'indice metabaldosa');
+		SPR_mueve_sprite(i, vect_elem[i].px, vect_elem[i].py);
+		SPR_fija_prioridad(i, prio);
+		SPR_muestra_sprite(i);
+	}
+}
+// ##################### -------------------------------------- #####################
+
+
+// TODO: Trasladar a archivo incl.h al hacer el merge con los miembros del grupo (por ahora aquí para evitar posibles incompatibilidades por falta de coordinación).
+// ##################### CONSTANTES ##################### 
+#define GEL_MASK 0x07																// Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
+#define ELEM_MASK 0x18																// Filtra los bits que indican el tipo de gelatina al aplicar una AND.
+// ##################### ---------- #####################
 
 /* variables globales */
 unsigned char n_sprites = 0;		// número total de sprites creados
@@ -31,9 +56,34 @@ gelatina mat_gel[ROWS][COLUMNS];	// matriz de gelatinas
 	por parámetro (independientemente de los códigos de gelatinas).*/
 void genera_sprites(char mat[][COLUMNS])
 {
-
-
-}
+	int i, j, vect_elem_len = ROWS*COLUMNS, num_sprites = -1;
+	SPR_oculta_sprites(128); 														// Se ocultan todos los sprites.
+	// SPR_actualiza_sprites(0x7000000, 128); 										// TODO: Preguntar si esta rutina debe ejecutarse aquí.
+	for(i = 0; i < vect_elem_len; i++) 												// Para todos los elementos de vect_elem ...
+	{		
+		vect_elem[i].ii = -1; 														// ... desactivar sus entradas.
+	}	
+	for(i = 0; i < ROWS; i++) 
+	{	
+		for(j = 0; j < COLUMNS; j++) 												// Para todos los elementos de la matriz de juego ...
+		{		
+			if(((mat[i][j] & GEL_MASK) != 0) && (!(mat[i][j]) & GEL_MASK != 0))		// ... si no es un elemento vacío ni es un hueco o bloque sólido...
+			{
+				num_sprites = crea_elemento(mat[i][j] & ELEM_MASK, i, j, 1);		// ... crear dicho sprite y contabilizarlo (filtrando el elemento con ELEM_MASK se consigue el tipo). // TODO: Cálculo de px y py???
+				// Como se han desactivado todos los elementos de vect_elem, el número de sprites creado será 
+				// el último índice obtenido por crea_elemento() + 1. De esta manera, se evita realizar llamadas innecesarias
+				// a la ALU por cada elemento creado para incrementar un contador.
+				// Aún así, se inicializa la variable a -1 para al final poner 0 en n_sprites si no ha habido ningún
+				// sprite inicializado (caso extraño, pero que podría pasar).
+			}
+		}
+	}
+	n_sprites = num_sprites++; 														// Actualizar número de sprites totales creados, según la lógica detallada en el comentario superior.
+	// update_spr = 1;																
+	// Por ahora se actualiza aquí para poder realizar las pruebas correctamente.
+	swiWaitForVBlank();																// TODO: actualizar en RSI ...
+	SPR_actualiza_sprites((u16*)0x7000000, n_sprites);								// ... o aquí???
+}				
 
 
 
@@ -92,6 +142,7 @@ void init_grafA()
 	
 // Tarea 2Aa:
 	// reservar banco F para sprites, a partir de 0x06400000
+	vramSetBankF(VRAM_F_MAIN_SPRITE);
 
 // Tareas 2Ba y 2Ca:
 	// reservar banco E para fondos 1 y 2, a partir de 0x06000000
@@ -107,6 +158,12 @@ void init_grafA()
 	// dirección virtual de memoria gráfica para sprites, y cargar los colores
 	// de paleta asociados contenidos en la variable SpritesPal[]
 
+	// ##########################################
+	// Aprovechamos el dispositivo hardware DMA (Direct Memory Access) para realizar el
+	// copiado de datos de manera más rápida.
+	dmaCopy(SpritesTiles, SPRITE_GFX, SpritesTilesLen);
+	dmaCopy(SpritesPal, SPRITE_PALETTE, SpritesPalLen);
+	// ##########################################
 
 
 // Tareas 2Ba y 2Ca:
