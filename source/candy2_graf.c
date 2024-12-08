@@ -16,6 +16,24 @@
 #include "Graphics_data.h"
 #include "Sprites_sopo.h"
 
+extern int mod_random(int n);
+
+// constants (start) +++++++++++++
+#define MAP_PTR_BG1 (u16*)0x06000000	// Virtual_VRAM + 0*2 KB
+
+#define GEL_MASK 0x07
+#define ELEM_MASK 0x18
+														
+#define BLOQUE_SOLIDO 7
+#define HUECO 15
+#define GELATINA_SIMPLE 8
+#define GELATINA_DOBLE 16
+
+// metabaldosas
+#define IND_META_BLOQUE_SOLIDO 16
+#define IND_META_TRANSPARENTE 19
+// constants (end)   -------------
+
 
 /* variables globales */
 unsigned char n_sprites = 0;		// número total de sprites creados
@@ -60,7 +78,40 @@ void genera_mapa2(char mat[][COLUMNS])
 	gelatinas, elegir una metabaldosa aleatoria de la animación).*/
 void genera_mapa1(char mat[][COLUMNS])
 {
+	unsigned char row, col;
+	char element;
+	unsigned char ind_meta_rand = 0;
+	gelatina* gel;
 
+	for (row = 0; row < ROWS; row++) {
+		for (col = 0; col < COLUMNS; col++) {
+			element = mat[row][col];
+			gel = &mat_gel[row][col];
+			
+			if (element == BLOQUE_SOLIDO) {
+
+				fija_metabaldosa(MAP_PTR_BG1, row, col, IND_META_BLOQUE_SOLIDO);
+			}
+			else if ((element == HUECO) || (element & ELEM_MASK) == 0) {
+				fija_metabaldosa(MAP_PTR_BG1, row, col, IND_META_TRANSPARENTE);
+				gel->ii = -1;
+			}
+			else {
+				if (element & GELATINA_DOBLE) {
+					ind_meta_rand = 8;
+				}
+
+				ind_meta_rand += (unsigned char)mod_random(8);
+
+				fija_metabaldosa(MAP_PTR_BG1, row, col, ind_meta_rand);
+
+				gel->ii = (char)mod_random(10) + 1;
+				gel->im = ind_meta_rand;
+
+				ind_meta_rand = 0;
+			}
+		}
+	}
 
 }
 
@@ -95,11 +146,20 @@ void init_grafA()
 
 // Tareas 2Ba y 2Ca:
 	// reservar banco E para fondos 1 y 2, a partir de 0x06000000
+	// reserva de memoria gráfica para los mapas y las baldosas de los fondos 1 y 2
+	vramSetBankE(VRAM_E_MAIN_BG);
+	/**
+	 * layer -> 2 (fondo 2)
+	 * type -> BgType_Text8bpp
+	 * size -> BgSize_T_256x256
+	 * mapBase -> 5		// 0x06000000 + 0 * 2 KB = 0x06000000
+	 * tileBase -> 0	// 0x06000000 + 1 * 16 KB = 0x06006304
+	 */
+	
+	bg1A = bgInit(1, BgType_Text8bpp, BgSize_T_256x256, 0, 1);
 
 // Tarea 2Da:
 	// reservar bancos A y B para fondo 3, a partir de 0x06020000
-
-
 
 
 // Tarea 2Aa:
@@ -114,13 +174,14 @@ void init_grafA()
 	// partir de la dirección virtual correspondiente al primer bloque de
 	// memoria gráfica (+16 Kbytes), cargar los colores de paleta asociados
 	// contenidos en la variable BaldosasPal[]
+	decompress(BaldosasTiles, bgGetGfxPtr(bg1A), LZ77Vram);
+	dmaCopy(BaldosasPal, BG_PALETTE, sizeof(BaldosasPal));
 
 
 	
 // Tarea 2Ca:
-	//inicializar el fondo 1 con prioridad 0
-
-
+	//inicializar el fondo 1 con prioridad 0 
+	bgSetPriority(bg1A, 0);
 
 // Tarea 2Ba:
 	// inicializar el fondo 2 con prioridad 2

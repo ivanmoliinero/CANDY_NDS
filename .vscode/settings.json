@@ -1,0 +1,7 @@
+{
+    "files.associations": {
+        "sprites_sopo.h": "c",
+        "candy2_incl.h": "c",
+        "graphics_data.h": "c"
+    }
+}
