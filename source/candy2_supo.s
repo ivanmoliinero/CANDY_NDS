@@ -74,7 +74,7 @@ busca_elemento:
 @;		R0 :	índice del elemento encontrado, o ROWS*COLUMNS 
 	.global crea_elemento
 crea_elemento:
-		push {lr}
+	push {r0-r5, lr}
 		
 		
 		@; /* código extra para que funcionen las tareas 2Ab, 2E y 2F */
@@ -91,8 +91,60 @@ crea_elemento:
 	@;		SPR_fija_prioridad(i, prio);
 	@;		SPR_muestra_sprite(i);
 	@;	}
+
+	mov r4, r3			@; r4 = prioridad elemento
+	mov r3, r0			@; r3 = tipo de elemento
+
+	mov r0, #0			@; r0 = i = 0
+	ldr r5, =vect_elem	@; r5 = &vect_elem[0]
+
+	.L_2Ja_while:
+
+		ldsh r6, [r5]	@; r6 = vect_elem[i].ii
+
+		cmp r6, #-1
+		bne .L_2Ja_while_continue
+
+		cmp r0, #MTCOLS
+		blo .L_2Ja_while_end
+
+		@; loop control --
+		.L_2Ja_while_continue:
+		add r0, #1			@; i++
+		cmp r0, #MTOTAL		
+		addlo r5, #ELE_TAM	@; r5 = &vect_elem[i]
+		blo .L_2Ja_while
+
+	@; si la ejecución del código llega a esta línea, quiere decir que no se ha encontrado una posición libre (i = ROWS*COLUMNS)
+	@; por lo tanto se debe retornar de la función
+	b .L_2Ja_return
+
+	.L_2Ja_while_end:
+	@; en caso de llegar aqui, se ha finalizado el bucle while debido a que se ha encontrado una posición libre, por lo tanto se ejecuta
+	@; el siguiente bloque de instrucciones
+
+	mov r6, #MTWIDTH
+	mul r2, r6, r2		@; r2 = MTWIDTH * col
+	mov r6, #MTHEIGHT
+	mul r1, r6, r1		@; r1 = MTHEIGHT * row
+
+	strh r2, [r5, #ELE_PX]	@; vect_elem[i].px = columna del elemento
+	strh r1, [r5, #ELE_PY]	@; vect_elem[i].py = fila del elemento
+
+	bl SPR_mueve_sprite		@; SPR_mueve_sprite(i, vect_elem[i].px, vect_elem[i].py)
+
+	mov r1, #0
+	mov r2, #2
+	bl SPR_crea_sprite		@; SPR_crea_sprite(i, 0, 2, tipo de elemento);
+
+	mov r1, r4				@; r1 = prioridad del elemento
+	bl SPR_fija_prioridad	@; SPR_fija_prioridad(i, prio);
+
+	bl SPR_muestra_sprite	@; SPR_muestra_sprite(i);
+
+	.L_2Ja_return:
 		
-		pop {pc}
+	pop {r0-r5, pc}
 
 
 
