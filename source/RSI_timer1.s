@@ -119,10 +119,10 @@ rsi_timer1:
 		ldr r0, =escFac
 		ldr r2, [r0]					@; R2 -> escFac
 		
-		cmp r1, #1						@; incremento ? escFac - 32 : escFac + 32
-		subeq r2, #32					@; Intervalo entre [-2,2] para el escalado del sprite que corresponde al sprite reducido a la mitad (+2) y aumentado al doble (-2) de su tamaño.
-		addne r2, #32					@; Por lo tanto hay que repartir estas 4 unidades de variacion del escalado en los 32 tics (4/32) y esto pasarlo al formato coma 
-		str r2, [r0]					@; fija 0.8.8 multiplicando por 2^8, por lo tanto tenemos ((4/32)*2^8) = 32 que vendria a ser nuestra variacion del escalado en coma fija.
+		cmp r1, #1						@; incremento ? escFac - 8 : escFac + 8
+		subeq r2, #8					@; Intervalo entre [2,1] para el escalado del sprite que corresponde al sprite reducido a la mitad (2) y el tamaño original (1).
+		addne r2, #8					@; Por lo tanto hay que repartir esta unidad de variacion del escalado en los 32 tics (1/32) y esto pasarlo al formato coma 
+		str r2, [r0]					@; fija 0.8.8 multiplicando por 2^8, por lo tanto tenemos ((1/32)*2^8) = 8 que vendria a ser nuestra variacion del escalado en coma fija.
 		
 		mov r0, #0
 		mov r1, r2
