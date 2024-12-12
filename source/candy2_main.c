@@ -473,6 +473,22 @@ void procesa_botonY()
 {
 
 	/* código extra para que funcionen las tareas 2H */
+	
+	// QUESTION: Se debe realizar otro scanKeys()?
+	// Ya que esta función se invoca desde el main en teoria ya se han leido las últimas pulsacions con un retraso máximo de
+	// 1/60 Hz^-1 = 16.6666 ms
+	// QUESTION: Se debe añadir una variable global para añadir un control sobre los flancos ascendentes, de forma que solo se invierte el
+	// estado en un flanco ascendente?
+	if (heysHeld() & KEY_Y) {
+
+		// el timer3 és el encargado de desplazar el fondo 3, si està activado, el fondo se estarà desplazando
+		// invertimos el estado del timer3
+		if (timer3_on) 		
+			desactiva_timer3();	
+		
+		else
+			activa_timer3();
+	}
 
 }
 

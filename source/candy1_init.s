@@ -43,7 +43,7 @@
 @;		R1 = número de mapa de configuración
 	.global inicializa_matriz
 inicializa_matriz:
-		push {r1-r7, lr}			@;guardar registros utilizados + link register
+		push {r0-r7, lr}			@;guardar registros utilizados + link register
 
 		@; registers (start) ++++
 		@;
@@ -174,7 +174,7 @@ inicializa_matriz:
 		blo .L_for_rows
 		@; for (r1 = 0; r1 < ROWS; r1++) (end)   ----
 
-		pop {r1-r7, pc}			@;recuperar registros y retornar al invocador
+		pop {r0-r7, pc}			@;recuperar registros y retornar al invocador
 
 
 @;TAREA 1B;
@@ -197,7 +197,7 @@ inicializa_matriz:
 @;		R0 = dirección base de la matriz de juego
 	.global recombina_elementos
 recombina_elementos:
-		push {r1-r11, lr}
+		push {r0-r12, lr}
 
 		mov r4, r0 @; r4 = matriz de juego
 		ldr r5, =mat_recomb1
@@ -442,7 +442,22 @@ recombina_elementos:
 					mov r0, #0
 					strb r0, [r5, r10]
 
+					mov r0, r10			@; r0 = indice en la mat_recomb1 del elemento a mover
+					mov r12, r1			@; r12 = actual row
+										@; numerador = indice del elemento valido
+					mov r1, #COLUMNS	@; divisor = COLUMNS
+					swi 9				@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
+										@; r0 = source row
+										@; r1 = source column
+					mov r3, r2			@; r3 = r2 	= actual column = destination column
+					mov r2, r12			@; r2 = r12 = actual row    = destination row
+					bl activa_elemento	@; activa_elemento(source row, source column, destination row, destination column)
+
+					mov r1, r2			@; r1 = fila actual
+					mov r2, r3			@; r2 = columna actual
+
 					and r0, r8, #ELEM_MASK
+					@; REVIEW: orr r9, r0
 					add r9, r0 						@; r9 + posible_gelatina
 					strb r9, [r6, r7] 				@; mat_recomb2[r1][r2] = mat_recomb2[r1][r2] + posible_gelatina
 
@@ -545,10 +560,24 @@ recombina_elementos:
 						.L_if_elemento_valido:
 						mov r10, #0
 						strb r10, [r5, r0] @; *(mat_recomb1 + indice del elemento valido) = 0
-						
+
+						mov r12, r1			@; r12 = actual row
+											@; numerador = indice del elemento valido
+						mov r1, #COLUMNS	@; divisor = COLUMNS
+						swi 9				@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
+											@; r0 = source row
+											@; r1 = source column
+						mov r3, r2			@; r3 = r2 	= actual column = destination column
+						mov r2, r12			@; r2 = r12 = actual row    = destination row
+						bl activa_elemento	@; activa_elemento(source row, source column, destination row, destination column)
+
+						mov r1, r2			@; r1 = fila actual
+						mov r2, r3			@; r2 = columna actual
+
 						and r0, r8, #ELEM_MASK
 						add r11, r0 						@; r11 + posible_gelatina
 						strb r11, [r6, r7] 					@; mat_recomb2[r1][r2] = elemento_valido_de_mat_recomb1 + posible_gelatina
+						mov r11, #6							@; reinicio de contador de inserciones fallidas
 
 					.L_fin_proceso_determinista:
 
@@ -574,7 +603,7 @@ recombina_elementos:
 
 		bl copia_matriz
 		
-		pop {r1-r11, pc}
+		pop {r0-r12, pc}
 
 
 
