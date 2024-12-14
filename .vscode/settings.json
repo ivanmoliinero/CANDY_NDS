@@ -1,6 +1,10 @@
 {
     "files.associations": {
         "sprites_sopo.h": "c",
+<<<<<<< HEAD
+=======
+        "candy2_incl.h": "c",
+>>>>>>> origin/prog1
         "graphics_data.h": "c"
     }
 }

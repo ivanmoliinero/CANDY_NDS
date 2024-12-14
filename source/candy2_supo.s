@@ -74,7 +74,7 @@ busca_elemento:
 @;		R0 :	índice del elemento encontrado, o ROWS*COLUMNS 
 	.global crea_elemento
 crea_elemento:
-		push {lr}
+	push {r0-r5, lr}
 		
 		
 		@; /* código extra para que funcionen las tareas 2Ab, 2E y 2F */
@@ -91,8 +91,60 @@ crea_elemento:
 	@;		SPR_fija_prioridad(i, prio);
 	@;		SPR_muestra_sprite(i);
 	@;	}
+
+	mov r4, r3			@; r4 = prioridad elemento
+	mov r3, r0			@; r3 = tipo de elemento
+
+	mov r0, #0			@; r0 = i = 0
+	ldr r5, =vect_elem	@; r5 = &vect_elem[0]
+
+	.L_2Ja_while:
+
+		ldsh r6, [r5]	@; r6 = vect_elem[i].ii
+
+		cmp r6, #-1
+		bne .L_2Ja_while_continue
+
+		cmp r0, #MTCOLS
+		blo .L_2Ja_while_end
+
+		@; loop control --
+		.L_2Ja_while_continue:
+		add r0, #1			@; i++
+		cmp r0, #MTOTAL		
+		addlo r5, #ELE_TAM	@; r5 = &vect_elem[i]
+		blo .L_2Ja_while
+
+	@; si la ejecución del código llega a esta línea, quiere decir que no se ha encontrado una posición libre (i = ROWS*COLUMNS)
+	@; por lo tanto se debe retornar de la función
+	b .L_2Ja_return
+
+	.L_2Ja_while_end:
+	@; en caso de llegar aqui, se ha finalizado el bucle while debido a que se ha encontrado una posición libre, por lo tanto se ejecuta
+	@; el siguiente bloque de instrucciones
+
+	mov r6, #MTWIDTH
+	mul r2, r6, r2		@; r2 = MTWIDTH * col
+	mov r6, #MTHEIGHT
+	mul r1, r6, r1		@; r1 = MTHEIGHT * row
+
+	strh r2, [r5, #ELE_PX]	@; vect_elem[i].px = columna del elemento
+	strh r1, [r5, #ELE_PY]	@; vect_elem[i].py = fila del elemento
+
+	bl SPR_mueve_sprite		@; SPR_mueve_sprite(i, vect_elem[i].px, vect_elem[i].py)
+
+	mov r1, #0
+	mov r2, #2
+	bl SPR_crea_sprite		@; SPR_crea_sprite(i, 0, 2, tipo de elemento);
+
+	mov r1, r4				@; r1 = prioridad del elemento
+	bl SPR_fija_prioridad	@; SPR_fija_prioridad(i, prio);
+
+	bl SPR_muestra_sprite	@; SPR_muestra_sprite(i);
+
+	.L_2Ja_return:
 		
-		pop {pc}
+	pop {r0-r5, pc}
 
 
 
@@ -238,13 +290,13 @@ desactiva_escalado:
 @;		R3 :	índice de metabaldosa (imeta)
 	.global fija_metabaldosa
 fija_metabaldosa:
-		push {lr}
-		
-		
-		@; /* código extra para que funcionen las tareas 2Bb, 2Cb y 2G */
-		
-		
+	push {r0 - r8, lr}
+	@; /* código extra para que funcionen las tareas 2Bb, 2Cb y 2G */
+	
 	@;	i_baldosa = imeta*MTOTAL;
+	mov r4, #MTOTAL
+	mul r4, r3, r4
+	
 	@;	for (df = 0; df < MTROWS; df++)
 	@;	{								// dir. base en mapa de fila actual
 	@;		base_fila = mapbase + (fil*MTROWS + df)*32;
@@ -254,8 +306,26 @@ fija_metabaldosa:
 	@;			i_baldosa++;
 	@;		}
 	@;	}
+	mov r5, #0
+	.Lfor_fila_fija_metabaldosa:
+	mov r6, #0
+	mov r7, #MTROWS
+	mla r7, r1, r7, r5
+	add r7, r0, r7, lsl #6
+	.Lfor_columna_fija_metabaldosa:
+	mov r8, #MTCOLS
+	mla r8, r2, r8, r6
+	mov r8, r8, lsl #1
+	strh r4, [r8, r7]
+	add r4, #1
+	add r6, #1
+	cmp r6, #MTCOLS
+	blo .Lfor_columna_fija_metabaldosa
+	add r5, #1
+	cmp r5, #MTROWS
+	blo .Lfor_fila_fija_metabaldosa
 		
-		pop {pc}
+	pop {r0 - r8, pc}
 
 
 @;elimina_gelatina(u16 * mapaddr, unsigned char fil, unsigned char col);

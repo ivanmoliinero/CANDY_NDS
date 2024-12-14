@@ -48,7 +48,7 @@ LIMITE_DIV_FREQ = -1694
 @;Tarea 2H: actualiza el desplazamiento del fondo 3
 	.global rsi_vblank
 rsi_vblank:
-		push {r0 - r3, lr}
+	push {r0-r4, lr}
 		
 @;Tareas 2Ea
 		ldr r2, =update_srp
@@ -61,12 +61,64 @@ rsi_vblank:
 		strb r3, [r2]				@; ... y update_spr = 0 de nuevo pues ya se ha realizado la actualización.
 .Lrsi_vblank_cont:	
 @;Tarea 2Ga
-		
+	ldr r0, =update_gel		@; r0 = &update_gel
+	ldrb r1, [r0]			@; r1 = update_gel
+
+	cmp r1, #0
+
+	mov r1, #0			
+	strneb r1, [r0]			@; update_gel = 0
+	beq .L_end_2Ga
+
+	mov r0, #MAP_PTR_BG1	@; r0 = MAP_PTR_BG1
+	@; r1 = row = 0
+	@; r2 = col
+	ldr r4, =mat_gel		@; r4 = &elem = &mat_gel[row][col]
+
+	
+ 	.L_2Ga_for_row:
+
+		mov r2, #0		@; col = 0
+		.L_2Ga_for_col:
+
+		ldsb r3, [r4]	@; r3 = *(gelatina + GEL_II)
+
+		cmp r3, #-1
+		beq .L_2Ga_for_col_continue
+		cmp r3, #0
+		bgt .L_2Ga_for_col_continue
+
+		mov r3, #10		@; ii = 10
+		strb r3, [r4]	@; *(gelatina + GEL_II) = gelatina.ii = 10
+
+		ldrb r3, [r4, #GEL_IM]	@; r3 = gelatina.im
+
+		bl fija_metabaldosa		@; fija_metabaldosa(MAP_PTR_BG1, row, col, im)
+
+		@; loop control ------------
+		.L_2Ga_for_col_continue:
+		add r4, #GEL_TAM	@; next &gelatina
+
+		add r2, #1
+		cmp r2, #MTCOLS
+
+		blo .L_2Ga_for_col
+
+		@; END -> .L_2Ga_for_col 
+
+	@; loop control ------------
+	add r1, #1
+	cmp r1, #MTROWS
+
+	blo .L_2Ga_for_row
+	@; END -> .L_2Ga_for_row
+
+	.L_end_2Ga:	
 		
 @;Tarea 2Ha
 		
 		
-		pop {r0 - r3, pc} // TODO: Actualizar consecuentemente según el código del resto de programadores.
+	pop {r0-r4, pc}
 
 
 
