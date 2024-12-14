@@ -34,26 +34,6 @@ extern int mod_random(int n);
 #define IND_META_TRANSPARENTE 19
 // constants (end)   -------------
 
-
-// TODO: Eliminar cuando prog1 complete su implementación de la subtarea crea_elemento 2Ja.
-// ##################### FUNCIÓN CREA ELEMENTO BYPASS PARA PROG3 #####################
-int crea_elemento(int tipo)
-{
-	unsigned char i = 0;
-		
-	while ((vect_elem[i].ii != -1) && (i < ROWS*COLUMNS))
-		i++;
-	if (i < ROWS*COLUMNS)		// si lo ha encontrado
-	{							// inicializa sus campos principales
-		SPR_crea_sprite(i, 0, 2, 'indice metabaldosa');
-		SPR_mueve_sprite(i, vect_elem[i].px, vect_elem[i].py);
-		SPR_fija_prioridad(i, prio);
-		SPR_muestra_sprite(i);
-	}
-}
-// ##################### -------------------------------------- #####################
-
-
 // TODO: Trasladar a archivo incl.h al hacer el merge con los miembros del grupo (por ahora aquí para evitar posibles incompatibilidades por falta de coordinación).
 // ##################### CONSTANTES ##################### 
 #define GEL_MASK 0x07																// Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
@@ -85,9 +65,10 @@ void genera_sprites(char mat[][COLUMNS])
 	{	
 		for(j = 0; j < COLUMNS; j++) 												// Para todos los elementos de la matriz de juego ...
 		{		
-			if(((mat[i][j] & GEL_MASK) != 0) && (!(mat[i][j]) & GEL_MASK != 0))		// ... si no es un elemento vacío ni es un hueco o bloque sólido...
+			if(((mat[i][j] & GEL_MASK) != 0) && ((~(mat[i][j]) & GEL_MASK) != 0))	// ... si no es un elemento vacío ni es un hueco o bloque sólido... 
 			{
-				num_sprites = crea_elemento(mat[i][j] & ELEM_MASK, i, j, 1);		// ... crear dicho sprite y contabilizarlo (filtrando el elemento con ELEM_MASK se consigue el tipo). // TODO: Cálculo de px y py???
+				num_sprites = crea_elemento((mat[i][j] & GEL_MASK) - 1, i, j, 1);	// ... crear dicho sprite y contabilizarlo (filtrando el elemento con ELEM_MASK se consigue el tipo), -1 para indexar tipo de elemento.
+				vect_elem[num_sprites].ii = 0;										// TODO: QUIEN HACE ESTO???
 				// Como se han desactivado todos los elementos de vect_elem, el número de sprites creado será 
 				// el último índice obtenido por crea_elemento() + 1. De esta manera, se evita realizar llamadas innecesarias
 				// a la ALU por cada elemento creado para incrementar un contador.
@@ -96,11 +77,11 @@ void genera_sprites(char mat[][COLUMNS])
 			}
 		}
 	}
-	n_sprites = num_sprites++; 														// Actualizar número de sprites totales creados, según la lógica detallada en el comentario superior.
+	n_sprites = num_sprites + 1; 														// Actualizar número de sprites totales creados, según la lógica detallada en el comentario superior.
 	// update_spr = 1;																
 	// Por ahora se actualiza aquí para poder realizar las pruebas correctamente.
 	swiWaitForVBlank();																// TODO: actualizar en RSI ...
-	SPR_actualiza_sprites((u16*)0x7000000, n_sprites);								// ... o aquí???
+	SPR_actualiza_sprites((u16*)0x7000000, n_sprites);								// ... o aquí??? - se indica que según número sprites y en RSI TODOS LOS SPRITES.
 }				
 
 

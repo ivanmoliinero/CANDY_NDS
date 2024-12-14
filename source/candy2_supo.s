@@ -74,7 +74,7 @@ busca_elemento:
 @;		R0 :	índice del elemento encontrado, o ROWS*COLUMNS 
 	.global crea_elemento
 crea_elemento:
-	push {r0-r5, lr}
+	push {r1-r5, lr}
 		
 		
 		@; /* código extra para que funcionen las tareas 2Ab, 2E y 2F */
@@ -103,15 +103,12 @@ crea_elemento:
 		ldsh r6, [r5]	@; r6 = vect_elem[i].ii
 
 		cmp r6, #-1
-		bne .L_2Ja_while_continue
-
-		cmp r0, #MTCOLS
-		blo .L_2Ja_while_end
+		beq .L_2Ja_while_end
 
 		@; loop control --
 		.L_2Ja_while_continue:
 		add r0, #1			@; i++
-		cmp r0, #MTOTAL		
+		cmp r0, #(ROWS*COLUMNS)		
 		addlo r5, #ELE_TAM	@; r5 = &vect_elem[i]
 		blo .L_2Ja_while
 
@@ -123,18 +120,23 @@ crea_elemento:
 	@; en caso de llegar aqui, se ha finalizado el bucle while debido a que se ha encontrado una posición libre, por lo tanto se ejecuta
 	@; el siguiente bloque de instrucciones
 
-	mov r6, #MTWIDTH
-	mul r2, r6, r2		@; r2 = MTWIDTH * col
 	mov r6, #MTHEIGHT
 	mul r1, r6, r1		@; r1 = MTHEIGHT * row
+	mov r6, #MTWIDTH
+	mul r2, r6, r2		@; r2 = MTWIDTH * col
 
-	strh r2, [r5, #ELE_PX]	@; vect_elem[i].px = columna del elemento
-	strh r1, [r5, #ELE_PY]	@; vect_elem[i].py = fila del elemento
+	strh r1, [r5, #ELE_PY]	@; vect_elem[i].px = fila del elemento
+	strh r2, [r5, #ELE_PX]	@; vect_elem[i].py = columna del elemento
+
+	mov r5, r1
+	mov r1, r2
+	mov r2, r5				@; Swap elements for correct representation. 
 
 	bl SPR_mueve_sprite		@; SPR_mueve_sprite(i, vect_elem[i].px, vect_elem[i].py)
 
 	mov r1, #0
 	mov r2, #2
+	mov r3, r3, lsl #4
 	bl SPR_crea_sprite		@; SPR_crea_sprite(i, 0, 2, tipo de elemento);
 
 	mov r1, r4				@; r1 = prioridad del elemento
@@ -144,7 +146,7 @@ crea_elemento:
 
 	.L_2Ja_return:
 		
-	pop {r0-r5, pc}
+	pop {r1-r5, pc}
 
 
 
