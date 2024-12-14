@@ -103,7 +103,7 @@ crea_elemento:
 		ldsh r6, [r5]	@; r6 = vect_elem[i].ii
 
 		cmp r6, #-1
-		bne .L_2Ja_while_continue
+		beq .L_2Ja_while_end
 
 		@; loop control --
 		.L_2Ja_while_continue:
@@ -129,9 +129,9 @@ crea_elemento:
 	strh r2, [r5, #ELE_PX]	@; vect_elem[i].px = columna del elemento * MTWIDTH
 
 	@; swap r1, r2
-	mov r5, r2
-	mov r2, r1
-	mov r1, r5
+	mov r5, r1
+	mov r1, r2
+	mov r2, r5				@; Swap elements for correct representation. 
 
 	bl SPR_mueve_sprite		@; SPR_mueve_sprite(i, vect_elem[i].px, vect_elem[i].py)
 
