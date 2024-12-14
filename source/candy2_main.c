@@ -222,7 +222,7 @@ void actualiza_contadores(unsigned char lev, short p, unsigned char m,
 void inicializa_interrupciones()
 {
 	irqSet(IRQ_VBLANK, rsi_vblank);
-	TIMER0_CR = 0x00;  		// inicialmente los timers no generan interrupciones
+	TIMER0_CR = 0x00;  					// inicialmente los timers no generan interrupciones
 	irqSet(IRQ_TIMER0, rsi_timer0);		// cargar direcciones de las RSI
 	irqEnable(IRQ_TIMER0);				// habilitar la IRQ correspondiente
 	TIMER1_CR = 0x00;
@@ -479,7 +479,7 @@ void procesa_botonY()
 	// 1/60 Hz^-1 = 16.6666 ms
 	// QUESTION: Se debe añadir una variable global para añadir un control sobre los flancos ascendentes, de forma que solo se invierte el
 	// estado en un flanco ascendente?
-	if (heysHeld() & KEY_Y) {
+	if (keysHeld() & KEY_Y) {
 
 		// el timer3 és el encargado de desplazar el fondo 3, si està activado, el fondo se estarà desplazando
 		// invertimos el estado del timer3

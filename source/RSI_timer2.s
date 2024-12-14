@@ -8,7 +8,7 @@
 TIMER2_DATA = 0x04000108
 TIMER2_CR = 0x0400010A
 
-MTOTAL_2 = MTOTAL * 2
+MTOTAL_2 = (ROWS*COLUMNS) * 2
 @; constants (end)   --------------------------------                         	        	=
 
 .include "candy2_incl.i"
@@ -44,12 +44,11 @@ activa_timer2:
 	ldr r0, =TIMER2_DATA
 
 	ldr r1, =divFreq2
-	ldrh r1, [r1]		@; r1 = divFreq2
+	ldrh r1, [r1]			@; r1 = divFreq2
+	strh r1, [r0]			@; TIMER2_DATA = divFreq2
 
-	mov r2, #0b11010
-	orr r1, r2, lsl #16
-
-	str r1, [r0]		@; TIMER2_DATA = divFreq2
+	mov r1, #0b11000001
+	strh r1, [r0, #2]		@; TIMER2_CR = divFreq2
 	
 	pop {r0-r2, pc}
 
@@ -103,15 +102,20 @@ rsi_timer2:
 
 		.L_2Gd_eq:
 
-			ldrb r2, [r0]		@; r2 = mat_gel[row][col].im
+			ldrb r2, [r0, #GEL_IM]		@; r2 = mat_gel[row][col].im
 
 			cmp r2, #7
 			moveq r2, #0		@; im = 0 (gelatina simple)
+			beq .L_2Gd_str
 
 			cmp r2, #15		
 			moveq r2, #8		@; im = 8 (gelatina doble)
+			beq .L_2Gd_str
 
-			strb r2, [r0]		@; mat_gel[row][col].im = r2 (actualizar im)
+			add r2, #1			@; im++
+
+			.L_2Gd_str:
+				strb r2, [r0, #GEL_IM]		@; mat_gel[row][col].im = r2 (actualizar im)
 
 			mov r3, #1			@; update_gel = 1
 
@@ -122,7 +126,7 @@ rsi_timer2:
 		bne .L_2Gd_while_gel
 
 		cmp r3, #1
-		ldreqb r0, =update_gel
+		ldreq r0, =update_gel
 		streqb r3, [r0]			@; update_gel = 1
 
 	

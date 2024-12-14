@@ -88,12 +88,9 @@ void genera_mapa1(char mat[][COLUMNS])
 			element = mat[row][col];
 			gel = &mat_gel[row][col];
 			
-			if (element == BLOQUE_SOLIDO) {
+			if (element == BLOQUE_SOLIDO || ((element == HUECO) || (element & GEL_MASK) == 0)) {
 
-				fija_metabaldosa(MAP_PTR_BG1, row, col, IND_META_BLOQUE_SOLIDO);
-			}
-			else if ((element == HUECO) || (element & ELEM_MASK) == 0) {
-				fija_metabaldosa(MAP_PTR_BG1, row, col, IND_META_TRANSPARENTE);
+				fija_metabaldosa(MAP_PTR_BG1, row, col, (element == BLOQUE_SOLIDO) ? IND_META_BLOQUE_SOLIDO : IND_META_TRANSPARENTE);
 				gel->ii = -1;
 			}
 			else {

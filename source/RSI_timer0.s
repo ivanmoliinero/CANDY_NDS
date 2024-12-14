@@ -87,7 +87,7 @@ rsi_vblank:
 		add r4, #GEL_TAM	@; next &gelatina
 
 		add r2, #1
-		cmp r2, #MTCOLS
+		cmp r2, #COLUMNS
 
 		blo .L_2Ga_for_col
 
@@ -95,7 +95,7 @@ rsi_vblank:
 
 	@; loop control ------------
 	add r1, #1
-	cmp r1, #MTROWS
+	cmp r1, #ROWS
 
 	blo .L_2Ga_for_row
 	@; END -> .L_2Ga_for_row
