@@ -137,8 +137,6 @@ baja_elementos:
 
 @;:::RUTINAS DE SOPORTE:::
 
-
-
 @; baja_verticales(mat): rutina para bajar elementos hacia las posiciones vacías
 @;	en vertical; cada llamada a la función baja múltiples elementos una posición
 @;	y devuelve cierto (1) si se ha realizado algún movimiento.
@@ -146,59 +144,87 @@ baja_elementos:
 @;		R4 = dirección base de la matriz de juego
 @;	Resultado:
 @;		R0 = 1 indica que se ha realizado algún movimiento; 0 si no ha movido nada  
+
+@; ######################################### DISCLAIMER ######################################### 
+@; En la fase 1 se recorre la matriz como un vector con el uso de un índice
+@; para ganar en optimización (un registro en vez de dos, 1 resta por iteración y
+@; se evita el tener que realizar constantemente multiplicaciones).
+@; No obstante, en la fase 2 se requiere explícitamente de un control del índice
+@; de fila y columna actual para poder realizar los movimientos de los sprites.
+@; Por tanto, se ha decidido implementar dicho control, pero manteniendo el índice de la fase 1,
+@; puesto que así se conserva la lógica de desplazamiento del juego y se puede recorrer
+@; la matriz sin necesidad de ir realizando mul.
+@; ######################################### ---------- ######################################### 
+
 baja_verticales:
-		push {r1 - r3, r6 - r7, lr}
-		mov r0, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
-		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz por el cual se comienza el recorrido.
+		push {r1 - r3, r5 - r10, lr}
+		mov r10, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
+		mov r2, #ROWS-1
+		mov r3, #COLUMNS-1														@; Índices para realizar el movimiento de los sprites.
+		mov r8, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz por el cual se comienza el recorrido.
+
 .LforVert:																		@; Dado que en nuestro caso la matriz va a estar compuesta de una fila, podemos incrementar la 
 																				@; eficiencia haciendo la primera vuelta del bucle for directamente. EN CASO DE QUE LA MATRIZ DE
 																				@; JUEGO CAMBIARA Y PUDIERA NO TENER FILAS, DICHA ESTRATEGIA NO FUNCIONARÍA (no es algo esperado
 																				@; en nuestro programa, a parte de ser algo ilógico).
-		ldrb r1, [r4, r2]														@; R1 = matriz[i][j];
+		ldrb r5, [r4, r8]														@; R1 = matriz[i][j];
 @;.Lif:		
-		tst r1, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
+		tst r5, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
 																				@; la misma máscara aplicada en la rutina 1E).
-		bne .LfinifVert															@; Si en R1 no hay un espacio vacío, el resultado que evalúa tst es diferente de 0, poniendo el
+		bne .Lfin_if_vert														@; Si en R1 no hay un espacio vacío, el resultado que evalúa tst es diferente de 0, poniendo el
 																				@; flag de z en 0 (not equal). En cambio, si se trata de un espacio vacío, el resultado será 0,
 																				@; y la instrucción tst pondrá el flag de z en 1 (equal).
-		mov r3, r2																@; Se guarda en r3 el índice de recorrido actual para poder realizar el recorrido por toda la columna
+		mov r9, r8																@; Se guarda en r9 el índice de recorrido actual para poder realizar el recorrido por toda la columna
 																				@; sin perder el índice sobre el cual se está recorriendo actualmente la totalidad de la matriz (el 
 																				@; bucle for principal).
-		sub r3, #COLUMNS														@; Desplazamiento una posición hacia arriba (movimiento en columna).
+		sub r9, #COLUMNS														@; Desplazamiento una posición hacia arriba (movimiento en columna).
 .Lwhile:		
-		ldrb r6, [r4, r3]														@; Carga del elemento superior.
+		ldrb r6, [r4, r9]														@; Carga del elemento superior.
 		tst r6, #GEL_MASK														@; Filtro de la gelatina para comprobar tipo de bloque.
-		beq .Lfinwhile															@; Bloque vacío, se acaba la búsqueda.
+		beq .Lfin_while															@; Bloque vacío, se acaba la búsqueda.
 		cmp r6, #HUECO															@; Comprobar si es un hueco.
 		beq .Lcontinue															@; Nueva vuelta, se salta esta posición.
 		cmp r6, #BLOQUE_SOLIDO													@; Verificar si no es un bloque sólido.
-		beq .Lfinwhile															@; Se acaba la búsqueda.
+		beq .Lfin_while															@; Se acaba la búsqueda.
+
 		@; Es un elemento válido, se procede a realizar el intercambio.
 		and r7, r6, #GEL_MASK													@; Filtrar los bits del tipo de gelatina del elemento encontrado para obtener el tipo de elemento puro.
-		and r1, #ELEM_MASK														@; Filtrar los bits del elemento original para obtener el tipo de gelatina.
-		orr r7, r1																@; Con una or, combinar los bits de elemento del nuevo elemento a desplazar con los bits de la gelatina del 
+		and r5, #ELEM_MASK														@; Filtrar los bits del elemento original para obtener el tipo de gelatina.
+		orr r7, r5																@; Con una or, combinar los bits de elemento del nuevo elemento a desplazar con los bits de la gelatina del 
 																				@; primer hueco localizado antes de entrar en el bucle while.
-		strb r7, [r4, r2]														@; Guardar elemento válido en la posición de la matriz en la cual se ubicaba la búsqueda antes de entrar 
+		strb r7, [r4, r8]														@; Guardar elemento válido en la posición de la matriz en la cual se ubicaba la búsqueda antes de entrar 
 																				@; al bucle while.
 		and r6, #ELEM_MASK														@; En R1 se guarda un elemento vacío del tipo de gelatina que se ha leído primeramente.
-		strb r6, [r4, r3]														@; Guardar en la nueva posición un 0.
-		mov r0, #1																@; Se ha logrado desplazar un elemento verticalmente.
-		b .Lfinwhile
+		strb r6, [r4, r9]														@; Guardar en la nueva posición un 0.
+		mov r10, #1																@; Se ha logrado desplazar un elemento verticalmente.
+		b .Lfin_while
+
+		@; Código para la actualización del sprite por pantalla.
+		@; R2 y R3 ya estan cargados con la fila y columna finales, respectivamente (los de localización de la posición vacía para la caída).
+		mov r0, r9																@; R2 = fila_inicial = R9 (índice de recorrido de la columna, es decir, índice de fila).
+		mov r1, r3																@; Es caída vertical, por tanto la columna no sufrirá modificaciones.
+		bl activa_elemento														@; Actualización de vect_elem para poder realizar la caída vertical.
+
 .Lcontinue:
-		sub r3, #COLUMNS														@; Desplazamiento una posición hacia arriba (movimiento en columna).
-		cmp r3, #0
+		subs r9, #COLUMNS														@; Desplazamiento una posición hacia arriba (movimiento en columna).
 		bge .Lwhile																@; Sí (índice < 0), se ha acabado la búsqueda de este bucle while, y se finaliza el bucle, en caso contrario,
 																				@; volver a repetir la iteración hasta encontrar el elemento deseado.
-.Lfinwhile:		
-.LfinifVert:																	@; finif y finwhile referencian el mismo punto de continuidad, se utilizan dos etiquetas distintas para
+.Lfin_while:		
+.Lfin_if_vert:																	@; finif y finwhile referencian el mismo punto de continuidad, se utilizan dos etiquetas distintas para
 																				@; diferenciar claramente desde donde se puede llegar a este punto y mejorar legibilidad (evitando usar
 																				@; etiquetas de finif dentro del bucle while, hecho que puede causar conclusion.
-		sub r2, #1																@; índice--;
-		cmp r2, #COLUMNS
+
+		subs r3, #1																@; col--, si col < 0 ...
+		movlt r3, #COLUMNS-1													
+		sublt r2, #1															@; actualizar índices de acuerdo con la fila anterior.
+		
+		sub r8, #1																@; índice--;
+		cmp r8, #COLUMNS
 		bhs .LforVert															@; índice < COLUMNS -> fin bucle for (se ha recorrido toda la matriz hasta la segunda fila correctamente).
 @;.Lfinfor:
 		bl genera_aleatorios													@; Se generan los elementos aleatorios para la primera fila (o inferiores) de la matriz.
-		pop {r1 - r3, r6 - r7, pc}
+		mov r0, r10																@; Devolver si ha habido caída vertical.
+		pop {r1 - r3, r5 - r10, pc}
 
 
 @; baja_laterales(mat): rutina para bajar elementos hacia las posiciones vacías
@@ -230,7 +256,7 @@ baja_laterales:
 @;.LifLat:		
 		tst r1, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
 																				@; la misma máscara aplicada en la rutina 1E).
-		bne .LfinifLat															@; Si en R1 no hay un espacio vacío, el resultado que evalúa tst es diferente de 0, poniendo el
+		bne .Lfin_if_lat															@; Si en R1 no hay un espacio vacío, el resultado que evalúa tst es diferente de 0, poniendo el
 																				@; flag de z en 0 (not equal). En cambio, si se trata de un espacio vacío, el resultado será 0,
 																				@; y la instrucción tst pondrá el flag de z en 1 (equal).																
 		sub r3, r2, #COLUMNS													@; Carga del índice de búsqueda del elemento superior.
@@ -245,7 +271,7 @@ baja_laterales:
 																				@; será 0 en caso de que originalmente los bits de elemento fueran originalmente todos 1, 
 																				@; tratándose o de un hueco o un bloque sólido, casos en los que también se puede intentar
 																				@; realizar el intercambio lateral.
-		b .LfinifLat															@; El elemento inmediatamente superior es un elemento válido, se continua con el recorrido.
+		b .Lfin_if_lat															@; El elemento inmediatamente superior es un elemento válido, se continua con el recorrido.
 .Lthen:
 		sub r7, r5, #1															@; Se utiliza R7 para evitar modificar el índice de la columna inicial.																
 		cmp r7, #0																@; Si no existe la posición izquierda ...
@@ -257,23 +283,23 @@ baja_laterales:
 		sub r3, #1															
 		ldrb r6, [r4, r3]														
 		tst r6, #GEL_MASK														@; Si el elemento está vacío ...
-		beq .LfinifLat															@; ... finalizar intento de intercambio.								
+		beq .Lfin_if_lat														@; ... finalizar intento de intercambio.								
 		mvn r7, r6
 		tst r7, #GEL_MASK														@; Si el elemento es un bloque sólido o un hueco ...
-		beq .LfinifLat															@; ... finalizar intento de intercambio.
+		beq .Lfin_if_lat														@; ... finalizar intento de intercambio.
 		b .Lmove																@; INTERCAMBIO VÁLIDO, REALIZARLO.
 .LnoLeft:
 		add r7, #2															
 		cmp r7, #COLUMNS														@; Si no existe la posición derecha ni la izquierda ...
-		bge .LfinifLat															@; ... final de condicional.
+		bge .Lfin_if_lat														@; ... final de condicional.
 		@; CASO 2: No existe la izquierda pero si la derecha, calcular posibilidad con derecha.
 		add r3, #1																
 		ldrb r6, [r4, r3]														
 		tst r6, #GEL_MASK														@; Si el elemento está vacío ...
-		beq .LfinifLat															@; ... finalizar intento de intercambio.								
+		beq .Lfin_if_lat														@; ... finalizar intento de intercambio.								
 		mvn r7, r6
 		tst r7, #GEL_MASK														@; Si el elemento es un bloque sólido o un hueco ...
-		beq .LfinifLat															@; ... finalizar intento de intercambio.
+		beq .Lfin_if_lat														@; ... finalizar intento de intercambio.
 		b .Lmove																@; INTERCAMBIO VÁLIDO, REALIZARLO.
 .LcalcPos:	
 		@; CASO 3: Existen las dos posibilidades, calcular ambas.
@@ -303,7 +329,7 @@ baja_laterales:
 		@; Una vez analizados los dos elementos, se escoge el correcto por random o por validez (o ninguno si no lo hay). Así se evita entrar en la rutina mod_random de coste lineal O(n) 
 		@; con varias cargas sobre memoria.
 		tst r7, #0b11
-		beq .LfinifLat															@; Los dos bits a 0, ambos elementos inválidos, se salta a la siguiente.
+		beq .Lfin_if_lat														@; Los dos bits a 0, ambos elementos inválidos, se salta a la siguiente.
 		mvn r9, r7
 		tst r9, #0b11
 		beq .LselectRandom														@; Ambos son válidos, seleccionar con la rutina mod random.
@@ -336,7 +362,7 @@ baja_laterales:
 		and r6, #ELEM_MASK														@; En R1 se guarda un elemento vacío del tipo de gelatina que se ha leído primeramente.
 		strb r6, [r4, r3]														@; Guardar en la nueva posición un 0.
 		mov r0, #1																@; Se ha logrado desplazar un elemento verticalmente.
-.LfinifLat:
+.Lfin_if_lat:
 		sub r2, #1																@; índice--;
 		cmp r5, #0
 		moveq r5, #COLUMNS - 1													@; Nueva fila accedida, nueva columna reiniciada.
@@ -357,15 +383,9 @@ genera_aleatorios:
 		mov r5, #0																@; Índice de desplazamiento por la matriz. Se podría utilizar R0, pero dado que dicho registro
 																				@; se necesita para las posibles llamadas a mod_random, se ha decidido no utilizarlo
 																				@; y aprovechar el catálogo de registros que ARM de 32 bits ofrece.
-		mov r1, #ROWS															
-		mov r2, #COLUMNS														@; Es necesario cargar ROWS y COLUMNS en un registro para poder realizar la multiplicación
-																				@; para acceder al último elemento de la matriz (último índice).
-												
-		mul r1, r2, r1															
-		sub r1, #1																@; R2 = índice. Se podría realizar la multiplicación con la fórmula de acceso a la matriz, pero en 
-																				@; este caso resulta más sencillo y eficiente calcular el área de dicha matriz y restar uno para 
-																				@; acceder al último elemento.
+
 .LforAleat:																		@; La primera iteración siempre se realiza (no se espera una matriz de 0x0 elementos).
+		mov r6, #0																@; Número de fila actual (para la actualización de los sprites).
 		ldrb r2, [r4, r5]
 		tst r2, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
 																				@; la misma máscara aplicada en la rutina 1E).
@@ -377,8 +397,9 @@ genera_aleatorios:
 		bne .LcontinueAleat														@; Si no es un hueco, se continua el recorrido, puesto que será un elemento normal o un bloque sólido.
 		mov r3, r5
 .LwhileAleat:
-		add r3, #COLUMNS														@; Se avanza una fila.
-		cmp r3, r1
+		add r3, #COLUMNS														@; Se avanza una fila ...
+		add r6, #1																@; ... y se actualiza debidamente en el índice de control.
+		cmp r3, #LAST_ELEM_IND
 		bhs .LcontinueAleat														@; Se ha acabado de recorrer la fila sin éxito en el intercambio.
 		ldrb r2, [r4, r3]									
 		tst r2, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
@@ -396,6 +417,21 @@ genera_aleatorios:
 		add r0, #1																@; Se reajusta el rango del elemento generado para cumplir con las especificaciones del nuevo hueco (1 - 6)
 		orr r2, r0																@; Se aplican sobre R0 (elemento generado) los bits de gelatina que se habían obtenido previamente.
 		strb r2, [r4, r3]														@; Se almacena dicho elemento en la posición de la matriz indicada por R3.
+
+		@; Para realizar la animación de caída, primero hay que generar el elemento en la fila imaginaria -1
+		@; y en la columna de movimiento actual, para después activar su caída hasta la posición que se haya calculado
+		@; en los dos recorridos anteriores.
+		sub r0, #1																@; R0 = tipo de elemento que se indica a crea_elemento()
+		mov r1, #-1																@; i = -1, la fila inicial será -1 para animar su caída.
+		mov r2, r5																@; j = columna actual del movimiento.
+		mov r3, #1																@; Prioridad del sprite, siempre será 1.
+		bl crea_elemento
+
+		mov r0, #-1																@; fila_ini = -1
+		mov r1, r5																@; col_ini = r5 (la actual del bucle for principal).
+		mov r2, r6																@; fila_ini = r6 (hasta donde se ha llegado para poder introducir el elemento).
+		mov r3, r5																@; col_fin = col_ini (es movimiento vertical, no diagonal).
+		bl activa_elemento
 .LcontinueAleat:
 		add r5, #1																@; índice++;
 		cmp r5, #COLUMNS														@; Si índice < num_de_columnas ...
