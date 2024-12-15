@@ -42,10 +42,10 @@
 	@; mapa 0: todo aleatorio
 		.byte 7,7,7,7,7,7,7,7
 		.byte 1,2,3,4,5,6,7,2
-		.byte 7,7,7,7,7,7,7,7
-		.byte 1,2,3,4,5,6,7,2
-		.byte 7,7,7,7,7,7,7,7
-		.byte 1,2,3,4,5,6,7,2
+		.byte 7,7,15,15,15,7,7,7
+		.byte 1,15,15,15,5,6,7,2
+		.byte 7,3,3,3,7,7,7,7
+		.byte 1,2,3,3,3,6,7,2
 
 	@; mapa 1: paredes horizontales y verticales
 		.byte 0,0,7,7,0,0,0,0
@@ -111,9 +111,22 @@
 		.byte 6,18,22,5,6,2,15,15
 		.byte 12,5,4,3,11,5,15,15
 
+	@; Mapas para el testing del programador 3.
+	@; mapa 9: demo para desplazamiento del sprite (la última fila se pone para cumplir con los 4 sprites mínimos). // TODO: Comprobar si para este test realmente hace falta.
+        .byte 7,7,7,7,7,7,7,7
+		.byte 7,7,7,7,7,7,7,7
+        .byte 7,7,3,0,0,0,0,7
+        .byte 7,7,7,7,7,7,7,7
+        .byte 7,7,7,7,7,7,7,7
+        .byte 1,2,3,4,5,6,1,2
 
-	@; etc.
-
+	@; mapa 10: demo para el desplazamiento vertical de varios sprites.
+		.byte 1, 2, 3, 4, 5, 6, 1, 2
+		.byte 1, 2, 3, 4, 5, 6, 1, 2
+		.byte 1, 2, 3, 4, 5, 6, 1, 2
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
 
 
 .end

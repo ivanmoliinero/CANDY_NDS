@@ -12,7 +12,7 @@
 OAM_MEM = 0x07000000	
 TIMER0_DATA = 0x04000100
 TIMER0_CR = 0x04000102
-VARIACION = 290					// TODO: Preguntar si es correcto
+VARIACION = 29				// TODO: Preguntar si es correcto
 LIMITE_DIV_FREQ = -1694		
 MAP_PTR_BG1 = 0x6000000
 @; ##################### ---------- ##################### // TODO: Actualizar constantes en archivo de conf, temporalmente en este.
@@ -24,6 +24,7 @@ MAP_PTR_BG1 = 0x6000000
 		.global timer0_on
 	timer0_on:	.byte	0 			@;1 -> timer0 en marcha, 0 -> apagado
 			.align 1
+		.global divFreq0
 	divFreq0: .hword	-5754		@; divisor de frecuencia inicial para timer 0 
 									@; Frecuencia de entrada: F/64 (segunda más alta).
 									@; Número de tics / 0.35 segundos (n) = 32, según inicialización de campo ii propuesto
@@ -34,6 +35,7 @@ MAP_PTR_BG1 = 0x6000000
 @;-- .bss. variables (globales) no inicializadas ---
 .bss
 		.align 1
+	.global divF0
 	divF0: .space	2			@;divisor de frecuencia actual
 
 
@@ -134,24 +136,24 @@ rsi_vblank:
 activa_timer0:
 		push {r1, r2, lr}
 
-@; 		cmp r0, #0						@; Si init == 0...
-@; 		ldrne r2, =TIMER0_DATA			@; ... cargar en R2 TIMER0_DATA ...
-@; 		beq .Lactiva_timer0_activate	@; ... e ir a activar el timer ...
+		cmp r0, #0						@; Si init == 0...
+		ldreq r2, =TIMER0_DATA			@; ... cargar en R2 TIMER0_DATA ...
+		beq .Lactiva_timer0_activate	@; ... e ir a activar el timer ...
 
-@; 		ldr r1, =divFreq0				
-@; 		ldrh r1, [r1]					@; ... si no, R1 = div freq inicial timer0 ...
-@; 		ldr r2, =divF0
-@; 		strh r1, [r2]					@; ... divF0 = divFreq0 ...
-@; 		ldr r2, =TIMER0_DATA
-@; 		strh r1, [r2]					@; ... y TIMER0_DATA = divFreq0.
+		ldr r1, =divFreq0				
+		ldrh r1, [r1]					@; ... si no, R1 = div freq inicial timer0 ...
+		ldr r2, =divF0
+		strh r1, [r2]					@; ... divF0 = divFreq0 ...
+		ldr r2, =TIMER0_DATA
+		str r1, [r2]					@; ... y TIMER0_DATA = divFreq0.
 
-@; .Lactiva_timer0_end:
-@; 		mov r1, #0x 					// TODO: Freq entrada????
-@; 		strh r1, [r2, #2]				@; Actualizar TIMER0_CR // TODO: Explicar que se está actualizando exactamente.
+.Lactiva_timer0_activate:
+		mov r1, #0xC1					@; bit 7, bit 6 y bit 0 = 1.		
+		strh r1, [r2, #2]				@; Actualizar TIMER0_CR // TODO: Explicar que se está actualizando exactamente.
 
-@; 		mov r1, #1
-@; 		ldr r2, =timer0_on				@; Finalmente, indicar que timer0_on = 1 (iniciado).
-@; 		strb r1, [r2]	
+		mov r1, #1
+		ldr r2, =timer0_on				@; Finalmente, indicar que timer0_on = 1 (iniciado).
+		strb r1, [r2]	
 
 		pop {r1, r2, pc}
 
@@ -162,14 +164,14 @@ activa_timer0:
 desactiva_timer0:
 		push {r0, r1, lr}
 
-		@; mov r0, #0					
-		@; ldr r1, =TIMER0_CR				@; Desactivar timer con registro de control (se pone todo a 0
-		@; 								@; para poder reaprovechar el mov parar timer0_on, en la activación
-		@; 								@; del timer se reconfigura la frecuencia de entrada para dicho timer).
-		@; str r0, [r1]
+		mov r0, #0					
+		ldr r1, =TIMER0_CR				@; Desactivar timer con registro de control (se pone todo a 0
+										@; para poder reaprovechar el mov parar timer0_on, en la activación
+										@; del timer se reconfigura la frecuencia de entrada para dicho timer).
+		str r0, [r1]
 
-		@; ldr r1, =timer0_on
-		@; strb r0, [r1]					@; Indicar que timer0_on = 0 (parado).
+		ldr r1, =timer0_on
+		strb r0, [r1]					@; Indicar que timer0_on = 0 (parado).
 		
 		pop {r0, r1, pc}
 
@@ -186,64 +188,68 @@ desactiva_timer0:
 @;  el efecto de aceleración (con un límite).
 	.global rsi_timer0
 rsi_timer0:
-		push {r0 - r7, lr}
-@; 		ldr r3, =n_sprites
-@; 		ldrb r3, [r3] 					@; R3 = n_sprites
-@; 		mov r0, #0						@; R0 = índice del sprite actual.			// TODO: Índice OAM coincide con índice vect_elem (según manual parece que sí).
-@; 		ldr r4, =vect_elem				@; R4 = vect_elem (== &(vect_elem[0])).
-@; 		mov r6, #0						@; R6 = hay_movimiento (booleano).
+		push {r0 - r7, lr}				// TODO: Reajusatar registros actualizados (r5 ya no se utiliza por ejemplo).
+		ldr r3, =n_sprites
+		ldrb r3, [r3] 					@; R3 = n_sprites
+		mov r0, #0						@; R0 = índice del sprite actual.
+		ldr r4, =vect_elem				@; R4 = vect_elem (== &(vect_elem[0])).
+		mov r6, #0						@; R6 = hay_movimiento (booleano).
 
-@; .Lrsi_timer0_for:
-@; 		cmp r0, r3						@; Si índice == n_sprites ...
-@; 		beq .Lrsi_timer0_end_for		@; ... fin de bucle de la interrupción.
-@; 		@; A diferencia de otros bucles for realizados a lo largo del proyecto,
-@; 		@; en este caso NO SE PUEDE ANTICIPAR QUE SIEMPRE VAYA A HABER UNA ITERACIÓN
-@; 		@; COMO MÍNIMO; puede darse el caso (aunque no debería pasar) que n_sprites = 0.
+.Lrsi_timer0_for:
+		cmp r0, r3						@; Si índice == n_sprites ...
+		beq .Lrsi_timer0_end_for		@; ... fin de bucle de la interrupción.
+		@; A diferencia de otros bucles for realizados a lo largo del proyecto,
+		@; en este caso NO SE PUEDE ANTICIPAR QUE SIEMPRE VAYA A HABER UNA ITERACIÓN
+		@; COMO MÍNIMO; puede darse el caso (aunque no debería pasar) que n_sprites = 0.
 
-@; 	@; Procesamiento del sprite en vect_elem[r0]
-@; 		add r5, r4, r0, lsl #1			@; R5 = @(vect_elem[r0])
-@; 		ldssh r1, [r5]					@; R1 = (vect_elem[r0]).ii // TODO: Testear si funciona predicación con s.
-@; 		ble .Lrsi_timer0_next
+	@; Procesamiento del sprite en vect_elem[r0]
+		ldsh r1, [r4]					@; R1 = (vect_elem[r0]).ii (no se indica el campo ELE_II para evitar sumar innecesariamente 0).
+		cmp r1, #0
+		ble .Lrsi_timer0_next
 
-@; 		mov r6, #1						@; Indicar que ha habido movimiento de sprite.
-@; 		sub r1, #1
-@; 		strh r1, [r5]					@; (vect_elem[r0]).ii--;
+		mov r6, #1						@; Indicar que ha habido movimiento de sprite.
+		sub r1, #1
+		strh r1, [r4]					@; (vect_elem[r0]).ii--;
 
-@; 		ldrh r1, [r5, #ELE_PX]			@; R1 = px
-@; 		ldrh r2, [r5, #ELE_PY]			@; R2 = py
-@; 		ldrh r7, [r5, #ELE_VX]			@; R7 = vx
-@; 		add r1, r7						@; R1 (px) += vx (si la velocidad es negativa, se decrementará).
-@; 		ldrh r7, [r5, #ELE_VY]			@; R7 = vy
-@; 		add r2, r7						@; R2 (py) += vy (si la velocidad es negativa, se decrementará). // TODO: Consultar dicha suposición.
-@; 		strh r1, [r5, #ELE_PX]
-@; 		strh r2, [r5, #ELE_PY]			@; Actualizar la nueva posición del sprite en vect_elem ...
-@; 		bl SPR_mueve_sprite				@; ... y en oam_data. // TODO: Índice correcto???
+		ldrh r1, [r4, #ELE_PX]			@; R1 = px
+		ldrh r2, [r4, #ELE_PY]			@; R2 = py
+		ldrh r7, [r4, #ELE_VX]			@; R7 = vx
+		add r1, r7						@; R1 (px) += vx (si la velocidad es negativa, se decrementará).
+		ldrh r7, [r4, #ELE_VY]			@; R7 = vy
+		add r2, r7						@; R2 (py) += vy (si la velocidad es negativa, se decrementará). // TODO: Consultar dicha suposición.
+		strh r1, [r4, #ELE_PX]
+		strh r2, [r4, #ELE_PY]			@; Actualizar la nueva posición del sprite en vect_elem ...
+		bl SPR_mueve_sprite				@; ... y en oam_data. // TODO: Índice correcto???
 
-@; .Lrsi_timer0_next
-@; 		add r0, #1						@; Siguiente elemento / posición en vect_elem ...
-@; 		b .Lrsi_timer0_for				@; ... y vuelta a inicio de for.
+.Lrsi_timer0_next:
+		add r0, #1						@; Se incrementa el índice de conteo en 1 unidad ...
+		add r4, #ELE_TAM				@; ... y el índice de acceso en ELE_TAM unidades (redireccionamiento de vector)...
+		b .Lrsi_timer0_for				@; ... y vuelta a inicio de for.
 
-@; .Lrsi_timer0_end_for:
+.Lrsi_timer0_end_for:
 
-@; 		cmp r6, #0						@; Si no ha habido movimiento ...
-@; 		beq .Lrsi_timer0_deactivate		@; ... ir a desactivar timer 0.
+		cmp r6, #0						@; Si no ha habido movimiento ...
+		beq .Lrsi_timer0_deactivate		@; ... ir a desactivar timer 0.
 
-@; 		ldr r0, =update_spr				@; Si no, cargamos dir mem de update_spr ...
-@; 		strb r6, [r0]					@; ... y lo ponemos a 1 (ha habido movimiento de sprites) ...			
-@; 		ldr r0, =divF0
-@; 		ldrh r1, [r0]
-@; 		cmp r1, #LIMITE_DIV_FREQ		@; ... además si no se ha llegado a la velocidad máxima ...
-@; 		beq .Lrsi_timer0_end
+		ldr r0, =update_spr				@; Si no, cargamos dir mem de update_spr ...
+		strb r6, [r0]					@; ... y lo ponemos a 1 (ha habido movimiento de sprites) ...			
+		ldr r0, =divF0
+		ldsh r1, [r0]
+		ldr r2, =LIMITE_DIV_FREQ
+		cmp r1, r2						@; ... además si no se ha llegado a la velocidad máxima ...
+		beq .Lrsi_timer0_end
 
-@; 		add r1, #VARIACION				@; ... modificar divF0 para efecto aceleración ...
-@; 		strh r1, [r0]					@; ... y guardarlo tanto en divF0 ...
-@; 		ldr r0, =TIMER0_DATA	
-@; 		strh r1, [r0]					@; ... como en TIMER0_DATA.
+		ldr r2, =VARIACION
+		add r1, r2						@; ... modificar divF0 para efecto aceleración ...
+		strh r1, [r0]					@; ... y guardarlo tanto en divF0 ...
+		ldr r0, =TIMER0_DATA	
+		strh r1, [r0]					@; ... como en TIMER0_DATA ...
+		b .Lrsi_timer0_end				@; ... e ir al final de la RSI.
 
-@; .Lrsi_timer0_deactivate:
-@; 		bl desactivar_timer0
+.Lrsi_timer0_deactivate:
+		bl desactiva_timer0
 
-@; .Lrsi_timer0_end:
+.Lrsi_timer0_end:
 		pop {r0 - r7, pc}
 
 .end

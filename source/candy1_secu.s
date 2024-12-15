@@ -10,6 +10,7 @@ VERTICAL_ZONE = COLUMNS - 2
 
 GEL_DOBLE_MASK = 0x10
 GEL_SIMPLE_MASK = 0x08
+GEL_GENERAL_MASK = 0x18
 
 SECUENCIA_MIN = 3                                                   		   	
 
@@ -135,7 +136,7 @@ hay_secuencia:
 @;		R1 = dirección de la matriz de marcas
 	.global elimina_secuencias
 elimina_secuencias:
-		push {r0 - r6, lr}
+		push {r0 - r9, lr}
 		
 		@;BUCLE PARA INICIALIZAR MATRIZ DE MARCAS
 		mov r2, #0																@; R2 -> valor inicial
@@ -143,7 +144,7 @@ elimina_secuencias:
 		.Linicializa_marcas:	
 		strb r2, [r1, r4]														@; matriz_juego[i][j] -> R2
 		add r4, #1																@; index++
-		cmp r4, #ELEMENTOS_MATRIZ														@; índice < índice_max ???														
+		cmp r4, #ELEMENTOS_MATRIZ												@; índice < índice_max ???														
 		blo .Linicializa_marcas
 		
 		@; LLAMADA A LAS RUTINAS DE SOPORTE
@@ -151,7 +152,7 @@ elimina_secuencias:
 		bl marca_verticales
 		
 		mov r4, #0 																@; R4 -> index
-		mov r2, #0 																@; R2 -> índice
+		mov r2, #0 																@; R2 -> i
 		.Lfor11:
 			mov r3, #0 															@; R3 -> j
 			.Lfor12:
@@ -160,14 +161,40 @@ elimina_secuencias:
 				beq .Lzero
 				
 				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
+				mov r9, r6														@; R9 -> R6
 				
-				tst r6, #GEL_DOBLE_MASK												@; GEL_SIMPLE_MASK DOBLE ???
-				movne r6, #GEL_SIMPLE_MASK												@; R6 -> 8(GEL_SIMPLE_MASK VACÍA)
-				bne .Lgelatina
+				and r6, #GEL_GENERAL_MASK										@; GELATINA ???
+				cmp r6, #0
+				beq .Lelemento
+				mov r6, r0	
+				mov r7, r1
+				mov r8, r2														@; GUARDAMOS VALORES EN REGISTROS AUXILIARES
+				mov r0, #0x06000000												@; R0 -> [mapa_gelatinas]
+				mov r1, r2
+				mov r2, r3
+				bl elimina_gelatina
+				mov r0, r6
+				mov r1, r7
+				mov r2, r8														@; RECUPERAMOS VALORES ANTERIORES CON LOS REGISTROS AUXILIARES
+				tst r9, #GEL_SIMPLE_MASK										@; GELATINA_SIMPLE ? 0 : 8
+				movne r6, #0
+				moveq r6, #GEL_SIMPLE_MASK
+				b .Lstore
 				
+				.Lelemento:
+				mov r6, r0
+				mov r7, r1
+				mov r0, r2
+				mov r1, r3
+				bl elimina_elemento
+				mov r0, r6
+				mov r1, r7
+				mov r6, #1
+				ldr r7, =update_spr
+				strb r6, [r7]													@; UPDATE DEL SPRITE
 				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
 				
-				.Lgelatina:
+				.Lstore:
 				strb r6, [r0, r4]												@; matriz_juego[i][j] -> R6
 				
 				.Lzero:
@@ -181,7 +208,7 @@ elimina_secuencias:
 			blo .Lfor11
 		.Lendfor11:
 		
-		pop {r0 - r6, pc}
+		pop {r0 - r9, pc}
 
 @;:::RUTINAS DE SOPORTE:::
 

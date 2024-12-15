@@ -157,7 +157,7 @@ baja_elementos:
 @; ######################################### ---------- ######################################### 
 
 baja_verticales:
-		push {r1 - r3, r5 - r10, lr}
+		push {r1 - r3, r5 - r11, lr}
 		mov r10, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
 		mov r2, #ROWS-1
 		mov r3, #COLUMNS-1														@; Índices para realizar el movimiento de los sprites.
@@ -174,10 +174,10 @@ baja_verticales:
 		bne .Lfin_if_vert														@; Si en R1 no hay un espacio vacío, el resultado que evalúa tst es diferente de 0, poniendo el
 																				@; flag de z en 0 (not equal). En cambio, si se trata de un espacio vacío, el resultado será 0,
 																				@; y la instrucción tst pondrá el flag de z en 1 (equal).
-		mov r9, r8																@; Se guarda en r9 el índice de recorrido actual para poder realizar el recorrido por toda la columna
+		sub r9, r8, #COLUMNS													@; Se guarda en r9 el índice de recorrido actual para poder realizar el recorrido por toda la columna
 																				@; sin perder el índice sobre el cual se está recorriendo actualmente la totalidad de la matriz (el 
 																				@; bucle for principal).
-		sub r9, #COLUMNS														@; Desplazamiento una posición hacia arriba (movimiento en columna).
+		sub r11, r2, #1															@; R11 = copia de fila_actual - 1 para poder realizar el while correctamente.
 .Lwhile:		
 		ldrb r6, [r4, r9]														@; Carga del elemento superior.
 		tst r6, #GEL_MASK														@; Filtro de la gelatina para comprobar tipo de bloque.
@@ -197,15 +197,17 @@ baja_verticales:
 		and r6, #ELEM_MASK														@; En R1 se guarda un elemento vacío del tipo de gelatina que se ha leído primeramente.
 		strb r6, [r4, r9]														@; Guardar en la nueva posición un 0.
 		mov r10, #1																@; Se ha logrado desplazar un elemento verticalmente.
-		b .Lfin_while
 
 		@; Código para la actualización del sprite por pantalla.
 		@; R2 y R3 ya estan cargados con la fila y columna finales, respectivamente (los de localización de la posición vacía para la caída).
-		mov r0, r9																@; R2 = fila_inicial = R9 (índice de recorrido de la columna, es decir, índice de fila).
+		mov r0, r11																@; R0 = R2 = fila_inicial (índice de recorrido de la columna, es decir, índice de fila).
 		mov r1, r3																@; Es caída vertical, por tanto la columna no sufrirá modificaciones.
 		bl activa_elemento														@; Actualización de vect_elem para poder realizar la caída vertical.
 
+		b .Lfin_while
+
 .Lcontinue:
+		sub r11, #1																@; fila_desplazamiento--;
 		subs r9, #COLUMNS														@; Desplazamiento una posición hacia arriba (movimiento en columna).
 		bge .Lwhile																@; Sí (índice < 0), se ha acabado la búsqueda de este bucle while, y se finaliza el bucle, en caso contrario,
 																				@; volver a repetir la iteración hasta encontrar el elemento deseado.
@@ -224,7 +226,7 @@ baja_verticales:
 @;.Lfinfor:
 		bl genera_aleatorios													@; Se generan los elementos aleatorios para la primera fila (o inferiores) de la matriz.
 		mov r0, r10																@; Devolver si ha habido caída vertical.
-		pop {r1 - r3, r5 - r10, pc}
+		pop {r1 - r3, r5 - r11, pc}
 
 
 @; baja_laterales(mat): rutina para bajar elementos hacia las posiciones vacías
