@@ -37,7 +37,7 @@ int main()
             printf("\x1b[38m\x1b[0;0H                               ");
             printf("\x1b[38m\x1b[0;0H DIVF0: %d, DIV_FREQ0: %d, TIMER0_DATA: %d", divF0, divFreq0, *(short *)0x04000100);
         }
-    } while(continua); // se continua mientras haya habido movimiento (simulaci�n del estado de grafos propuesto en el main).
+    } while(continua); // se continua mientras haya habido movimiento (simulaci�n del estado de grafos propuesto en el mdeain).
 
     do
     {

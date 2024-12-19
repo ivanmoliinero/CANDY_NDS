@@ -168,7 +168,7 @@ desactiva_timer0:
 		ldr r1, =TIMER0_CR				@; Desactivar timer con registro de control (se pone todo a 0
 										@; para poder reaprovechar el mov parar timer0_on, en la activación
 										@; del timer se reconfigura la frecuencia de entrada para dicho timer).
-		str r0, [r1]
+		strh r0, [r1]
 
 		ldr r1, =timer0_on
 		strb r0, [r1]					@; Indicar que timer0_on = 0 (parado).

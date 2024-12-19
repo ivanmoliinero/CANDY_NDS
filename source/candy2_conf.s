@@ -122,8 +122,8 @@
 
 	@; mapa 10: demo para el desplazamiento vertical de varios sprites.
 		.byte 1, 2, 3, 4, 5, 6, 1, 2
-		.byte 1, 2, 3, 4, 5, 6, 1, 2
-		.byte 1, 2, 3, 4, 5, 6, 1, 2
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
 		.byte 1, 0, 3, 4, 0, 6, 1, 0
 		.byte 1, 0, 3, 4, 0, 6, 1, 0
 		.byte 1, 0, 3, 4, 0, 6, 1, 0
