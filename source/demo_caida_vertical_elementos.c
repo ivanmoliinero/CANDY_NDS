@@ -29,6 +29,7 @@ int main()
     do
     {
         continua = baja_elementos(mapas[10]);                   // Realizar un movimiento.
+        escribe_matriz_testing(mapas[10]);
         activa_timer0(fall_init);                               // Activar el timer 0 para dicha caída.
         fall_init = 0;                                          // Reiniciar fall_init para mantener la aceleración de caída.
         while(timer0_on)

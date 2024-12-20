@@ -237,7 +237,7 @@ rsi_timer0:
 		ldsh r1, [r0]
 		ldr r2, =LIMITE_DIV_FREQ
 		cmp r1, r2						@; ... además si no se ha llegado a la velocidad máxima ...
-		beq .Lrsi_timer0_end
+		bge .Lrsi_timer0_end
 
 		ldr r2, =VARIACION
 		add r1, r2						@; ... modificar divF0 para efecto aceleración ...
