@@ -195,6 +195,10 @@ elimina_secuencias:
 				ldr r6, =update_spr
 				mov r9, #1
 				strb r9, [r6]													@; update_spr -> true
+				ldr r6, =n_sprites
+				ldrb r9, [r6]
+				sub r9, #1
+				strb r9, [r6]													@; n_sprites--
 				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
 				
 				.Lstore:
