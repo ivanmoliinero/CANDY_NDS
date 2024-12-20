@@ -74,7 +74,7 @@ busca_elemento:
 @;		R0 :	índice del elemento encontrado, o ROWS*COLUMNS 
 	.global crea_elemento
 crea_elemento:
-	push {r1-r5, lr}
+	push {r1-r6, lr}
 		
 		
 		@; /* código extra para que funcionen las tareas 2Ab, 2E y 2F */
@@ -119,6 +119,8 @@ crea_elemento:
 	.L_2Ja_while_end:
 	@; en caso de llegar aqui, se ha finalizado el bucle while debido a que se ha encontrado una posición libre, por lo tanto se ejecuta
 	@; el siguiente bloque de instrucciones
+	mov r6, #0
+	strh r6, [r5, #ELE_II]
 
 	mov r6, #MTHEIGHT
 	mul r1, r6, r1		@; r1 = MTHEIGHT * row
@@ -146,7 +148,7 @@ crea_elemento:
 
 	.L_2Ja_return:
 		
-	pop {r1-r5, pc}
+	pop {r1-r6, pc}
 
 
 

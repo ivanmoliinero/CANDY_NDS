@@ -80,8 +80,8 @@ void genera_sprites(char mat[][COLUMNS])
 	n_sprites = num_sprites + 1; 														// Actualizar número de sprites totales creados, según la lógica detallada en el comentario superior.
 	// update_spr = 1;																
 	// Por ahora se actualiza aquí para poder realizar las pruebas correctamente.
-	swiWaitForVBlank();																// TODO: actualizar en RSI ...
-	SPR_actualiza_sprites((u16*)0x7000000, n_sprites);								// ... o aquí??? - se indica que según número sprites y en RSI TODOS LOS SPRITES.
+	swiWaitForVBlank();
+	SPR_actualiza_sprites((u16*)0x7000000, 128);
 }				
 
 

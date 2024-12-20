@@ -381,11 +381,12 @@ baja_laterales:
 @; Parámetros:
 @; 		r4 -> matriz de juego
 genera_aleatorios:
-		push {r0 - r3, r5, lr}
+		push {r0 - r3, r5 - r8, lr}
 		mov r5, #0																@; Índice de desplazamiento por la matriz. Se podría utilizar R0, pero dado que dicho registro
 																				@; se necesita para las posibles llamadas a mod_random, se ha decidido no utilizarlo
 																				@; y aprovechar el catálogo de registros que ARM de 32 bits ofrece.
-
+		ldr r7, =n_sprites														
+		ldrb r8, [r7]															@; Carga número de sprites para poder ir actualizándolo.
 .LforAleat:																		@; La primera iteración siempre se realiza (no se espera una matriz de 0x0 elementos).
 		mov r6, #0																@; Número de fila actual (para la actualización de los sprites).
 		ldrb r2, [r4, r5]
@@ -429,15 +430,22 @@ genera_aleatorios:
 		mov r3, #1																@; Prioridad del sprite, siempre será 1.
 		bl crea_elemento
 
+		add r8, #1
+		strb r8, [r7]															@; Actualización de n_sprites. Es importante realizar la actualización sobre memoria
+																				@; dentro del bucle ya que la rutina activa_elemento() llama a busca_elemento(), que itera 
+																				@; teniendo en cuenta el valor de n_sprites en memoria. Si no se va actualizando constantemente
+																				@; las búsquedas no se realizan satisfactoriamente (se ignoran los nuevos elementos creados).
+
 		mov r0, #-1																@; fila_ini = -1
 		mov r1, r5																@; col_ini = r5 (la actual del bucle for principal).
 		mov r2, r6																@; fila_ini = r6 (hasta donde se ha llegado para poder introducir el elemento).
 		mov r3, r5																@; col_fin = col_ini (es movimiento vertical, no diagonal).
 		bl activa_elemento
+
 .LcontinueAleat:
 		add r5, #1																@; índice++;
 		cmp r5, #COLUMNS														@; Si índice < num_de_columnas ...
 		blo .LforAleat															@; ... continuar con el recorrido por la fila.
 @;.LfinforAleat
-		pop {r0 - r3, r5, pc}
+		pop {r0 - r3, r5 - r8, pc}
 .end
