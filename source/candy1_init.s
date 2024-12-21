@@ -195,7 +195,7 @@ inicializa_matriz:
 @;			y con posibles combinaciones
 @;	Parámetros:
 @;		R0 = dirección base de la matriz de juego
-	.global recombina_elementos
+	.global recombina_elementos	@; TOTEST
 recombina_elementos:
 		push {r0-r12, lr}
 
@@ -446,7 +446,7 @@ recombina_elementos:
 					mov r12, r1			@; r12 = actual row
 										@; numerador = indice del elemento valido
 					mov r1, #COLUMNS	@; divisor = COLUMNS
-					swi 9				@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
+					swi 0x09			@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
 										@; r0 = source row
 										@; r1 = source column
 					mov r3, r2			@; r3 = r2 	= actual column = destination column
@@ -457,8 +457,7 @@ recombina_elementos:
 					mov r2, r3			@; r2 = columna actual
 
 					and r0, r8, #ELEM_MASK
-					@; REVIEW: orr r9, r0
-					add r9, r0 						@; r9 + posible_gelatina
+					orr r9, r0 						@; r9 | posible_gelatina
 					strb r9, [r6, r7] 				@; mat_recomb2[r1][r2] = mat_recomb2[r1][r2] + posible_gelatina
 
 					b .L_fin_proceso_determinista @; no se debe ejecutar el proceso determinista si se ejecuta el aleatorio
@@ -564,7 +563,7 @@ recombina_elementos:
 						mov r12, r1			@; r12 = actual row
 											@; numerador = indice del elemento valido
 						mov r1, #COLUMNS	@; divisor = COLUMNS
-						swi 9				@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
+						swi 0x09				@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
 											@; r0 = source row
 											@; r1 = source column
 						mov r3, r2			@; r3 = r2 	= actual column = destination column
@@ -602,6 +601,9 @@ recombina_elementos:
 		mov r1, r6
 
 		bl copia_matriz
+
+		mov r0, #1
+		bl activa_timer0	@; activa timer0 reseteando la velocidad
 		
 		pop {r0-r12, pc}
 
