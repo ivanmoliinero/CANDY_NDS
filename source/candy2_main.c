@@ -7,7 +7,7 @@
 	
 	Analista-programador: santiago.romani@urv.cat
 	Programador 1: xxx.xxx@estudiants.urv.cat
-	Programador 2: yyy.yyy@estudiants.urv.cat
+	Programador 2: eric.garcia@estudiants.urv.cat
 	Programador 3: zzz.zzz@estudiants.urv.cat
 	Programador 4: uuu.uuu@estudiants.urv.cat
 
@@ -471,9 +471,17 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
 	el desplazamiento del fondo gráfico. */
 void procesa_botonY()
 {
-
 	/* código extra para que funcionen las tareas 2H */
-
+    if (keysHeld() & KEY_Y) 
+    {
+        if (timer3_on) desactiva_timer3();		// Si el timer esta activado y se pulsa Y -> desactivar timer
+        else activa_timer3();					// Si el timer esta desactivado y se pulsa Y -> activar timer
+		while (keysHeld() & KEY_Y)
+		{	
+			swiWaitForVBlank();					// Tratar pulsado de Y para evitar funcionamiento inadecuado del desplazamiento del fondo,
+			scanKeys();							// de esta manera se evita que el fondo se desplace con tirones si se mantiene pulsada Y
+		}
+    }
 }
 
 

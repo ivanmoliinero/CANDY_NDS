@@ -87,9 +87,11 @@ void genera_mapa1(char mat[][COLUMNS])
 	del primer píxel de la pantalla. */
 void ajusta_imagen3(unsigned char ibg)
 {
-
-
-}
+	bgSetCenter(ibg,256,128);					// Centro de rotacion respecto al area: (0,0)-(512,256), disponible en Grit_config.txt
+	bgSetRotate(ibg, degreesToAngle(-90));		// Centro = (ancho/2​,alto​/2) = (256,128)
+	bgSetScroll(ibg, 128, 0);					// Tras la rotación, la imagen ahora tiene un nuevo tamaño rotado de 256x512
+	bgUpdate();									// Ajustamos el ancho (inicialmente altura) en 128 para que se coloque la imagen en el primer pixel
+}												// de la pantalla, mientras que el alto (inicialmente ancho) se deja en 0 ya que la imagen ya esta centrada
 
 
 
@@ -100,7 +102,7 @@ void ajusta_imagen3(unsigned char ibg)
 				generando el fondo 3 y fijando la transparencia entre fondos.*/
 void init_grafA()
 {
-	int bg2A;
+	int bg2A, bg3A;
 
 	videoSetMode(MODE_3_2D | DISPLAY_SPR_1D_LAYOUT | DISPLAY_SPR_ACTIVE);
 	
@@ -114,7 +116,7 @@ void init_grafA()
 // Tarea 2Da:
 	// reservar bancos A y B para fondo 3, a partir de 0x06020000
 	vramSetBankA(VRAM_A_MAIN_BG_0x06020000);
-	vramSetBankB(VRAM_B_MAIN_BG_0x06020000);
+	vramSetBankB(VRAM_B_MAIN_BG_0x06040000);
 
 
 // Tarea 2Aa:
@@ -144,14 +146,14 @@ void init_grafA()
 	
 // Tarea 2Da:
 	// inicializar el fondo 3 con prioridad 3
-	bg3A = bgInit(3, BgType_Bmp16, BgSize_B16_512x256, );
+	bg3A = bgInit(3, BgType_Bmp16, BgSize_B16_512x256, 8, 0);
 	bgSetPriority(bg3A, 3);
 	
 	
 	// descomprimir (y cargar) la imagen de la variable FondoBitmap[] a partir
 	// de la dirección virtual de vídeo correspondiente al banco de vídeoRAM A
-
-
+	decompress(FondoBitmap, bgGetGfxPtr(bg3A), LZ77Vram);
+	ajusta_imagen3(3);
 
 
 	lcdMainOnBottom();

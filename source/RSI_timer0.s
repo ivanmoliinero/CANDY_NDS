@@ -3,11 +3,12 @@
 @;=                                                           	    	=
 @;=== Programador tarea 2E: xxx.xxx@estudiants.urv.cat				  ===
 @;=== Programador tarea 2G: yyy.yyy@estudiants.urv.cat				  ===
-@;=== Programador tarea 2H: zzz.zzz@estudiants.urv.cat				  ===
+@;=== Programador tarea 2H: eric.garcia@estudiants.urv.cat				  ===
 @;=                                                       	        	=
 
 .include "candy2_incl.i"
 
+BG3X = 0x04000038
 
 @;-- .data. variables (globales) inicializadas ---
 .data
@@ -37,7 +38,7 @@
 @;Tarea 2H: actualiza el desplazamiento del fondo 3
 	.global rsi_vblank
 rsi_vblank:
-		push {lr}
+		push {r0 - r2, lr}
 		
 @;Tareas 2Ea
 		
@@ -46,9 +47,23 @@ rsi_vblank:
 		
 		
 @;Tarea 2Ha
+		ldr r0, =update_bg3
+		ldrb r1, [r0]
 		
+		cmp r1, #0
+		beq .Lend_rsi_vblank
 		
-		pop {pc}
+		ldr r1, =offsetBG3X
+		ldrh r2, [r1]
+		mov r2, r2, lsl #8
+		ldr r1, =BG3X
+		str r2, [r1]
+		
+		mov r1, #0
+		strb r1, [r0]
+		
+		.Lend_rsi_vblank:
+		pop {r0 - r2, pc}
 
 
 
