@@ -128,6 +128,14 @@
 		.byte 1, 0, 3, 4, 0, 6, 1, 0
 		.byte 1, 0, 3, 4, 0, 6, 1, 0
 
+	@; mapa 11: demo para el desplazamiento total de varios sprites.
+		.byte 0,15,0,15,0,7,0,15
+		.byte 0,0,7,0,0,7,0,0
+		.byte 10,3,8,1,1,8,3,3
+		.byte 10,1,9,0,0,20,3,4
+		.byte 17,2,15,15,3,19,4,3
+		.byte 3,2,10,0,0,20,0,15
+
 
 .end
 	
