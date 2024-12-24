@@ -239,10 +239,10 @@ baja_verticales:
 @;		R0 = 1 indica que se ha realizado algún movimiento; 0 si no ha movido nada. 
 // TODO: Revisar registros utilizados para push - pop y posible optimización. 
 baja_laterales:
-		push {r1 - r3, r5 - r11, lr}											@; Como en la rutina 1E, R0 no se debe apilar debido a que es el valor a retornar.
+		push {r1 - r3, r5 - r12, lr}											@; Como en la rutina 1E, R0 no se debe apilar debido a que es el valor a retornar.
 		
 		mov r11, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
-		mov r2, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz.
+		mov r12, #LAST_ELEM_IND													@; Carga del índice del último elemento de la matriz.
 		mov r5, #(COLUMNS - 1)													@; A diferencia de la rutina 
 																				@; 1E, donde se podía hacer el acceso interpretando la matriz como un vector puesto que las
 																				@; comprobaciones necesarias dentro de la rutina así lo permiten (comprobar si el índice es
@@ -261,14 +261,14 @@ baja_laterales:
 																				@; eficiencia haciendo la primera vuelta del bucle for directamente. EN CASO DE QUE LA MATRIZ DE
 																				@; JUEGO CAMBIARA Y PUDIERA NO TENER FILAS, DICHA ESTRATEGIA NO FUNCIONARÍA (no es algo esperado
 																				@; en nuestro programa, a parte de ser algo ilógico).
-		ldrb r1, [r4, r2]														@; R1 = matriz[i][j];
+		ldrb r1, [r4, r12]														@; R1 = matriz[i][j];
 @;.LifLat:		
 		tst r1, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
 																				@; la misma máscara aplicada en la rutina 1E).
 		bne .Lfin_if_lat														@; Si en R1 no hay un espacio vacío, el resultado que evalúa tst es diferente de 0, poniendo el
 																				@; flag de z en 0 (not equal). En cambio, si se trata de un espacio vacío, el resultado será 0,
 																				@; y la instrucción tst pondrá el flag de z en 1 (equal).																
-		sub r3, r2, #COLUMNS													@; Carga del índice de búsqueda del elemento superior.
+		sub r3, r12, #COLUMNS													@; Carga del índice de búsqueda del elemento superior.
 		ldrb r6, [r4, r3]														@; Posición inmediatamente superior.
 		tst r6, #GEL_MASK														
 		beq .Lthen																@; Filtro de valor de elemento sin tener en cuenta las máscaras, si el resultado de dicho filtro
@@ -349,7 +349,7 @@ baja_laterales:
 		addeq r7, r5, #1														@; ... y sobre r7 la columna del elemento derecho.
 		@; En caso contrario, el elemento válido es el izquierdo ya cargado sobre R6, no hace falta hacer otro condicional ni ningún movimiento adicional.
 		subne r3, #2															@; Cargar sobre R3 la dirección del segundo elemento ...
-		sub r7, r5, #1															@; ... y posicionar el índice de columna debidamente.
+		subne r7, r5, #1														@; ... y posicionar el índice de columna debidamente.
 		b .Lmove																@; Sea cual sea el válido, se puede realizar el movimiento.
 
 .LselectRandom:
@@ -360,18 +360,18 @@ baja_laterales:
 		addeq r7, r5, #1														@; y se índica debidamente en la columna.
 		@; En caso contrario, se escoge el izquierdo, que ya se mantiene en el registro R6, sin necesidad de realizar un move.	
 		subne r3, #2															@; Volver a la dirección de memoria del izquierdo ...
-		sub r7, r5, #1															@; ... e indicarlo con el índice de columna.
+		subne r7, r5, #1														@; ... e indicarlo con el índice de columna.
 		@; No hace falta ejecutar la instrucción de salto a .Lmove puesto que se ejecuta secuencialmente.
 
 .Lmove:																			@; Antes de entrar a esta parte del código, el elemento debe estar cargado en R6, en R3 debe encontrarse el 
 																				@; índice de la posición para desplazar, en R7 se debe encontrar el índice de la columna del elemento que se
 																				@; desplaza y en R5 la columna del elemento vacío donde se desplaza el elemento válido.
 		@; MOVIMIENTO LÓGICO
-		and r7, r6, #GEL_MASK													@; Filtrar los bits del tipo de gelatina del elemento encontrado para obtener el tipo de elemento puro.
+		and r8, r6, #GEL_MASK													@; Filtrar los bits del tipo de gelatina del elemento encontrado para obtener el tipo de elemento puro.
 		and r1, #ELEM_MASK														@; Filtrar los bits del elemento original para obtener el tipo de gelatina.
-		orr r7, r1																@; Con una or, combinar los bits de elemento del nuevo elemento a desplazar con los bits de la gelatina del 
+		orr r8, r1																@; Con una or, combinar los bits de elemento del nuevo elemento a desplazar con los bits de la gelatina del 
 																				@; primer hueco localizado antes de entrar en el bucle while.
-		strb r7, [r4, r2]														@; Guardar elemento válido en la posición de la matriz en la cual se ubicaba la búsqueda antes de entrar 
+		strb r8, [r4, r12]														@; Guardar elemento válido en la posición de la matriz en la cual se ubicaba la búsqueda antes de entrar 
 																				@; al bucle while.
 		and r6, #ELEM_MASK														@; En R1 se guarda un elemento vacío del tipo de gelatina que se ha leído primeramente.
 		strb r6, [r4, r3]														@; Guardar en la nueva posición un 0.
@@ -386,16 +386,16 @@ baja_laterales:
 
 
 .Lfin_if_lat:
-		sub r2, #1																@; índice--;
+		sub r12, #1																@; índice--;
 		cmp r5, #0
 		moveq r5, #COLUMNS - 1													@; Nueva fila accedida, nueva columna reiniciada ...
 		subeq r10, #1															@; ... y fila--;
 		subne r5, #1															@; Si el índice está en la misma fila, decrementa la columna.
-		cmp r2, #COLUMNS
+		cmp r12, #COLUMNS
 		bhs .LforLat
 @;.LfinforLat
 		mov r0, r11																@; r0 = valor de retorno según si se ha producido o no movimiento.
-		pop {r1 - r3, r5 - r11, pc}
+		pop {r1 - r3, r5 - r12, pc}
 
 @; genera_aleatorios(mat): rutina para generar nuevos elementos en la posición vacía más alta de cada columna
 @; En caso de toparse con un hueco, genera a ser posible un nuevo elemento en la casilla vacía inferior.

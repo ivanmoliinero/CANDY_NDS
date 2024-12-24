@@ -136,6 +136,15 @@
 		.byte 17,2,15,15,3,19,4,3
 		.byte 3,2,10,0,0,20,0,15
 
+	@; mapa 12: demo para el desplazamiento lateral de varios sprites.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 4, 0, 0, 0, 0, 0, 0, 0
+		.byte 7, 2, 0, 0, 0, 0, 0, 0
+		.byte 7, 7, 0, 0, 0, 0, 0, 0
+		.byte 7, 7, 7, 0, 0, 0, 0, 0
+		.byte 7, 7, 7, 7, 0, 0, 0, 0
+		
+
 
 .end
 	
