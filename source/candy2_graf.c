@@ -68,7 +68,6 @@ void genera_sprites(char mat[][COLUMNS])
 			if(((mat[i][j] & GEL_MASK) != 0) && ((~(mat[i][j]) & GEL_MASK) != 0))	// ... si no es un elemento vacío ni es un hueco o bloque sólido... 
 			{
 				num_sprites = crea_elemento((mat[i][j] & GEL_MASK) - 1, i, j, 1);	// ... crear dicho sprite y contabilizarlo (filtrando el elemento con ELEM_MASK se consigue el tipo), -1 para indexar tipo de elemento.
-				vect_elem[num_sprites].ii = 0;										// TODO: QUIEN HACE ESTO???
 				// Como se han desactivado todos los elementos de vect_elem, el número de sprites creado será 
 				// el último índice obtenido por crea_elemento() + 1. De esta manera, se evita realizar llamadas innecesarias
 				// a la ALU por cada elemento creado para incrementar un contador.

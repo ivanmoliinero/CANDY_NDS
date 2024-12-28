@@ -55,7 +55,7 @@ rsi_vblank:
 		
 @;Tareas 2Ea
 		ldr r2, =update_spr
-		ldrb r3, [r2]				@; R3 = update_spr + actualizar flags en la carga (si es 0, Z =1). // TODO: Testear si funciona.
+		ldrb r3, [r2]				@; R3 = update_spr
 		cmp r3, #0
 		beq .Lrsi_vblank_cont		@; Si R3 == 0, no actualizar sprites en OAM ...
 		mov r0, #OAM_MEM
@@ -148,8 +148,8 @@ activa_timer0:
 		str r1, [r2]					@; ... y TIMER0_DATA = divFreq0.
 
 .Lactiva_timer0_activate:
-		mov r1, #0xC1					@; bit 7, bit 6 y bit 0 = 1.		
-		strh r1, [r2, #2]				@; Actualizar TIMER0_CR // TODO: Explicar que se está actualizando exactamente.
+		mov r1, #0xC1					@; bit 7 (start), bit 6 (enable IRQ) y bit 0 = 1 (FREC_ENT = F/64, 523.656 Hz approx).		
+		strh r1, [r2, #2]				@; Actualizar TIMER0_CR
 
 		mov r1, #1
 		ldr r2, =timer0_on				@; Finalmente, indicar que timer0_on = 1 (iniciado).
@@ -188,7 +188,7 @@ desactiva_timer0:
 @;  el efecto de aceleración (con un límite).
 	.global rsi_timer0
 rsi_timer0:
-		push {r0 - r7, lr}				// TODO: Reajusatar registros actualizados (r5 ya no se utiliza por ejemplo).
+		push {r0 - r6, lr}
 		ldr r3, =n_sprites
 		ldrb r3, [r3] 					@; R3 = n_sprites
 		mov r0, #0						@; R0 = índice del sprite actual.
@@ -213,13 +213,13 @@ rsi_timer0:
 
 		ldrh r1, [r4, #ELE_PX]			@; R1 = px
 		ldrh r2, [r4, #ELE_PY]			@; R2 = py
-		ldrh r7, [r4, #ELE_VX]			@; R7 = vx
-		add r1, r7						@; R1 (px) += vx (si la velocidad es negativa, se decrementará).
-		ldrh r7, [r4, #ELE_VY]			@; R7 = vy
-		add r2, r7						@; R2 (py) += vy (si la velocidad es negativa, se decrementará). // TODO: Consultar dicha suposición.
+		ldrh r5, [r4, #ELE_VX]			@; R5 = vx
+		add r1, r5						@; R1 (px) += vx (si la velocidad es negativa, se decrementará).
+		ldrh r5, [r4, #ELE_VY]			@; R5 = vy
+		add r2, r5						@; R2 (py) += vy (si la velocidad es negativa, se decrementará).
 		strh r1, [r4, #ELE_PX]
 		strh r2, [r4, #ELE_PY]			@; Actualizar la nueva posición del sprite en vect_elem ...
-		bl SPR_mueve_sprite				@; ... y en oam_data. // TODO: Índice correcto???
+		bl SPR_mueve_sprite				@; ... y en oam_data.
 
 .Lrsi_timer0_next:
 		add r0, #1						@; Se incrementa el índice de conteo en 1 unidad ...
@@ -250,6 +250,6 @@ rsi_timer0:
 		bl desactiva_timer0
 
 .Lrsi_timer0_end:
-		pop {r0 - r7, pc}
+		pop {r0 - r6, pc}
 
 .end

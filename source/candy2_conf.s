@@ -112,13 +112,13 @@
 		.byte 12,5,4,3,11,5,15,15
 
 	@; Mapas para el testing del programador 3.
-	@; mapa 9: demo para desplazamiento del sprite (la última fila se pone para cumplir con los 4 sprites mínimos). // TODO: Comprobar si para este test realmente hace falta.
+	@; mapa 9: demo para desplazamiento del sprite (la última fila se pone para cumplir con los 4 sprites mínimos).
         .byte 7,7,7,7,7,7,7,7
 		.byte 7,7,7,7,7,7,7,7
         .byte 7,7,3,0,0,0,0,7
         .byte 7,7,7,7,7,7,7,7
         .byte 7,7,7,7,7,7,7,7
-        .byte 1,2,3,4,5,6,1,2
+        .byte 7,7,7,7,7,7,7,7
 
 	@; mapa 10: demo para el desplazamiento vertical de varios sprites.
 		.byte 1, 2, 3, 4, 5, 6, 1, 2

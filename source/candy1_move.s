@@ -156,7 +156,6 @@ baja_elementos:
 @; la matriz sin necesidad de ir realizando mul.
 @; ######################################### ---------- ######################################### 
 
-// TODO: Revisar registros finales para push - pop + optimizar lo máximo posible.
 baja_verticales:
 		push {r1 - r3, r5 - r11, lr}
 		mov r10, #0																@; Inicialmente se supone que no se ha movido ningún elemento.
@@ -240,7 +239,6 @@ baja_verticales:
 @;		R4 = dirección base de la matriz de juego
 @;	Resultado:
 @;		R0 = 1 indica que se ha realizado algún movimiento; 0 si no ha movido nada. 
-// TODO: Revisar registros utilizados para push - pop y posible optimización. 
 baja_laterales:
 		push {r1 - r3, r5 - r12, lr}											@; Como en la rutina 1E, R0 no se debe apilar debido a que es el valor a retornar.
 		

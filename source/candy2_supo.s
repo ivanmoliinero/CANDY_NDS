@@ -120,7 +120,7 @@ crea_elemento:
 	@; en caso de llegar aqui, se ha finalizado el bucle while debido a que se ha encontrado una posición libre, por lo tanto se ejecuta
 	@; el siguiente bloque de instrucciones
 	mov r6, #0
-	strh r6, [r5, #ELE_II]
+	strh r6, [r5, #ELE_II]	@; vect_elem[i].ii = 0, se elimina el -1 que mantenía el sprite oculto.
 
 	mov r6, #MTHEIGHT
 	mul r1, r6, r1		@; r1 = MTHEIGHT * row

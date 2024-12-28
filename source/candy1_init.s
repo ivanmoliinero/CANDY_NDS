@@ -593,7 +593,7 @@ recombina_elementos:
 @;		R0 = el número aleatorio dentro del rango especificado (0..n-1)
 	.global mod_random
 mod_random:
-		push {r1, lr}
+		push {r1, r3, lr}		@; R3 se modifica por la rutina de la BIOS swi 9.
 
 		@; adjust min and max values [2, 255]
 		
@@ -610,18 +610,11 @@ mod_random:
 
 		@; r0 = random value
 
-		@; while (r0 >= r1) (start) ++++
-		.L_while_sub_ini:
-		cmp r0, r1
-		blo .L_while_sub_end
-		@;
-			sub r0, r1
-		@;
-		b .L_while_sub_ini
-		.L_while_sub_end:
-		@; while (r0 >= r1) (end)   ----
+		@; OPTIMIZACIÓN CON USO DE SWI
+		swi 0x090000			@; División con el uso de swi, el módulo guardado en r1 contiene el resultado deseado.
+		mov r0, r1				@; R0 = módulo.
 		
-		pop {r1, pc}
+		pop {r1, r3, pc}
 
 
 
