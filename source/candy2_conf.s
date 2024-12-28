@@ -143,7 +143,64 @@
 		.byte 7, 7, 0, 0, 0, 0, 0, 0
 		.byte 7, 7, 7, 0, 0, 0, 0, 0
 		.byte 7, 7, 7, 7, 0, 0, 0, 0
-		
+
+	@; mapa 13: demo para testear la continuación de caída sin ningún elemento movido pero si generados.
+		.byte 7, 7, 7, 0, 7, 7, 7, 7
+		.byte 0, 0, 7, 4, 7, 0, 0, 0
+		.byte 0, 0, 7, 7, 7, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+
+	@; mapa 14: demo para testear la continuación de caída sin ningún elemento movido pero si generados (con overflow de sprites hacia los laterales).
+		.byte 7, 7, 7, 0, 7, 7, 7, 7
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 3, 0, 0, 0, 0
+		.byte 0, 0, 0, 7, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+
+	@; mapa 15: caída vertical con huecos que permiten caída de elementos a través.
+		.byte 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+
+	@; mapa 16: mezcla de huecos con bloques sólidos: los huecos deben permitir la caída de elementos a través,
+	@; los bloques sólidos no.
+		.byte 7, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 15, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 7
+		.byte 8, 8, 15, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 15, 8, 8, 8
+
+	@; mapa 17: bajada de elementos con todo bloques sólidos arriba: no se deben generar nuevos bloques.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 14, 8, 8, 8
+		.byte 8, 8, 3, 8, 8, 8, 4, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8
+	
+	@; mapa 18: intento de bajada lateral con elementos vacíos/elementos válidos/bloques sólidos/huecos
+	@; encima del vacío donde se quiere realizar la bajada.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 3, 15, 4, 3, 15, 4, 7, 7
+		.byte 7, 8, 7, 7, 8, 7, 7, 7
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+
+	@; mapa 19: caída total de elementos
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
 
 
 .end

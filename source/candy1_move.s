@@ -226,7 +226,10 @@ baja_verticales:
 		bhs .LforVert															@; índice < COLUMNS -> fin bucle for (se ha recorrido toda la matriz hasta la segunda fila correctamente).
 @;.Lfinfor:
 		bl genera_aleatorios													@; Se generan los elementos aleatorios para la primera fila (o inferiores) de la matriz.
-		mov r0, r10																@; Devolver si ha habido caída vertical.
+		cmp r0, #0																@; Si no ha habido generación aleatoria de elementos ...
+		moveq r0, r10															@; ... indicar si previamente ha habido movimiento en la caída vertical.
+		@; En caso de que haya habido generación aleatoria de elemento, ya se devuelve un 1 conforme se ha producido movimiento, independientemente de si lo ha habido en la caída
+		@; vertical.													
 		pop {r1 - r3, r5 - r11, pc}
 
 
@@ -403,8 +406,15 @@ baja_laterales:
 @; Se ha decidido encapsular este comportamiento en otro procedimiento para mantener una mínima legibilidad.
 @; Parámetros:
 @; 		r4 -> matriz de juego
+@; Resultado: 
+@;		r0 -> 0 si no se ha generado ningún elemento, 1 si se ha generado.
+@; Este comportamiento se debe a que puede pasar que la generación de un elemento requiera un análisi extra
+@; en la matriz para ver si hay que moverlo o no, ya que por defecto el algoritmo coloca el elemento en la
+@; fila superior sin detectar si debajo tiene algún hueco, lo que podría necesitar de una caída vertical 
+@; adicional.
 genera_aleatorios:
-		push {r0 - r3, r5 - r8, lr}
+		push {r1 - r3, r5 - r9, lr}
+		mov r9, #0																@; Registro para guardar si se ha generado o no elemento.
 		mov r5, #0																@; Índice de desplazamiento por la matriz. Se podría utilizar R0, pero dado que dicho registro
 																				@; se necesita para las posibles llamadas a mod_random, se ha decidido no utilizarlo
 																				@; y aprovechar el catálogo de registros que ARM de 32 bits ofrece.
@@ -465,10 +475,13 @@ genera_aleatorios:
 		mov r3, r5																@; col_fin = col_ini (es movimiento vertical, no diagonal).
 		bl activa_elemento
 
+		mov r9, #1																@; Elemento generado correctamente.
+
 .LcontinueAleat:
 		add r5, #1																@; índice++;
 		cmp r5, #COLUMNS														@; Si índice < num_de_columnas ...
 		blo .LforAleat															@; ... continuar con el recorrido por la fila.
 @;.LfinforAleat
-		pop {r0 - r3, r5 - r8, pc}
+		mov r0, r9
+		pop {r1 - r3, r5 - r9, pc}
 .end
