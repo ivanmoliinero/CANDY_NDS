@@ -141,11 +141,11 @@ activa_timer0:
 		beq .Lactiva_timer0_activate	@; ... e ir a activar el timer ...
 
 		ldr r1, =divFreq0				
-		ldrh r1, [r1]					@; ... si no, R1 = div freq inicial timer0 ...
+		ldsh r1, [r1]					@; ... si no, R1 = div freq inicial timer0 ...
 		ldr r2, =divF0
 		strh r1, [r2]					@; ... divF0 = divFreq0 ...
 		ldr r2, =TIMER0_DATA
-		str r1, [r2]					@; ... y TIMER0_DATA = divFreq0.
+		strh r1, [r2]					@; ... y TIMER0_DATA = divFreq0.
 
 .Lactiva_timer0_activate:
 		mov r1, #0xC1					@; bit 7 (start), bit 6 (enable IRQ) y bit 0 = 1 (FREC_ENT = F/64, 523.656 Hz approx).		
@@ -211,11 +211,11 @@ rsi_timer0:
 		sub r1, #1
 		strh r1, [r4]					@; (vect_elem[r0]).ii--;
 
-		ldrh r1, [r4, #ELE_PX]			@; R1 = px
-		ldrh r2, [r4, #ELE_PY]			@; R2 = py
-		ldrh r5, [r4, #ELE_VX]			@; R5 = vx
+		ldrh r1, [r4, #ELE_PX]			@; R1 = px (siempre será positivo).
+		ldsh r2, [r4, #ELE_PY]			@; R2 = py (puede ser negativo, se debe cargar como tal).
+		ldsh r5, [r4, #ELE_VX]			@; R5 = vx (las velocidades pueden ser negativas en la recombinación de elementos).
 		add r1, r5						@; R1 (px) += vx (si la velocidad es negativa, se decrementará).
-		ldrh r5, [r4, #ELE_VY]			@; R5 = vy
+		ldsh r5, [r4, #ELE_VY]			@; R5 = vy (las velocidades pueden ser negativas en la recombinación de elementos).
 		add r2, r5						@; R2 (py) += vy (si la velocidad es negativa, se decrementará).
 		strh r1, [r4, #ELE_PX]
 		strh r2, [r4, #ELE_PY]			@; Actualizar la nueva posición del sprite en vect_elem ...
