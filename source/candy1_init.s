@@ -446,7 +446,7 @@ recombina_elementos:
 					mov r12, r1			@; r12 = actual row
 										@; numerador = indice del elemento valido
 					mov r1, #COLUMNS	@; divisor = COLUMNS
-					swi 0x09			@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
+					swi 9*0x10000		@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
 										@; r0 = source row
 										@; r1 = source column
 					mov r3, r2			@; r3 = r2 	= actual column = destination column
@@ -563,7 +563,7 @@ recombina_elementos:
 						mov r12, r1			@; r12 = actual row
 											@; numerador = indice del elemento valido
 						mov r1, #COLUMNS	@; divisor = COLUMNS
-						swi 0x09				@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
+						swi 9*0x10000		@; (num -> r0, div -> r1 |||| r0 -> quo, r1 -> mod, r3 -> abs(quo))
 											@; r0 = source row
 											@; r1 = source column
 						mov r3, r2			@; r3 = r2 	= actual column = destination column
@@ -641,17 +641,12 @@ mod_random:
 
 		@; r0 = random value
 
-		@; while (r0 >= r1) (start) ++++
-		.L_while_sub_ini:
-		cmp r0, r1
-		blo .L_while_sub_end
-		@;
-			sub r0, r1
-		@;
-		b .L_while_sub_ini
-		.L_while_sub_end:
-		@; while (r0 >= r1) (end)   ----
-		
+		swi 9*0x10000	@; para convertir la instrucción swi 9 (thumb) en una instrucción de 32 bits, se multiplica por 2^16
+
+		@; r1 = r0 % n
+
+		mov r0, r1
+
 		pop {r1, pc}
 
 
