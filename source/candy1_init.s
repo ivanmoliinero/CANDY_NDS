@@ -624,7 +624,7 @@ recombina_elementos:
 @;		R0 = el número aleatorio dentro del rango especificado (0..n-1)
 	.global mod_random
 mod_random:
-		push {r1, lr}
+		push {r1, r3, lr}		@; R3 se modifica por la rutina de la BIOS swi 9.
 
 		@; adjust min and max values [2, 255]
 		
@@ -641,13 +641,11 @@ mod_random:
 
 		@; r0 = random value
 
-		swi 9*0x10000	@; para convertir la instrucción swi 9 (thumb) en una instrucción de 32 bits, se multiplica por 2^16
-
-		@; r1 = r0 % n
-
-		mov r0, r1
-
-		pop {r1, pc}
+		@; OPTIMIZACIÓN CON USO DE SWI
+		swi 0x090000			@; División con el uso de swi, el módulo guardado en r1 contiene el resultado deseado.
+		mov r0, r1				@; R0 = módulo.
+		
+		pop {r1, r3, pc}
 
 
 

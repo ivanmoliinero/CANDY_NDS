@@ -189,7 +189,7 @@ elimina_elemento:
 
 
 
-@;activa_elemento(unsigned char fil, unsigned char col,
+@; activa_elemento(unsigned char fil, unsigned char col,
 @;											unsigned char f2, unsigned char c2);
 @;	activa la animación del movimiento de un elemento/sprite a partir
 @;	de sus coordenadas fila y columna actuales, así como la posición
@@ -205,22 +205,43 @@ elimina_elemento:
 @;		R0 :	índice del elemento encontrado, o ROWS*COLUMNS
 	.global activa_elemento
 activa_elemento:
-		push {lr}
+		push {r1 - r3, lr}
 		
+		@; ##################### Esquema de funcionamiento #####################
+		@; unsigned char i = busca_elemento(fil, col);		
+		@; if (i < ROWS*COLUMNS)			// si lo ha encontrado
+		@; {
+		@; 		vect_elem[i].vx = c2 - col;	// fija la velocidad como la diferencia
+		@; 		vect_elem[i].vy = f2 - fil;	// de posiciones a desplazarse
+		@;		vect_elem[i].ii = 32;		// activa el movimiento (32 interrups.)
+		@; }
+		@; return i;
+		@; ##################### ------------------------- #####################
+
+		sub r2, r0						@; R2 = f2 - fil
+		sub r3, r1						@; R3 = c2 - col (podríamos hacer mov a otros registros de salvado de memoria también).
+
+		bl busca_elemento				@; R0 = i = busca_elemento(fil = R0, col = R1)
+		cmp r0, #ROWS*COLUMNS			@; Si i >= ROWS*COLUMNS ...
+		bhs .Lactiva_elemento_end		@; ... saltar al final de la rutina i no activar el elemento para su movimiento.
+
+		@; En caso contrario, modificar vect_elem[i] para realizar el movimiento.
+		ldr r1, =vect_elem
+		@; Para evitar el uso de mul, se puede realizar una serie de transformaciones
+		@; algebraicas:
+		@; vect_elem[i] = vect_elem + i*ELE_TAM (aritmética de punteros) =
+		@; = vect_elem + i*10 = vect_elem + i*(8 + 2) =
+		@; = vect_elem + i*8 + i*2
+		add r1, r0, lsl #1				@; vect_elem += i*8
+		add r1, r0, lsl #3				@; vect_elem + i*8 += i*2 -> índice i con desplazamiento realizado // TODO: comentar validez de este cálculo y efectos en optimización
 		
-		@; /* código extra para que funcionen las tareas 2E */
-		
-		
-	@;	unsigned char i = busca_elemento(fil, col);
-		
-	@;	if (i < ROWS*COLUMNS)			// si lo ha encontrado
-	@;	{
-	@;		vect_elem[i].vx = c2 - col;	// fija la velocidad como la diferencia
-	@;		vect_elem[i].vy = f2 - fil;	// de posiciones a desplazarse
-	@;		vect_elem[i].ii = 32;		// activa el movimiento (32 interrups.)
-	@;	}
-		
-		pop {pc}
+		strh r3, [r1, #ELE_VX]			@; vect_elem[i].vx = c2 - col;	
+		strh r2, [r1, #ELE_VY] 			@; vect_elem[i].vy = f2 - fil;
+		mov r2, #32
+		strh r2, [r1]					@; vect_elem[i].ii = 32;
+
+.Lactiva_elemento_end:
+		pop {r1 - r3, pc}
 
 
 

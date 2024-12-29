@@ -111,9 +111,96 @@
 		.byte 6,18,22,5,6,2,15,15
 		.byte 12,5,4,3,11,5,15,15
 
+	@; Mapas para el testing del programador 3.
+	@; mapa 9: demo para desplazamiento del sprite (la última fila se pone para cumplir con los 4 sprites mínimos).
+        .byte 7,7,7,7,7,7,7,7
+		.byte 7,7,7,7,7,7,7,7
+        .byte 7,7,3,0,0,0,0,7
+        .byte 7,7,7,7,7,7,7,7
+        .byte 7,7,7,7,7,7,7,7
+        .byte 7,7,7,7,7,7,7,7
 
-	@; etc.
+	@; mapa 10: demo para el desplazamiento vertical de varios sprites.
+		.byte 1, 2, 3, 4, 5, 6, 1, 2
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
+		.byte 1, 0, 3, 4, 0, 6, 1, 0
 
+	@; mapa 11: demo para el desplazamiento total de varios sprites.
+		.byte 0,15,0,15,0,7,0,15
+		.byte 0,0,7,0,0,7,0,0
+		.byte 10,3,8,1,1,8,3,3
+		.byte 10,1,9,0,0,20,3,4
+		.byte 17,2,15,15,3,19,4,3
+		.byte 3,2,10,0,0,20,0,15
+
+	@; mapa 12: demo para el desplazamiento lateral de varios sprites.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 4, 0, 0, 0, 0, 0, 0, 0
+		.byte 7, 2, 0, 0, 0, 0, 0, 0
+		.byte 7, 7, 0, 0, 0, 0, 0, 0
+		.byte 7, 7, 7, 0, 0, 0, 0, 0
+		.byte 7, 7, 7, 7, 0, 0, 0, 0
+
+	@; mapa 13: demo para testear la continuación de caída sin ningún elemento movido pero si generados.
+		.byte 7, 7, 7, 0, 7, 7, 7, 7
+		.byte 0, 0, 7, 4, 7, 0, 0, 0
+		.byte 0, 0, 7, 7, 7, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+
+	@; mapa 14: demo para testear la continuación de caída sin ningún elemento movido pero si generados (con overflow de sprites hacia los laterales).
+		.byte 7, 7, 7, 0, 7, 7, 7, 7
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 3, 0, 0, 0, 0
+		.byte 0, 0, 0, 7, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+
+	@; mapa 15: caída vertical con huecos que permiten caída de elementos a través.
+		.byte 15, 15, 15, 15, 15, 15, 15, 15
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+
+	@; mapa 16: mezcla de huecos con bloques sólidos: los huecos deben permitir la caída de elementos a través,
+	@; los bloques sólidos no.
+		.byte 7, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 15, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 7
+		.byte 8, 8, 15, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 15, 8, 8, 8
+
+	@; mapa 17: bajada de elementos con todo bloques sólidos arriba: no se deben generar nuevos bloques.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8
+		.byte 8, 8, 8, 8, 14, 8, 8, 8
+		.byte 8, 8, 3, 8, 8, 8, 4, 8
+		.byte 8, 8, 8, 8, 8, 8, 8, 8
+	
+	@; mapa 18: intento de bajada lateral con elementos vacíos/elementos válidos/bloques sólidos/huecos
+	@; encima del vacío donde se quiere realizar la bajada.
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 3, 15, 4, 3, 15, 4, 7, 7
+		.byte 7, 8, 7, 7, 8, 7, 7, 7
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+		.byte 7, 7, 7, 7, 7, 7, 7, 7
+
+	@; mapa 19: caída total de elementos
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
+		.byte 0, 0, 0, 0, 0, 0, 0, 0
 
 
 .end
