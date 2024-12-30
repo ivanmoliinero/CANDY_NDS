@@ -74,7 +74,7 @@ busca_elemento:
 @;		R0 :	índice del elemento encontrado, o ROWS*COLUMNS 
 	.global crea_elemento
 crea_elemento:
-		push {lr}
+	push {r1-r6, lr}
 		
 		
 		@; /* código extra para que funcionen las tareas 2Ab, 2E y 2F */
@@ -91,8 +91,64 @@ crea_elemento:
 	@;		SPR_fija_prioridad(i, prio);
 	@;		SPR_muestra_sprite(i);
 	@;	}
+
+	mov r4, r3			@; r4 = prioridad elemento
+	mov r3, r0			@; r3 = tipo de elemento
+
+	mov r0, #0			@; r0 = i = 0
+	ldr r5, =vect_elem	@; r5 = &vect_elem[0]
+
+	.L_2Ja_while:
+
+		ldsh r6, [r5]	@; r6 = vect_elem[i].ii
+
+		cmp r6, #-1
+		beq .L_2Ja_while_end
+
+		@; loop control --
+		.L_2Ja_while_continue:
+		add r0, #1			@; i++
+		cmp r0, #(ROWS*COLUMNS)		
+		addlo r5, #ELE_TAM	@; r5 = &vect_elem[i]
+		blo .L_2Ja_while
+
+	@; si la ejecución del código llega a esta línea, quiere decir que no se ha encontrado una posición libre (i = ROWS*COLUMNS)
+	@; por lo tanto se debe retornar de la función
+	b .L_2Ja_return
+
+	.L_2Ja_while_end:
+	@; en caso de llegar aqui, se ha finalizado el bucle while debido a que se ha encontrado una posición libre, por lo tanto se ejecuta
+	@; el siguiente bloque de instrucciones
+	mov r6, #0
+	strh r6, [r5, #ELE_II]	@; vect_elem[i].ii = 0, se elimina el -1 que mantenía el sprite oculto.
+
+	mov r6, #MTHEIGHT
+	mul r1, r6, r1		@; r1 = MTHEIGHT * row
+	mov r6, #MTWIDTH
+	mul r2, r6, r2		@; r2 = MTWIDTH * col
+
+	strh r1, [r5, #ELE_PY]	@; vect_elem[i].px = fila del elemento
+	strh r2, [r5, #ELE_PX]	@; vect_elem[i].py = columna del elemento
+
+	mov r5, r1
+	mov r1, r2
+	mov r2, r5				@; Swap elements for correct representation. 
+
+	bl SPR_mueve_sprite		@; SPR_mueve_sprite(i, vect_elem[i].px, vect_elem[i].py)
+
+	mov r1, #0
+	mov r2, #2
+	mov r3, r3, lsl #4
+	bl SPR_crea_sprite		@; SPR_crea_sprite(i, 0, 2, tipo de elemento);
+
+	mov r1, r4				@; r1 = prioridad del elemento
+	bl SPR_fija_prioridad	@; SPR_fija_prioridad(i, prio);
+
+	bl SPR_muestra_sprite	@; SPR_muestra_sprite(i);
+
+	.L_2Ja_return:
 		
-		pop {pc}
+	pop {r1-r6, pc}
 
 
 
@@ -132,7 +188,7 @@ elimina_elemento:
 
 
 
-@;activa_elemento(unsigned char fil, unsigned char col,
+@; activa_elemento(unsigned char fil, unsigned char col,
 @;											unsigned char f2, unsigned char c2);
 @;	activa la animación del movimiento de un elemento/sprite a partir
 @;	de sus coordenadas fila y columna actuales, así como la posición
@@ -148,22 +204,43 @@ elimina_elemento:
 @;		R0 :	índice del elemento encontrado, o ROWS*COLUMNS
 	.global activa_elemento
 activa_elemento:
-		push {lr}
+		push {r1 - r3, lr}
 		
+		@; ##################### Esquema de funcionamiento #####################
+		@; unsigned char i = busca_elemento(fil, col);		
+		@; if (i < ROWS*COLUMNS)			// si lo ha encontrado
+		@; {
+		@; 		vect_elem[i].vx = c2 - col;	// fija la velocidad como la diferencia
+		@; 		vect_elem[i].vy = f2 - fil;	// de posiciones a desplazarse
+		@;		vect_elem[i].ii = 32;		// activa el movimiento (32 interrups.)
+		@; }
+		@; return i;
+		@; ##################### ------------------------- #####################
+
+		sub r2, r0						@; R2 = f2 - fil
+		sub r3, r1						@; R3 = c2 - col (podríamos hacer mov a otros registros de salvado de memoria también).
+
+		bl busca_elemento				@; R0 = i = busca_elemento(fil = R0, col = R1)
+		cmp r0, #ROWS*COLUMNS			@; Si i >= ROWS*COLUMNS ...
+		bhs .Lactiva_elemento_end		@; ... saltar al final de la rutina i no activar el elemento para su movimiento.
+
+		@; En caso contrario, modificar vect_elem[i] para realizar el movimiento.
+		ldr r1, =vect_elem
+		@; Para evitar el uso de mul, se puede realizar una serie de transformaciones
+		@; algebraicas:
+		@; vect_elem[i] = vect_elem + i*ELE_TAM (aritmética de punteros) =
+		@; = vect_elem + i*10 = vect_elem + i*(8 + 2) =
+		@; = vect_elem + i*8 + i*2
+		add r1, r0, lsl #1				@; vect_elem += i*8
+		add r1, r0, lsl #3				@; vect_elem + i*8 += i*2 -> índice i con desplazamiento realizado // TODO: comentar validez de este cálculo y efectos en optimización
 		
-		@; /* código extra para que funcionen las tareas 2E */
-		
-		
-	@;	unsigned char i = busca_elemento(fil, col);
-		
-	@;	if (i < ROWS*COLUMNS)			// si lo ha encontrado
-	@;	{
-	@;		vect_elem[i].vx = c2 - col;	// fija la velocidad como la diferencia
-	@;		vect_elem[i].vy = f2 - fil;	// de posiciones a desplazarse
-	@;		vect_elem[i].ii = 32;		// activa el movimiento (32 interrups.)
-	@;	}
-		
-		pop {pc}
+		strh r3, [r1, #ELE_VX]			@; vect_elem[i].vx = c2 - col;	
+		strh r2, [r1, #ELE_VY] 			@; vect_elem[i].vy = f2 - fil;
+		mov r2, #32
+		strh r2, [r1]					@; vect_elem[i].ii = 32;
+
+.Lactiva_elemento_end:
+		pop {r1 - r3, pc}
 
 
 

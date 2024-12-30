@@ -5,7 +5,7 @@
 	Funciones de inicialización de gráficos (ver 'candy2_main.c')
 
 	Analista-programador: santiago.romani@urv.cat
-	Programador tarea 2A: xxx.xxx@estudiants.urv.cat
+	Programador tarea 2A: ivan.molinero@estudiants.urv.cat
 	Programador tarea 2B: eric.garcia@estudiants.urv.cat
 	Programador tarea 2C: zzz.zzz@estudiants.urv.cat
 	Programador tarea 2D: uuu.uuu@estudiants.urv.cat
@@ -16,6 +16,29 @@
 #include "Graphics_data.h"
 #include "Sprites_sopo.h"
 
+extern int mod_random(int n);
+
+// constants (start) +++++++++++++
+#define MAP_PTR_BG1 (u16*)0x06000000	// Virtual_VRAM + 0*2 KB
+
+#define GEL_MASK 0x07
+#define ELEM_MASK 0x18
+														
+#define BLOQUE_SOLIDO 7
+#define HUECO 15
+#define GELATINA_SIMPLE 8
+#define GELATINA_DOBLE 16
+
+// metabaldosas
+#define IND_META_BLOQUE_SOLIDO 16
+#define IND_META_TRANSPARENTE 19
+// constants (end)   -------------
+
+// TODO: Trasladar a archivo incl.h al hacer el merge con los miembros del grupo (por ahora aquí para evitar posibles incompatibilidades por falta de coordinación).
+// ##################### CONSTANTES ##################### 
+#define GEL_MASK 0x07																// Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
+#define ELEM_MASK 0x18																// Filtra los bits que indican el tipo de gelatina al aplicar una AND.
+// ##################### ---------- #####################
 
 /* variables globales */
 unsigned char n_sprites = 0;		// número total de sprites creados
@@ -31,9 +54,34 @@ gelatina mat_gel[ROWS][COLUMNS];	// matriz de gelatinas
 	por parámetro (independientemente de los códigos de gelatinas).*/
 void genera_sprites(char mat[][COLUMNS])
 {
-
-
-}
+	int i, j, vect_elem_len = ROWS*COLUMNS, num_sprites = -1;
+	SPR_oculta_sprites(128); 														// Se ocultan todos los sprites.
+	// SPR_actualiza_sprites(0x7000000, 128); 										// TODO: Preguntar si esta rutina debe ejecutarse aquí.
+	for(i = 0; i < vect_elem_len; i++) 												// Para todos los elementos de vect_elem ...
+	{		
+		vect_elem[i].ii = -1; 														// ... desactivar sus entradas.
+	}	
+	for(i = 0; i < ROWS; i++) 
+	{	
+		for(j = 0; j < COLUMNS; j++) 												// Para todos los elementos de la matriz de juego ...
+		{		
+			if(((mat[i][j] & GEL_MASK) != 0) && ((~(mat[i][j]) & GEL_MASK) != 0))	// ... si no es un elemento vacío ni es un hueco o bloque sólido... 
+			{
+				num_sprites = crea_elemento((mat[i][j] & GEL_MASK) - 1, i, j, 1);	// ... crear dicho sprite y contabilizarlo (filtrando el elemento con ELEM_MASK se consigue el tipo), -1 para indexar tipo de elemento.
+				// Como se han desactivado todos los elementos de vect_elem, el número de sprites creado será 
+				// el último índice obtenido por crea_elemento() + 1. De esta manera, se evita realizar llamadas innecesarias
+				// a la ALU por cada elemento creado para incrementar un contador.
+				// Aún así, se inicializa la variable a -1 para al final poner 0 en n_sprites si no ha habido ningún
+				// sprite inicializado (caso extraño, pero que podría pasar).
+			}
+		}
+	}
+	n_sprites = num_sprites + 1; 														// Actualizar número de sprites totales creados, según la lógica detallada en el comentario superior.
+	// update_spr = 1;																
+	// Por ahora se actualiza aquí para poder realizar las pruebas correctamente.
+	swiWaitForVBlank();
+	SPR_actualiza_sprites((u16*)0x7000000, 128);
+}				
 
 
 // TAREA 2Bb
@@ -74,7 +122,40 @@ void genera_mapa2(char mat[][COLUMNS])
 	gelatinas, elegir una metabaldosa aleatoria de la animación).*/
 void genera_mapa1(char mat[][COLUMNS])
 {
+	unsigned char row, col;
+	char element;
+	unsigned char ind_meta_rand = 0;
+	gelatina* gel;
 
+	for (row = 0; row < ROWS; row++) {
+		for (col = 0; col < COLUMNS; col++) {
+			element = mat[row][col];
+			gel = &mat_gel[row][col];
+			
+			if (element == BLOQUE_SOLIDO) {
+
+				fija_metabaldosa(MAP_PTR_BG1, row, col, IND_META_BLOQUE_SOLIDO);
+			}
+			else if ((element == HUECO) || (element & ELEM_MASK) == 0) {
+				fija_metabaldosa(MAP_PTR_BG1, row, col, IND_META_TRANSPARENTE);
+				gel->ii = -1;
+			}
+			else {
+				if (element & GELATINA_DOBLE) {
+					ind_meta_rand = 8;
+				}
+
+				ind_meta_rand += (unsigned char)mod_random(8);
+
+				fija_metabaldosa(MAP_PTR_BG1, row, col, ind_meta_rand);
+
+				gel->ii = (char)mod_random(10) + 1;
+				gel->im = ind_meta_rand;
+
+				ind_meta_rand = 0;
+			}
+		}
+	}
 
 }
 
@@ -102,16 +183,25 @@ void ajusta_imagen3(unsigned char ibg)
 				generando el fondo 3 y fijando la transparencia entre fondos.*/
 void init_grafA()
 {
-	int bg2A, bg3A;
+	int bg1A, bg2A, bg3A;
 
 	videoSetMode(MODE_3_2D | DISPLAY_SPR_1D_LAYOUT | DISPLAY_SPR_ACTIVE);
 	
 // Tarea 2Aa:
 	// reservar banco F para sprites, a partir de 0x06400000
+	vramSetBankF(VRAM_F_MAIN_SPRITE);
 
 // Tareas 2Ba y 2Ca:
 	// reservar banco E para fondos 1 y 2, a partir de 0x06000000
+	// reserva de memoria gráfica para los mapas y las baldosas de los fondos 1 y 2
 	vramSetBankE(VRAM_E_MAIN_BG);
+	/**
+	 * layer -> 2 (fondo 2)
+	 * type -> BgType_Text8bpp
+	 * size -> BgSize_T_256x256
+	 * mapBase -> 5		// 0x06000000 + 0 * 2 KB = 0x06000000
+	 * tileBase -> 0	// 0x06000000 + 1 * 16 KB = 0x06006304
+	 */
 
 // Tarea 2Da:
 	// reservar bancos A y B para fondo 3, a partir de 0x06020000
@@ -124,12 +214,22 @@ void init_grafA()
 	// dirección virtual de memoria gráfica para sprites, y cargar los colores
 	// de paleta asociados contenidos en la variable SpritesPal[]
 
+	// ##########################################
+	// Aprovechamos el dispositivo hardware DMA (Direct Memory Access) para realizar el
+	// copiado de datos de manera más rápida.
+	dmaCopy(SpritesTiles, SPRITE_GFX, SpritesTilesLen);
+	dmaCopy(SpritesPal, SPRITE_PALETTE, SpritesPalLen);
+	// ##########################################
 
 // Tarea 2Ba:
 	// inicializar el fondo 2 con prioridad 2
 	bg2A = bgInit(2, BgType_Text8bpp, BgSize_T_256x256, 1, 1);
 	bgSetPriority(bg2A, 2);
 
+// Tarea 2Ca:
+	//inicializar el fondo 1 con prioridad 0 
+	bg1A = bgInit(1, BgType_Text8bpp, BgSize_T_256x256, 0, 1);
+	bgSetPriority(bg1A, 0);
 
 // Tareas 2Ba y 2Ca:
 	// descomprimir (y cargar) las baldosas de la variable BaldosasTiles[] a
@@ -138,10 +238,8 @@ void init_grafA()
 	// contenidos en la variable BaldosasPal[]
 	decompress(BaldosasTiles, bgGetGfxPtr(bg2A), LZ77Vram);
 	dmaCopy(BaldosasPal, BG_PALETTE, sizeof(BaldosasPal));
-	
-	
-// Tarea 2Ca:
-	//inicializar el fondo 1 con prioridad 0
+	decompress(BaldosasTiles, bgGetGfxPtr(bg1A), LZ77Vram);
+	dmaCopy(BaldosasPal, BG_PALETTE, sizeof(BaldosasPal));
 
 	
 // Tarea 2Da:

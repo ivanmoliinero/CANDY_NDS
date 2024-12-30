@@ -23,9 +23,10 @@
 
 
 	// candy1_conf.s //
-extern unsigned char max_mov[MAXLEVEL];		// movimientos máximos por nivel
-extern short pun_obj[MAXLEVEL];				// objetivo de puntos por nivel
-extern char mapas[MAXLEVEL][ROWS][COLUMNS];	// mapas de configuración
+extern unsigned char max_mov[MAXLEVEL];				// movimientos máximos por nivel
+extern short pun_obj[MAXLEVEL];						// objetivo de puntos por nivel
+extern char mapas[MAXLEVEL][ROWS][COLUMNS];			// mapas de configuración
+extern char mapas_test[MAXLEVEL][ROWS][COLUMNS]; 	// mapas de test
 
 	// candy1_sopo.c //
 extern void escribe_matriz(char mat[][COLUMNS]);
