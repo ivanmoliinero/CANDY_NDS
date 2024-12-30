@@ -12,7 +12,9 @@ GEL_DOBLE_MASK = 0x10
 GEL_SIMPLE_MASK = 0x08
 GEL_GENERAL_MASK = 0x18
 
-SECUENCIA_MIN = 3                                                   		   	
+SECUENCIA_MIN = 3   
+
+MAIN_BG = 0x06000000                                                		   	
 
 .include "candy1_incl.i"
 
@@ -161,25 +163,29 @@ elimina_secuencias:
 				beq .Lzero
 				
 				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
-				mov r9, r6														@; R9 -> R6
 				
-				and r6, #GEL_GENERAL_MASK										@; GELATINA ???
-				cmp r6, #0
+				tst r6, #GEL_GENERAL_MASK										@; GELATINA ???
 				beq .Lelemento
-				mov r6, r0	
+				mov r9, r0	
 				mov r7, r1
 				mov r8, r2														@; GUARDAMOS VALORES EN REGISTROS AUXILIARES
-				mov r0, #0x06000000												@; R0 -> [mapa_gelatinas]
+				mov r0, #MAIN_BG												@; R0 -> [mapa_gelatinas]
 				mov r1, r2
 				mov r2, r3
 				bl elimina_gelatina
-				mov r0, r6
+				mov r0, r9
 				mov r1, r7
 				mov r2, r8														@; RECUPERAMOS VALORES ANTERIORES CON LOS REGISTROS AUXILIARES
-				tst r9, #GEL_SIMPLE_MASK										@; GELATINA_SIMPLE ? 0 : 8
+				tst r6, #GEL_SIMPLE_MASK										@; GELATINA_SIMPLE ? 0 : 8
 				ldr r6, =update_gel
 				mov r9, #1
 				strb r9, [r6]													@; update_gel -> true
+				beq .Lno_gel_simple_elimina_secuencia
+				ldr r6, =update_spr
+				mov r9, #1
+				strb r9, [r6]													@; update_spr -> true
+				
+				.Lno_gel_simple_elimina_secuencia:
 				movne r6, #0
 				moveq r6, #GEL_SIMPLE_MASK
 				b .Lstore
