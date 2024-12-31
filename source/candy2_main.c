@@ -66,6 +66,32 @@ unsigned char pos_sug[6];		// posiciones de una sugerencia de combinación
 
 unsigned int seed32;			// semilla de números aleatorios
 
+const char* titles[] = {
+	"Test Fondo 3 (Catedral)",
+	"Test 1 Fondo 2 (Ajedrez)",
+	"Test 2 Fondo 2 (Ajedrez)",
+	"Test 1 Animacion(Timer1)",
+	"Test 2 Animacion(Timer1)",
+	"Test 3 Animacion(Timer1)",
+	"Test 4 Animacion(Timer1)",
+	"Test 5 Animacion(Timer1)",
+	"Test 1 Elimina Secu",
+	"Test 2 Elimina Secu",
+	"Test 3 Elimina Secu",
+	"Test 4 Elimina Secu",
+	"Test 5 Elimina Secu",
+	"Test 6 Elimina Secu",
+	"Test 7 Elimina Secu",
+	"Test 8 Elimina Secu",
+	"Test 9 Elimina Secu",
+	"Test 10 Elimina Secu",
+	"Test 11 Elimina Secu",
+	"Test 12 Elimina Secu",
+	"Test 13 Elimina Secu",
+	"Test 14 Elimina Secu",
+	"Test 15 Elimina Secu"
+};
+
 
 #ifdef TRUCOS
 
@@ -206,12 +232,15 @@ void control_backup()
 		g:	gelatinas
 */
 void actualiza_contadores(unsigned char lev, short p, unsigned char m,
-											unsigned char g)
-{
-	printf("\x1b[38m\x1b[1;8H %d", lev);
-	printf("\x1b[39m\x1b[2;8H %d  ", p);
-	printf("\x1b[38m\x1b[1;28H %d ", m);
-	printf("\x1b[37m\x1b[2;28H %d ", g);
+                          unsigned char g) {
+    printf("\x1b[38m\x1b[1;8H\x1b[K %d", lev); // Actualiza nivel
+    printf("\x1b[39m\x1b[2;8H\x1b[K %d", p);   // Actualiza puntos
+    printf("\x1b[38m\x1b[3;15H\x1b[K %d", m);  // Actualiza movimientos
+    printf("\x1b[37m\x1b[4;15H\x1b[K %d", g);  // Actualiza gelatinas
+    printf("\x1b[39m\x1b[6;8H\x1b[K%s", 
+        lev >= MAXLEVEL - sizeof(titles)/sizeof(titles[0]) 
+        ? titles[lev - (MAXLEVEL - sizeof(titles)/sizeof(titles[0]))] 
+        : "N/A"); // Actualiza título
 }
 
 
@@ -243,8 +272,7 @@ void inicializa_interrupciones()
 	del parámetro lev (level), modificando la matriz y la información de juego
 	(puntos, movimientos, gelatinas) que se pasan por referencia.
 */
-void inicializa_nivel(char mat[][COLUMNS], unsigned char lev,
-							short *p, unsigned char *m, unsigned char *g)
+void inicializa_nivel(char mat[][COLUMNS], unsigned char lev, short *p, unsigned char *m, unsigned char *g)
 {
 	inicializa_matriz(mat, lev);
 	genera_sprites(mat);
@@ -403,9 +431,9 @@ unsigned char comprueba_jugada(char mat[][COLUMNS], unsigned char *lev,
 {
 	unsigned char result = CJ_CONT;
 	
-	if (((p >= 0) && (g == 0)) || (m == 0) || !hay_combinacion(mat))
+	if (((p >= 0) && ((*lev >= 26) || (g == 0))) || (m == 0) || !hay_combinacion(mat))
 	{
-		if ((p >= 0) && (g == 0)) 	printf("\x1b[39m\x1b[6;20H _SUPERADO_");
+		if ((p >= 0) && ((*lev >= 26) || (g == 0))) 	printf("\x1b[39m\x1b[6;20H _SUPERADO_");
 		else if (m == 0)			printf("\x1b[39m\x1b[6;20H _REPETIR_");
 		else						printf("\x1b[39m\x1b[6;20H _BARAJAR_");
 		
@@ -417,9 +445,9 @@ unsigned char comprueba_jugada(char mat[][COLUMNS], unsigned char *lev,
 		printf("\x1b[6;20H           ");
 		printf("\x1b[8;20H           "); 	// borra mensajes
 		borra_puntuaciones();
-		if (((p >= 0) && (g == 0)) || (m == 0))
+		if (((p >= 0) && ((*lev >= 26) || (g == 0))) || (m == 0))
 		{
-			if ((p >= 0) && (g == 0))  			// si nivel superado
+			if ((p >= 0) && ((*lev >= 26) || (g == 0)))  			// si nivel superado
 				*lev =	(*lev + 1) % MAXLEVEL;	 	// incrementa nivel
 			printf("\x1b[2;8H      ");				// borra puntos anteriores
 			result = CJ_LEVEL;
@@ -476,11 +504,9 @@ void procesa_botonY()
     {
         if (timer3_on) desactiva_timer3();		// Si el timer esta activado y se pulsa Y -> desactivar timer
         else activa_timer3();					// Si el timer esta desactivado y se pulsa Y -> activar timer
-		while (keysHeld() & KEY_Y)
-		{	
-			swiWaitForVBlank();					// Tratar pulsado de Y para evitar funcionamiento inadecuado del desplazamiento del fondo,
-			scanKeys();							// de esta manera se evita que el fondo se desplace con tirones si se mantiene pulsada Y
-		}
+		retardo(2);								// Tratar pulsado de Y para evitar funcionamiento inadecuado del desplazamiento del fondo,
+												// de esta manera se evita que el fondo se desplace con tirones si se mantiene pulsada Y
+
     }
 }
 
@@ -490,7 +516,7 @@ void procesa_botonY()
 /* Programa principal: control general del juego */
 int main(void)
 {
-	unsigned char level = 0;		// nivel del juego (nivel inicial = 0)
+	unsigned char level = 9;		// nivel del juego (nivel inicial = 0)
 	short points = 0;				// contador de puntos
 	unsigned char moves = 0;		// número de movimientos restantes
 	unsigned char gelees = 0;		// número de gelatinas restantes
@@ -505,12 +531,13 @@ int main(void)
 	inicializa_interrupciones();
 
 	consoleDemoInit();				// inicializa pantalla de texto
-	printf("candyNDS (version 2: graficos)\n");
-	printf("\x1b[38m\x1b[1;0H  nivel:");
-	printf("\x1b[39m\x1b[2;0H puntos:");
-	printf("\x1b[38m\x1b[1;15H movimientos:");
-	printf("\x1b[37m\x1b[2;15H   gelatinas:");
-	printf("\x1b[38m\x1b[3;0H despl.fondo (tecla Y): no");
+    printf("candyNDS (version 2: graficos)\n");
+    printf("\x1b[38m\x1b[1;0H  Nivel:");          // Línea 1
+    printf("\x1b[39m\x1b[2;0H Puntos:");          // Línea 2
+    printf("\x1b[38m\x1b[3;0H Movimientos:");     // Línea 3
+    printf("\x1b[37m\x1b[4;0H Gelatinas:");       // Línea 4
+    printf("\x1b[38m\x1b[5;0H Despl.fondo (tecla Y): no"); // Línea 5
+    printf("\x1b[39m\x1b[6;0H Titulo:"); 
 
 	do								// bucle principal del juego
 	{
@@ -543,6 +570,7 @@ int main(void)
 						procesa_botonY();
 						break;
 			case E_BREAK:		//////	ESTADO DE ROMPER SECUENCIAS	//////
+						if(level >= 16) retardo(8);
 						procesa_rotura(matrix, level, &points, moves, &gelees);
 						fall_init = 1;
 						lapse = 0;

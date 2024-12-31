@@ -138,7 +138,7 @@ hay_secuencia:
 @;		R1 = dirección de la matriz de marcas
 	.global elimina_secuencias
 elimina_secuencias:
-		push {r0 - r9, lr}
+		push {r0 - r10, lr}
 		
 		@;BUCLE PARA INICIALIZAR MATRIZ DE MARCAS
 		mov r2, #0																@; R2 -> valor inicial
@@ -216,7 +216,7 @@ elimina_secuencias:
 			blo .Lfor11
 		.Lendfor11:
 		
-		pop {r0 - r9, pc}
+		pop {r0 - r10, pc}
 
 @;:::RUTINAS DE SOPORTE:::
 

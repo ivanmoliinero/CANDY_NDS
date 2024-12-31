@@ -110,7 +110,191 @@
 		.byte 1,4,20,10,9,6,15,15
 		.byte 6,18,22,5,6,2,15,15
 		.byte 12,5,4,3,11,5,15,15
+		
+	@; MAPAS TESTING PROG2
+	@; mapa 9: mapa para comprobar inicializacion y funcionamiento del fondo 3
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 2,15,15,15,15,15,15,15
+		.byte 1,15,15,15,15,15,15,15
+		.byte 2,15,15,15,15,15,15,15
+		.byte 2,15,15,15,15,15,15,15
 
+	@; mapa 10: mapa para comprobar inicializacion del fondo 2 sin huecos
+		.byte 0,0,0,0,0,0,0,0
+		.byte 0,0,0,0,0,0,0,0
+		.byte 0,0,0,0,0,0,0,0
+		.byte 0,0,0,0,0,0,0,0
+		.byte 0,0,0,0,0,0,0,0
+		.byte 0,0,0,0,0,0,0,0
+
+	@; mapa 11: mapa para comprobar inicializacion del fondo 2 con huecos
+		.byte 15,0,0,0,0,0,0,15
+		.byte 0,0,0,0,0,0,0,0
+		.byte 0,0,0,15,15,0,0,0
+		.byte 0,15,0,0,0,0,0,0
+		.byte 0,0,0,0,0,15,0,0
+		.byte 15,0,0,0,0,0,0,15
+		
+	@; mapa 12: mapa para comprobar animacion sugiere combinacion (timer1) general
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,4,2,4,15,15,15
+		.byte 15,15,15,4,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		
+	@; mapa 13: mapa para comprobar animacion sugiere combinacion (timer1) borde inicial horizontal
+		.byte 4,2,4,15,15,15,15,15
+		.byte 15,4,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		
+	@; mapa 14: mapa para comprobar animacion sugiere combinacion (timer1) borde inicial vertical
+		.byte 4,15,15,15,15,15,15,15
+		.byte 2,4,15,15,15,15,15,15
+		.byte 4,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+	
+	@; mapa 15: mapa para comprobar animacion sugiere combinacion (timer1) borde final horizontal
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,4,15
+		.byte 15,15,15,15,15,4,2,4
+	
+	@; mapa 16: mapa para comprobar animacion sugiere combinacion (timer1) borde final vertical
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,4
+		.byte 15,15,15,15,15,15,4,2
+		.byte 15,15,15,15,15,15,15,4
+		
+	@; mapa 17: mapa para comprobar funcionamiento en elimina_secuencia de elimina_elemento general
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,4,4,4,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+
+	@; mapa 18: mapa para comprobar funcionamiento en elimina_secuencia de elimina_elemento borde inicial horizontal
+		.byte 4,4,4,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		
+	@; mapa 19: mapa para comprobar funcionamiento en elimina_secuencia de elimina_elemento borde inicial vertical
+		.byte 4,15,15,15,15,15,15,15
+		.byte 4,15,15,15,15,15,15,15
+		.byte 4,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		
+	@; mapa 20: mapa para comprobar funcionamiento en elimina_secuencia de elimina_elemento borde final horizontal
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,4,4,4
+
+	@; mapa 21: mapa para comprobar funcionamiento en elimina_secuencia de elimina_elemento borde final vertical
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,4
+		.byte 15,15,15,15,15,15,15,4
+		.byte 15,15,15,15,15,15,15,4
+		
+	@; mapa 22: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina simple general
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,12,12,12,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+
+	@; mapa 23: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina simple borde inicial horizontal
+		.byte 12,12,12,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+
+	@; mapa 24: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina simple borde inicial vertical
+		.byte 12,15,15,15,15,15,15,15
+		.byte 12,15,15,15,15,15,15,15
+		.byte 12,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+
+	@; mapa 25: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina simple borde final horizontal
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,12,12,12
+
+	@; mapa 26: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina simple borde final vertical
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,12
+		.byte 15,15,15,15,15,15,15,12
+		.byte 15,15,15,15,15,15,15,12
+
+	@; mapa 27: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina doble general
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,20,20,20,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+
+	@; mapa 28: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina doble borde inicial horizontal
+		.byte 20,20,20,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+
+	@; mapa 29: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina doble borde inicial vertical
+		.byte 20,15,15,15,15,15,15,15
+		.byte 20,15,15,15,15,15,15,15
+		.byte 20,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+
+	@; mapa 30: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina doble borde final horizontal
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,20,20,20
+
+	@; mapa 31: mapa para comprobar funcionamiento en elimina_secuencia de elimina_gelatina con gelatina doble borde final vertical
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,15
+		.byte 15,15,15,15,15,15,15,20
+		.byte 15,15,15,15,15,15,15,20
+		.byte 15,15,15,15,15,15,15,20
 
 .end
 	
