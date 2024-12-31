@@ -3,7 +3,7 @@
 @;=                                                           	    	=
 @;=== Programador tarea 2E: xxx.xxx@estudiants.urv.cat				  ===
 @;=== Programador tarea 2G: yyy.yyy@estudiants.urv.cat				  ===
-@;=== Programador tarea 2H: zzz.zzz@estudiants.urv.cat				  ===
+@;=== Programador tarea 2H: eric.garcia@estudiants.urv.cat				  ===
 @;=                                                       	        	=
 
 .include "candy2_incl.i"
@@ -15,6 +15,7 @@ TIMER0_CR = 0x04000102
 VARIACION = 29				// TODO: Preguntar si es correcto
 LIMITE_DIV_FREQ = -1694		
 MAP_PTR_BG1 = 0x6000000
+BG3X = 0x04000038
 @; ##################### ---------- ##################### // TODO: Actualizar constantes en archivo de conf, temporalmente en este.
 
 @;-- .data. variables (globales) inicializadas ---
@@ -64,64 +65,27 @@ rsi_vblank:
 		mov r3, #0
 		strb r3, [r2]				@; ... y update_spr = 0 de nuevo pues ya se ha realizado la actualización.
 .Lrsi_vblank_cont:	
+
 @;Tarea 2Ga
-	@; ldr r0, =update_gel		@; r0 = &update_gel
-	@; ldrb r1, [r0]			@; r1 = update_gel
 
-	@; cmp r1, #0
-
-	@; mov r1, #0			
-	@; strneb r1, [r0]			@; update_gel = 0
-	@; beq .L_end_2Ga
-
-	@; mov r0, #MAP_PTR_BG1	@; r0 = MAP_PTR_BG1
-	@; @; r1 = row = 0
-	@; @; r2 = col
-	@; ldr r4, =mat_gel		@; r4 = &elem = &mat_gel[row][col]
-
-	
- 	@; .L_2Ga_for_row:
-
-	@; 	mov r2, #0		@; col = 0
-	@; 	.L_2Ga_for_col:
-
-	@; 	ldsb r3, [r4]	@; r3 = *(gelatina + GEL_II)
-
-	@; 	cmp r3, #-1
-	@; 	beq .L_2Ga_for_col_continue
-	@; 	cmp r3, #0
-	@; 	bgt .L_2Ga_for_col_continue
-
-	@; 	mov r3, #10		@; ii = 10
-	@; 	strb r3, [r4]	@; *(gelatina + GEL_II) = gelatina.ii = 10
-
-	@; 	ldrb r3, [r4, #GEL_IM]	@; r3 = gelatina.im
-
-	@; 	bl fija_metabaldosa		@; fija_metabaldosa(MAP_PTR_BG1, row, col, im)
-
-	@; 	@; loop control ------------
-	@; 	.L_2Ga_for_col_continue:
-	@; 	add r4, #GEL_TAM	@; next &gelatina
-
-	@; 	add r2, #1
-	@; 	cmp r2, #MTCOLS
-
-	@; 	blo .L_2Ga_for_col
-
-	@; 	@; END -> .L_2Ga_for_col 
-
-	@; @; loop control ------------
-	@; add r1, #1
-	@; cmp r1, #MTROWS
-
-	@; blo .L_2Ga_for_row
-	@; @; END -> .L_2Ga_for_row
-
-	@; .L_end_2Ga:	
 		
 @;Tarea 2Ha
+		ldr r0, =update_bg3
+		ldrb r1, [r0]
 		
+		cmp r1, #0
+		beq .Lend_rsi_vblank
 		
+		ldr r1, =offsetBG3X
+		ldrh r2, [r1]
+		mov r2, r2, lsl #8
+		ldr r1, =BG3X
+		str r2, [r1]
+		
+		mov r1, #0
+		strb r1, [r0]
+		
+		.Lend_rsi_vblank:
 	pop {r0-r4, pc}
 
 
@@ -188,24 +152,35 @@ desactiva_timer0:
 @;  el efecto de aceleración (con un límite).
 	.global rsi_timer0
 rsi_timer0:
-		push {r0 - r6, lr}
+		push {r0 - r7, lr}
 		ldr r3, =n_sprites
 		ldrb r3, [r3] 					@; R3 = n_sprites
-		mov r0, #0						@; R0 = índice del sprite actual.
+		mov r0, #0						@; R0 = índice de recorrido del vector.
+		mov r7, #0						@; R7 = índice de conteo de sprites analizados.
+
+		@; Se necesita un doble índice, esto se debe a que el recorrido debe ser sobre n_sprites elementos,
+		@; que no quiere decir que sea sobre las primeras n_sprites posiciones del vector vect_elem.
+		@; Adicionalmente, a la rutina SPR_mueve_sprite hay que comunicar el índice del sprite que se
+		@; desea mover, que en este caso si tiene relación directa con la posición de la información del sprite
+		@; en vect_elem.
+
 		ldr r4, =vect_elem				@; R4 = vect_elem (== &(vect_elem[0])).
 		mov r6, #0						@; R6 = hay_movimiento (booleano).
 
 .Lrsi_timer0_for:
-		cmp r0, r3						@; Si índice == n_sprites ...
+		cmp r7, r3						@; Si índice_conteo == n_sprites ...
 		beq .Lrsi_timer0_end_for		@; ... fin de bucle de la interrupción.
 		@; A diferencia de otros bucles for realizados a lo largo del proyecto,
 		@; en este caso NO SE PUEDE ANTICIPAR QUE SIEMPRE VAYA A HABER UNA ITERACIÓN
 		@; COMO MÍNIMO; puede darse el caso (aunque no debería pasar) que n_sprites = 0.
 
-	@; Procesamiento del sprite en vect_elem[r0]
+	@; Procesamiento del sprite en la posición del vector r0.
 		ldsh r1, [r4]					@; R1 = (vect_elem[r0]).ii (no se indica el campo ELE_II para evitar sumar innecesariamente 0).
-		cmp r1, #0
-		ble .Lrsi_timer0_next
+		cmp r1, #-1						@; Si en la posición no tenemos un sprite ...
+		beq .Lrsi_timer0_next			@; ... siguiente posición del vector ... 
+		add r7, #1						@; si no, se cuenta un sprite que se va a analizar.
+		cmp r1, #0						@; Si el sprite no requiere movimiento ...
+		beq .Lrsi_timer0_next			@; ... ir a buscar el siguiente.
 
 		mov r6, #1						@; Indicar que ha habido movimiento de sprite.
 		sub r1, #1
@@ -220,10 +195,10 @@ rsi_timer0:
 		strh r1, [r4, #ELE_PX]
 		strh r2, [r4, #ELE_PY]			@; Actualizar la nueva posición del sprite en vect_elem ...
 		bl SPR_mueve_sprite				@; ... y en oam_data.
-
+		
 .Lrsi_timer0_next:
-		add r0, #1						@; Se incrementa el índice de conteo en 1 unidad ...
-		add r4, #ELE_TAM				@; ... y el índice de acceso en ELE_TAM unidades (redireccionamiento de vector)...
+		add r0, #1						@; Se incremwenta el índice de recorrido del vector.
+		add r4, #ELE_TAM				@; ... Se incrementa el índice de acceso en ELE_TAM unidades (redireccionamiento de vector)...
 		b .Lrsi_timer0_for				@; ... y vuelta a inicio de for.
 
 .Lrsi_timer0_end_for:
@@ -250,6 +225,6 @@ rsi_timer0:
 		bl desactiva_timer0
 
 .Lrsi_timer0_end:
-		pop {r0 - r6, pc}
+		pop {r0 - r7, pc}
 
 .end
