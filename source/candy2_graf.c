@@ -6,8 +6,8 @@
 
 	Analista-programador: santiago.romani@urv.cat
 	Programador tarea 2A: ivan.molinero@estudiants.urv.cat
-	Programador tarea 2B: yyy.yyy@estudiants.urv.cat
-	Programador tarea 2C: zzz.zzz@estudiants.urv.cat
+	Programador tarea 2B: eric.garcia@estudiants.urv.cat
+	Programador tarea 2C: javimejias.mejias@estudiants.urv.cat
 	Programador tarea 2D: uuu.uuu@estudiants.urv.cat
 
 ------------------------------------------------------------------------------*/
@@ -93,8 +93,23 @@ void genera_sprites(char mat[][COLUMNS])
 	sin elementos, excluyendo solo los huecos.*/
 void genera_mapa2(char mat[][COLUMNS])
 {
-
-
+	int i, j, indice_baldosa;
+	
+	for (i = 0; i < ROWS; i++)
+	{
+		for (j = 0; j < COLUMNS; j++)
+		{
+			if(mat[i][j] != 15)													// HUECO?
+			{
+				indice_baldosa = ((i + j) % 2 == 0) ? 17 : 18;					// indice_baldose(AJEDREADO): PAR --> 17 (AZUL CLARO), IMPAR --> 18 (AZUL OSCURO)
+				fija_metabaldosa((u16 *) 0x06000800, i, j, indice_baldosa);		// mapa_baldosas[i][j] --> indice_baldosa
+			}
+			else
+			{
+				fija_metabaldosa((u16 *) 0x06000800, i, j, 19);					// mapa_baldosas[i][j] --> baldosa_transparente
+			}
+		}
+	}
 }
 
 
@@ -151,9 +166,11 @@ void genera_mapa1(char mat[][COLUMNS])
 	del primer píxel de la pantalla. */
 void ajusta_imagen3(unsigned char ibg)
 {
-
-
-}
+	bgSetCenter(ibg,256,128);					// Centro de rotacion respecto al area: (0,0)-(512,256), disponible en Grit_config.txt
+	bgSetRotate(ibg, degreesToAngle(-90));		// Centro = (ancho/2​,alto​/2) = (256,128)
+	bgSetScroll(ibg, 128, 0);					// Tras la rotación, la imagen ahora tiene un nuevo tamaño rotado de 256x512
+	bgUpdate();									// Ajustamos el ancho (inicialmente altura) en 128 para que se coloque la imagen en el primer pixel
+}												// de la pantalla, mientras que el alto (inicialmente ancho) se deja en 0 ya que la imagen ya esta centrada
 
 
 
@@ -188,13 +205,14 @@ void init_grafA()
 
 // Tarea 2Da:
 	// reservar bancos A y B para fondo 3, a partir de 0x06020000
+	vramSetBankA(VRAM_A_MAIN_BG_0x06020000);
+	vramSetBankB(VRAM_B_MAIN_BG_0x06040000);
 
 
 // Tarea 2Aa:
 	// cargar las baldosas de la variable SpritesTiles[] a partir de la
 	// dirección virtual de memoria gráfica para sprites, y cargar los colores
 	// de paleta asociados contenidos en la variable SpritesPal[]
-
 	// ##########################################
 	// Aprovechamos el dispositivo hardware DMA (Direct Memory Access) para realizar el
 	// copiado de datos de manera más rápida.
@@ -219,16 +237,19 @@ void init_grafA()
 
 // Tarea 2Ba:
 	// inicializar el fondo 2 con prioridad 2
-
+	bg2A = bgInit(2, BgType_Text8bpp, BgSize_T_256x256, 1, 1);
+	bgSetPriority(bg2A, 2);
 
 	
 // Tarea 2Da:
+	// inicializar el fondo 3 con prioridad 3
+	bg3A = bgInit(3, BgType_Bmp16, BgSize_B16_512x256, 8, 0);
+	bgSetPriority(bg3A, 3);
+	
 	// descomprimir (y cargar) la imagen de la variable FondoBitmap[] a partir
 	// de la dirección virtual de vídeo correspondiente al banco de vídeoRAM A
-
-	// inicializar el fondo 3 con prioridad 3
-
-
+	decompress(FondoBitmap, bgGetGfxPtr(bg3A), LZ77Vram);
+	ajusta_imagen3(3);
 
 	lcdMainOnBottom();
 

@@ -145,6 +145,7 @@ elimina_secuencias:
 		strb r2, [r1, r4]														@; matriz_juego[i][j] -> R2
 		add r4, #1																@; index++
 		cmp r4, #ELEMENTOS_MATRIZ												@; índice < índice_max ???														
+		cmp r4, #ELEMENTOS_MATRIZ												@; índice < índice_max ???														
 		blo .Linicializa_marcas
 		
 		@; LLAMADA A LAS RUTINAS DE SOPORTE
@@ -152,6 +153,7 @@ elimina_secuencias:
 		bl marca_verticales
 		
 		mov r4, #0 																@; R4 -> index
+		mov r2, #0 																@; R2 -> i
 		mov r2, #0 																@; R2 -> i
 		.Lfor11:
 			mov r3, #0 															@; R3 -> j
@@ -177,6 +179,9 @@ elimina_secuencias:
 				mov r1, r7
 				mov r2, r8														@; RECUPERAMOS VALORES ANTERIORES CON LOS REGISTROS AUXILIARES
 				tst r9, #GEL_SIMPLE_MASK										@; GELATINA_SIMPLE ? 0 : 8
+				ldr r6, =update_gel
+				mov r9, #1
+				strb r9, [r6]													@; update_gel -> true
 				movne r6, #0
 				moveq r6, #GEL_SIMPLE_MASK
 				b .Lstore
@@ -189,9 +194,13 @@ elimina_secuencias:
 				bl elimina_elemento
 				mov r0, r6
 				mov r1, r7
-				mov r6, #1
-				ldr r7, =update_spr
-				strb r6, [r7]													@; UPDATE DEL SPRITE
+				ldr r6, =update_spr
+				mov r9, #1
+				strb r9, [r6]													@; update_spr -> true
+				ldr r6, =n_sprites
+				ldrb r9, [r6]
+				sub r9, #1
+				strb r9, [r6]													@; n_sprites--
 				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
 				
 				.Lstore:
@@ -433,5 +442,5 @@ marca_verticales:
 		.Lendfor7:
 		
 		pop {r0 - r9, pc}
-		
+	
 .end

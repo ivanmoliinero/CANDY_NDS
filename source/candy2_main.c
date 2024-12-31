@@ -7,7 +7,7 @@
 	
 	Analista-programador: santiago.romani@urv.cat
 	Programador 1: xxx.xxx@estudiants.urv.cat
-	Programador 2: yyy.yyy@estudiants.urv.cat
+	Programador 2: eric.garcia@estudiants.urv.cat
 	Programador 3: zzz.zzz@estudiants.urv.cat
 	Programador 4: uuu.uuu@estudiants.urv.cat
 
@@ -200,7 +200,7 @@ void control_backup()
 
 /* actualiza_contadores(lev,p,m,g): actualiza los contadores que se indican con
 	los parámetros correspondientes:
-		lev:	nivel (level)
+		lev:	nivel (test)
 		p:	puntos
 		m:	movimientos
 		g:	gelatinas
@@ -240,7 +240,7 @@ void inicializa_interrupciones()
 
 
 /* inicializa_nivel(mat,lev,*p,*m,*g): inicializa un nivel de juego a partir
-	del parámetro lev (level), modificando la matriz y la información de juego
+	del parámetro lev (test), modificando la matriz y la información de juego
 	(puntos, movimientos, gelatinas) que se pasan por referencia.
 */
 void inicializa_nivel(char mat[][COLUMNS], unsigned char lev,
@@ -338,7 +338,7 @@ void testing(unsigned char *est, char mat[][COLUMNS], unsigned char lev,
 /* procesa_rotura(mat,lev,*p,m,*g): procesa la eliminación de secuencias y
 	actualiza el nuevo valor de puntos y gelatinas (parámetros pasados por
 	referencia); utiliza la variable globla mat_mar[][]; también se pasan
-	los parámetros lev (level) y m (moves) con el fin de llamar a la función
+	los parámetros lev (test) y m (moves) con el fin de llamar a la función
 	de actualización de contadores.
 */
 void procesa_rotura(char mat[][COLUMNS], unsigned char lev,
@@ -471,7 +471,6 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
 	el desplazamiento del fondo gráfico. */
 void procesa_botonY()
 {
-
 	/* código extra para que funcionen las tareas 2H */
 	
 	// QUESTION: Se debe realizar otro scanKeys()?
@@ -496,84 +495,57 @@ void procesa_botonY()
 
 
 /* Programa principal: control general del juego */
-// int main(void)
-// {
-// 	unsigned char level = 0;		// nivel del juego (nivel inicial = 0)
-// 	short points = 0;				// contador de puntos
-// 	unsigned char moves = 0;		// número de movimientos restantes
-// 	unsigned char gelees = 0;		// número de gelatinas restantes
+int main(void)
+{
+	unsigned char test = 0;		// nivel del juego (nivel inicial = 0)
+	unsigned char totalTests = sizeof(mapas) / (ROWS * COLUMNS);
+
+	short points = 0;				// contador de puntos
+	unsigned char moves = 0;		// número de movimientos restantes
+	unsigned char gelees = 0;		// número de gelatinas restantes
+
+	unsigned char initLevel = 1;
+
+	seed32 = time(NULL);			// fija semilla inicial números aleatorios
+	init_grafA();
+	inicializa_interrupciones();
+
+	consoleDemoInit();				// inicializa pantalla de texto
+	printf("candyNDS - prog1 tests\n");
+
+	do
+	{
+		if (initLevel) {
+			swiWaitForVBlank();
+			printf("\x1b[38m\x1b[3;0H  test: %02d", test);
+			inicializa_nivel(matrix, test, &points, &moves, &gelees);
+
+			initLevel = 0;
+		}
+
+		scanKeys();
+
+		int keys = keysHeld();
+
+		if (keys == KEY_A) {
+			if (test < (totalTests - 1)) test++;
+			else test = 0;
+			initLevel = 1;
+		}
+		else if (keys == KEY_B) {
+			if (test > 0) test--;
+			else test = totalTests - 1;
+			initLevel = 1;
+		}
+		else if (keys == KEY_X) {
+			recombina_elementos(matrix);
+		}
+		else if (keys == KEY_Y) {
+			procesa_botonY();
+		}
+
+	} while (true);
 	
-// 	unsigned char state = E_INIT;	// estado actual del programa
-// 	unsigned short lapse = 0;		// contador VBLs inactividad del usuario
-// 	unsigned char ret;				// código de retorno de funciones auxiliares
-// 	unsigned char fall_init = 1;	// código de inicio de caída
-
-// 	seed32 = time(NULL);			// fija semilla inicial números aleatorios
-// 	init_grafA();
-// 	inicializa_interrupciones();
-
-// 	consoleDemoInit();				// inicializa pantalla de texto
-// 	printf("candyNDS (version 2: graficos)\n");
-// 	printf("\x1b[38m\x1b[1;0H  nivel:");
-// 	printf("\x1b[39m\x1b[2;0H puntos:");
-// 	printf("\x1b[38m\x1b[1;15H movimientos:");
-// 	printf("\x1b[37m\x1b[2;15H   gelatinas:");
-// 	printf("\x1b[38m\x1b[3;0H despl.fondo (tecla Y): no");
-
-// 	do								// bucle principal del juego
-// 	{
-// 		swiWaitForVBlank();
-// 		scanKeys();
-// 		switch (state)
-// 		{
-// 			case E_INIT:		//////	ESTADO DE INICIALIZACIÓN	//////
-// 						inicializa_nivel(matrix, level, &points, &moves, &gelees);
-// 						lapse = 0;
-// 						if (hay_secuencia(matrix))	state = E_BREAK;
-// 						else if (!hay_combinacion(matrix))	state = E_CHECK;
-// 						else	state = E_PLAY;
-// 						break;
-// 			case E_PLAY:		//////	ESTADO DE INTERACCIÓN CON USUARIO //////
-// 						if (keysHeld() & KEY_TOUCH)		// detecta pulsación en pantalla
-// 						{
-// 							lapse = 0;				// reinicia tiempo de inactividad
-// 							if (procesa_pulsacion(matrix, points, &moves, gelees))
-// 								state = E_BREAK;	// si hay secuencia, pasa a romperla
-// 						}
-// 						else
-// 						{	lapse++;				// cuenta tiempo (VBLs) de inactividad
-// 							if (lapse >= T_INACT)	// a partir de cierto tiempo de inactividad,
-// 								procesa_sugerencia(matrix, lapse);
-// 						}
-// #ifdef TRUCOS
-// 						testing(&state, matrix, level, &points, &moves, &gelees);
-// #endif
-// 						procesa_botonY();
-// 						break;
-// 			case E_BREAK:		//////	ESTADO DE ROMPER SECUENCIAS	//////
-// 						procesa_rotura(matrix, level, &points, moves, &gelees);
-// 						fall_init = 1;
-// 						lapse = 0;
-// 						state = E_FALL;
-// 						break;
-// 			case E_FALL:		//////	ESTADO DE CAÍDA DE ELEMENTOS	//////
-// 						ret = procesa_caida(fall_init, matrix, points, moves, gelees);
-// 											// cuando ya no haya más bajadas,
-// 						if (ret == PC_ENDNOSQ)	state = E_CHECK;		// comprueba situación del juego
-// 						else if (ret == PC_ENDSEQ)	state = E_BREAK;	// o rompe secuencia (si la hay)
-// 						else		// si ha habido algún movimiento de caída, sigue en estado E_FALL,
-// 							fall_init = 0;		// pero desactiva inicio caída para permitir la caída con aceleración
-// 						break;
-// 			case E_CHECK:		//////	ESTADO DE VERIFICACIÓN	//////
-// 						ret = comprueba_jugada(matrix, &level, points, moves, gelees);
-// 						if (ret == CJ_LEVEL)	state = E_INIT;			// nuevo nivel o reiniciar nivel
-// 						else if ((ret == CJ_CONT) || (ret == CJ_RCOMB))	// si no ha pasado nada especial o ha habido recombinación con posible secuencia,
-// 							state = E_PLAY;		//  sigue jugando
-// 						// si ha habido recombinación sin nueva combinación, sigue en estado E_CHECK
-// 						break;
-// 		}
-// 	} while (1);				// bucle infinito
-	
-// 	return(0);					// nunca retornará del main
-// }
+	return(0);					// nunca retornará del main
+}
 

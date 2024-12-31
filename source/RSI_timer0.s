@@ -3,7 +3,7 @@
 @;=                                                           	    	=
 @;=== Programador tarea 2E: xxx.xxx@estudiants.urv.cat				  ===
 @;=== Programador tarea 2G: yyy.yyy@estudiants.urv.cat				  ===
-@;=== Programador tarea 2H: zzz.zzz@estudiants.urv.cat				  ===
+@;=== Programador tarea 2H: eric.garcia@estudiants.urv.cat				  ===
 @;=                                                       	        	=
 
 .include "candy2_incl.i"
@@ -15,6 +15,7 @@ TIMER0_CR = 0x04000102
 VARIACION = 29				// TODO: Preguntar si es correcto
 LIMITE_DIV_FREQ = -1694		
 MAP_PTR_BG1 = 0x6000000
+BG3X = 0x04000038
 @; ##################### ---------- ##################### // TODO: Actualizar constantes en archivo de conf, temporalmente en este.
 
 @;-- .data. variables (globales) inicializadas ---
@@ -120,8 +121,23 @@ rsi_vblank:
 	.L_end_2Ga:	
 		
 @;Tarea 2Ha
+		ldr r0, =update_bg3
+		ldrb r1, [r0]
 		
+		cmp r1, #0
+		beq .Lend_rsi_vblank
 		
+		ldr r1, =offsetBG3X
+		ldrh r2, [r1]
+		mov r2, r2, lsl #8
+		ldr r1, =BG3X
+		str r2, [r1]
+		
+		mov r1, #0
+		strb r1, [r0]
+		
+		.Lend_rsi_vblank:
+
 	pop {r0-r4, pc}
 
 
