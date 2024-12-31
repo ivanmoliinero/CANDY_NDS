@@ -516,7 +516,7 @@ void procesa_botonY()
 /* Programa principal: control general del juego */
 int main(void)
 {
-	unsigned char level = 7;		// nivel del juego (nivel inicial = 0)
+	unsigned char level = 9;		// nivel del juego (nivel inicial = 0)
 	short points = 0;				// contador de puntos
 	unsigned char moves = 0;		// número de movimientos restantes
 	unsigned char gelees = 0;		// número de gelatinas restantes
