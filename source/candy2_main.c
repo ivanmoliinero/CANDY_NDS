@@ -66,6 +66,8 @@ unsigned char pos_sug[6];		// posiciones de una sugerencia de combinación
 
 unsigned int seed32;			// semilla de números aleatorios
 
+unsigned char lastButtonY = 0;	// estado del botón 'Y' en la última iteración
+
 
 #ifdef TRUCOS
 
@@ -472,16 +474,23 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
 void procesa_botonY()
 {
 
-	if (keysHeld() & KEY_Y) 
+	if (keysHeld() & KEY_Y) {
+		if (lastButtonY == 0) {
+			// el timer3 és el encargado de desplazar el fondo 3, si està activado, el fondo se estarà desplazando
+			// invertimos el estado del timer3
+			if (timer3_on)
+				desactiva_timer3();
+
+			else
+				activa_timer3();
+			
+			lastButtonY = 1;
+		}
+			
+	}
+	else 
 	{
-
-        // el timer3 és el encargado de desplazar el fondo 3, si està activado, el fondo se estarà desplazando
-        // invertimos el estado del timer3
-        if (timer3_on)
-            desactiva_timer3();
-
-        else
-            activa_timer3();
+        lastButtonY = 0;
     }
 }
 
