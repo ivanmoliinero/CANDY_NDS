@@ -34,7 +34,7 @@ TIMER3_CR = 0x0400010E
 @;activa_timer3(); rutina para activar el timer 3.
 	.global activa_timer3
 activa_timer3:
-		push {r0 - r2, lr}
+		push {r0 - r1, lr}
 		
 		ldr r0, =divFreq3
 		ldsh r1, [r0]					@; R1 -> divFreq3
@@ -49,7 +49,7 @@ activa_timer3:
 		mov r1, #1
 		strb r1, [r0]					@; timer3_on -> true
 		
-		pop {r0 - r2, pc}
+		pop {r0 - r1, pc}
 
 
 @;TAREA 2Hc;

@@ -57,10 +57,16 @@ activa_timer2:
 @;desactiva_timer2(); rutina para desactivar el timer 2.
 	.global desactiva_timer2
 desactiva_timer2:
-		push {lr}
-		
-		
-		pop {pc}
+    push {r0-r1, lr}
+
+    ldr r0, =timer2_on
+    mov r1, #0
+    ldrb r1, [r0]        @; timer2_on = 0
+
+    ldr r0, =TIMER2_CR
+    strh r1, [r0]        @; TIMER2_CR = 0
+
+    pop {r0-r1, pc}
 
 
 

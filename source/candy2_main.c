@@ -472,12 +472,17 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
 void procesa_botonY()
 {
 
-	/* código extra para que funcionen las tareas 2H */
- 	if (timer3_on)
-        desactiva_timer3();
+	if (keysHeld() & KEY_Y) 
+	{
 
-	else
-		activa_timer3();
+        // el timer3 és el encargado de desplazar el fondo 3, si està activado, el fondo se estarà desplazando
+        // invertimos el estado del timer3
+        if (timer3_on)
+            desactiva_timer3();
+
+        else
+            activa_timer3();
+    }
 }
 
 
