@@ -478,11 +478,15 @@ void procesa_botonY()
 		if (lastButtonY == 0) {
 			// el timer3 és el encargado de desplazar el fondo 3, si està activado, el fondo se estarà desplazando
 			// invertimos el estado del timer3
-			if (timer3_on)
+			if (timer3_on) {
 				desactiva_timer3();
+				printf("\x1b[38m\x1b[3;24Hno");
+			}
 
-			else
+			else {
 				activa_timer3();
+				printf("\x1b[38m\x1b[3;24Hsi");
+			}
 			
 			lastButtonY = 1;
 		}
@@ -493,9 +497,6 @@ void procesa_botonY()
         lastButtonY = 0;
     }
 }
-
-
-
 
 /* Programa principal: control general del juego */
 int main(void)
