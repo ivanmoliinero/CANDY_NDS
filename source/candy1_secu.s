@@ -12,7 +12,9 @@ GEL_DOBLE_MASK = 0x10
 GEL_SIMPLE_MASK = 0x08
 GEL_GENERAL_MASK = 0x18
 
-SECUENCIA_MIN = 3                                                   		   	
+SECUENCIA_MIN = 3   
+
+MAIN_BG = 0x06000000                                                		   	
 
 .include "candy1_incl.i"
 
@@ -136,7 +138,7 @@ hay_secuencia:
 @;		R1 = dirección de la matriz de marcas
 	.global elimina_secuencias
 elimina_secuencias:
-		push {r0 - r9, lr}
+		push {r0 - r10, lr}
 		
 		@;BUCLE PARA INICIALIZAR MATRIZ DE MARCAS
 		mov r2, #0																@; R2 -> valor inicial
@@ -163,19 +165,26 @@ elimina_secuencias:
 				beq .Lzero
 				
 				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
-				mov r9, r6														@; R9 -> R6
 				
-				and r6, #GEL_GENERAL_MASK										@; GELATINA ???
-				cmp r6, #0
+				tst r6, #GEL_GENERAL_MASK										@; GELATINA ???
+				moveq r10, #0													@; R10 -> 0(POSICIÓN VACÍA)
 				beq .Lelemento
-				mov r6, r0	
+				ldr r10, =update_gel
+				mov r9, #1
+				strb r9, [r10]													@; update_gel -> true
+				
+				tst r6, #GEL_SIMPLE_MASK										@; GELATINA_SIMPLE ? 0 : 8
+				movne r10, #0
+				moveq r10, #GEL_SIMPLE_MASK
+				
+				mov r9, r0	
 				mov r7, r1
 				mov r8, r2														@; GUARDAMOS VALORES EN REGISTROS AUXILIARES
-				mov r0, #0x06000000												@; R0 -> [mapa_gelatinas]
+				mov r0, #MAIN_BG												@; R0 -> [mapa_gelatinas]
 				mov r1, r2
 				mov r2, r3
 				bl elimina_gelatina
-				mov r0, r6
+				mov r0, r9
 				mov r1, r7
 				mov r2, r8														@; RECUPERAMOS VALORES ANTERIORES CON LOS REGISTROS AUXILIARES
 				tst r9, #GEL_SIMPLE_MASK										@; GELATINA_SIMPLE ? 0 : 8
@@ -204,7 +213,7 @@ elimina_secuencias:
 				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
 				
 				.Lstore:
-				strb r6, [r0, r4]												@; matriz_juego[i][j] -> R6
+				strb r10, [r0, r4]												@; matriz_juego[i][j] -> R10
 				
 				.Lzero:
 				add r4, #1														@; índice++
@@ -217,7 +226,7 @@ elimina_secuencias:
 			blo .Lfor11
 		.Lendfor11:
 		
-		pop {r0 - r9, pc}
+		pop {r0 - r10, pc}
 
 @;:::RUTINAS DE SOPORTE:::
 

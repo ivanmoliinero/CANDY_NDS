@@ -434,7 +434,7 @@ genera_aleatorios:
 		add r3, #COLUMNS														@; Se avanza una fila ...
 		add r6, #1																@; ... y se actualiza debidamente en el índice de control.
 		cmp r3, #LAST_ELEM_IND
-		bhs .LcontinueAleat														@; Se ha acabado de recorrer la fila sin éxito en el intercambio.
+		bhi .LcontinueAleat														@; Se ha acabado de recorrer la fila sin éxito en el intercambio.
 		ldrb r2, [r4, r3]									
 		tst r2, #GEL_MASK														@; Comprovación de si se trata un espacio vacío (sin importar el tipo de gelatina, aplicando 
 																				@; la misma máscara aplicada en la rutina 1E).

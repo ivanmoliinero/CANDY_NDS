@@ -216,113 +216,81 @@ void print_Ja_test(Ja_test_t* test) {
 /* Programa principal: control general del juego */
 int main(void)
 {
-	unsigned char test = 0;		// nivel del juego (nivel inicial = 0)
-
+	unsigned char level = 0;		// nivel del juego (nivel inicial = 0)
 	short points = 0;				// contador de puntos
 	unsigned char moves = 0;		// número de movimientos restantes
 	unsigned char gelees = 0;		// número de gelatinas restantes
-
-	unsigned char initLevel = 1;
+	
+	unsigned char state = E_INIT;	// estado actual del programa
+	unsigned short lapse = 0;		// contador VBLs inactividad del usuario
+	unsigned char ret;				// código de retorno de funciones auxiliares
+	unsigned char fall_init = 1;	// código de inicio de caída
 
 	seed32 = time(NULL);			// fija semilla inicial números aleatorios
 	init_grafA();
 	inicializa_interrupciones();
 
 	consoleDemoInit();				// inicializa pantalla de texto
-	printf("candyNDS - prog1 tests");
-	printf("\x1b[38m\x1b[3;0Htests tarea Ia");
+	printf("candyNDS (version 2: graficos)\n");
+	printf("\x1b[38m\x1b[1;0H  nivel:");
+	printf("\x1b[39m\x1b[2;0H puntos:");
+	printf("\x1b[38m\x1b[1;15H movimientos:");
+	printf("\x1b[37m\x1b[2;15H   gelatinas:");
+	printf("\x1b[38m\x1b[3;0H despl.fondo (tecla Y): no");
 
-	do
+	do								// bucle principal del juego
 	{
 		swiWaitForVBlank();
-		if (initLevel) {
-			printf("\x1b[38m\x1b[4;0H  test: %02d", test);
-			inicializa_nivel(matrix, test, &points, &moves, &gelees);
-
-			initLevel = 0;
-		}
-
 		scanKeys();
-
-		int keys = keysHeld();
-
-		if (keys == KEY_A) {
-			if (test < (MAXLEVEL - 1)) test++;
-			else test = 0;
-			initLevel = 1;
+		switch (state)
+		{
+			case E_INIT:		//////	ESTADO DE INICIALIZACIÓN	//////
+						inicializa_nivel(matrix, level, &points, &moves, &gelees);
+						lapse = 0;
+						if (hay_secuencia(matrix))	state = E_BREAK;
+						else if (!hay_combinacion(matrix))	state = E_CHECK;
+						else	state = E_PLAY;
+						break;
+			case E_PLAY:		//////	ESTADO DE INTERACCIÓN CON USUARIO //////
+						if (keysHeld() & KEY_TOUCH)		// detecta pulsación en pantalla
+						{
+							lapse = 0;				// reinicia tiempo de inactividad
+							if (procesa_pulsacion(matrix, points, &moves, gelees))
+								state = E_BREAK;	// si hay secuencia, pasa a romperla
+						}
+						else
+						{	lapse++;				// cuenta tiempo (VBLs) de inactividad
+							if (lapse >= T_INACT)	// a partir de cierto tiempo de inactividad,
+								procesa_sugerencia(matrix, lapse);
+						}
+#ifdef TRUCOS
+						testing(&state, matrix, level, &points, &moves, &gelees);
+#endif
+						procesa_botonY();
+						break;
+			case E_BREAK:		//////	ESTADO DE ROMPER SECUENCIAS	//////
+						procesa_rotura(matrix, level, &points, moves, &gelees);
+						fall_init = 1;
+						lapse = 0;
+						state = E_FALL;
+						break;
+			case E_FALL:		//////	ESTADO DE CAÍDA DE ELEMENTOS	//////
+						ret = procesa_caida(fall_init, matrix, points, moves, gelees);
+											// cuando ya no haya más bajadas,
+						if (ret == PC_ENDNOSQ)	state = E_CHECK;		// comprueba situación del juego
+						else if (ret == PC_ENDSEQ)	state = E_BREAK;	// o rompe secuencia (si la hay)
+						else		// si ha habido algún movimiento de caída, sigue en estado E_FALL,
+							fall_init = 0;		// pero desactiva inicio caída para permitir la caída con aceleración
+						break;
+			case E_CHECK:		//////	ESTADO DE VERIFICACIÓN	//////
+						ret = comprueba_jugada(matrix, &level, points, moves, gelees);
+						if (ret == CJ_LEVEL)	state = E_INIT;			// nuevo nivel o reiniciar nivel
+						else if ((ret == CJ_CONT) || (ret == CJ_RCOMB))	// si no ha pasado nada especial o ha habido recombinación con posible secuencia,
+							state = E_PLAY;		//  sigue jugando
+						// si ha habido recombinación sin nueva combinación, sigue en estado E_CHECK
+						break;
 		}
-		else if (keys == KEY_B) {
-			if (test > 0) test--;
-			else test = MAXLEVEL - 1;
-			initLevel = 1;
-		}
-		else if (keys == KEY_X) {
-			recombina_elementos(matrix);	
-			escribe_matriz_testing(matrix);
-			retardo(7);							// se debe esperar a que se acaben de posicionar los sprites después de recombinar
-		}
-		else if (keys == KEY_Y) {
-			procesa_botonY();
-		}
-		else if (keys == KEY_START) {
-			break;	// Saltar al test de crea_elemento
-		}
-
-	} while (true);
-
-	initLevel = 1;
-	test = 0;
-	unsigned char totalTests = sizeof(Ja_tests) / sizeof(Ja_test_t);
-
-	swiWaitForVBlank();
-	printf("\x1b[38m\x1b[3;0H                 ");
-	printf("\x1b[38m\x1b[3;0Htests tarea Ja");
-	printf("\x1b[38m\x1b[4;0H                 ");
-
-	// vacia la matriz
-	for (int y = 0; y < ROWS; y++) {
-		for (int x = 0; x < COLUMNS; x++) {
-			matrix[y][x] = 0;
-		}
-	}
-
-	genera_sprites(matrix);
-	genera_mapa1(matrix);
-	genera_mapa2(matrix);
-	escribe_matriz_testing(matrix);
-
-	do
-	{
-		swiWaitForVBlank();
-		if (initLevel) {
-			printf("\x1b[38m\x1b[4;0H test %02d", test);
-			printf("\x1b[38m\x1b[5;0H siguiente elemento:");
-			print_Ja_test(&Ja_tests[test]);			
-
-			initLevel = 0;
-		}
-
-		scanKeys();
-
-		int keys = keysHeld();
-
-		if (keys == KEY_A) {
-
-			if (test < totalTests) {
-				Ja_test_t Ja_test = Ja_tests[test];
-				int ret = crea_elemento(Ja_test.tipo, Ja_test.fila, Ja_test.col, Ja_test.prio);
-				SPR_actualiza_sprites((u16*)0x7000000, test + 1);
-				
-				printf("\x1b[38m\x1b[10;0H return %02d", ret);
-
-				initLevel = 1;
-
-			}
-			test++;
-
-			retardo(1);
-		}
-	} while (true);
+	} while (1);				// bucle infinito
 	
 	return(0);					// nunca retornará del main
 }
