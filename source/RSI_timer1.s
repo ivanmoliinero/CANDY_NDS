@@ -41,21 +41,21 @@ activa_timer1:
 		push {r0 - r2, lr}
 		
 		ldr r1, =escSen
-		strh r0, [r1]					@; escSen = init
+		strb r0, [r1]					@; escSen = init
 		
 		cmp r0, #0						@; CICLO DE DECREMENTO ???
 		bne .Lnext_activa_timer1
 		ldr r1, =escFac
 		mov r2, #1
 		mov r2, r2, lsl #8				@; 1,0 EN FORMATO DECIMAL COMA FIJA 0.8.8
-		str r2, [r1]
+		strh r2, [r1]
 		mov r1, r2
 		bl SPR_fija_escalado			@; SPR_fija_escalado(grupo0, factor de escalado x (1,0), factor de escalado y (1,0))
 		
 		.Lnext_activa_timer1:
 		ldr r0, =escNum
 		mov r1, #0
-		strh r1, [r0]					@; escNum = 0
+		strb r1, [r0]					@; escNum = 0
 		
 		ldr r0, =divFreq1
 		ldsh r1, [r0]					@; R1 -> divFreq1
@@ -102,7 +102,7 @@ rsi_timer1:
 		push {r0 - r2, lr}
 		
 		ldr r0, =escNum
-		ldrh r1, [r0]
+		ldrb r1, [r0]
 		add r1, #1
 		cmp r1, #32						@; escNum == 32 ???
 		blo .Lnext_rsi_timer1
@@ -111,18 +111,18 @@ rsi_timer1:
 		b .Lend_rsi_timer1
 		
 		.Lnext_rsi_timer1:
-		strh r1, [r0]					@; escNum++
+		strb r1, [r0]					@; escNum++
 		
 		ldr r0, =escSen
-		ldrh r1, [r0]					@; R1 -> escSen
+		ldrb r1, [r0]					@; R1 -> escSen
 		
 		ldr r0, =escFac
-		ldr r2, [r0]					@; R2 -> escFac
+		ldrh r2, [r0]					@; R2 -> escFac
 		
 		cmp r1, #1						@; incremento ? escFac - 8 : escFac + 8
 		subeq r2, #8					@; Intervalo entre [2,1] para el escalado del sprite que corresponde al sprite reducido a la mitad (2) y el tamaño original (1).
 		addne r2, #8					@; Por lo tanto hay que repartir esta unidad de variacion del escalado en los 32 tics (1/32) y esto pasarlo al formato coma 
-		str r2, [r0]					@; fija 0.8.8 multiplicando por 2^8, por lo tanto tenemos ((1/32)*2^8) = 8 que vendria a ser nuestra variacion del escalado en coma fija.
+		strh r2, [r0]					@; fija 0.8.8 multiplicando por 2^8, por lo tanto tenemos ((1/32)*2^8) = 8 que vendria a ser nuestra variacion del escalado en coma fija.
 		
 		mov r0, #0
 		mov r1, r2

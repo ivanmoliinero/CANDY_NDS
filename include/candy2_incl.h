@@ -81,7 +81,7 @@ extern void rsi_timer1();								// 2Fd
 
 
 	// RSI_timer2.s //
-// extern unsigned char update_gel;
+//extern unsigned char update_gel;
 extern unsigned char timer2_on;
 extern void activa_timer2();							// 2Gb
 extern void desactiva_timer2();							// 2Gc

@@ -228,7 +228,7 @@ baja_verticales:
 		cmp r0, #0																@; Si no ha habido generación aleatoria de elementos ...
 		moveq r0, r10															@; ... indicar si previamente ha habido movimiento en la caída vertical.
 		@; En caso de que haya habido generación aleatoria de elemento, ya se devuelve un 1 conforme se ha producido movimiento, independientemente de si lo ha habido en la caída
-		@; vertical.													
+		@; vertical.	
 		pop {r1 - r3, r5 - r11, pc}
 
 

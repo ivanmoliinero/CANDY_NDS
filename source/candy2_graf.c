@@ -188,32 +188,24 @@ void init_grafA()
 	int bg1A, bg2A, bg3A;
 
 	videoSetMode(MODE_3_2D | DISPLAY_SPR_1D_LAYOUT | DISPLAY_SPR_ACTIVE);
-	
-// Tarea 2Aa:
+
+	// Tarea 2Aa:
 	// reservar banco F para sprites, a partir de 0x06400000
 	vramSetBankF(VRAM_F_MAIN_SPRITE);
 
-// Tareas 2Ba y 2Ca:
+	// Tareas 2Ba y 2Ca:
 	// reservar banco E para fondos 1 y 2, a partir de 0x06000000
 	// reserva de memoria gráfica para los mapas y las baldosas de los fondos 1 y 2
 	vramSetBankE(VRAM_E_MAIN_BG);
-	/**
-	 * layer -> 2 (fondo 2)
-	 * type -> BgType_Text8bpp
-	 * size -> BgSize_T_256x256
-	 * mapBase -> 5		// 0x06000000 + 0 * 2 KB = 0x06000000
-	 * tileBase -> 0	// 0x06000000 + 1 * 16 KB = 0x06006304
-	 */
 	
-	bg1A = bgInit(1, BgType_Text8bpp, BgSize_T_256x256, 0, 1);
 
-// Tarea 2Da:
+	// Tarea 2Da:
 	// reservar bancos A y B para fondo 3, a partir de 0x06020000
 	vramSetBankA(VRAM_A_MAIN_BG_0x06020000);
 	vramSetBankB(VRAM_B_MAIN_BG_0x06040000);
 
 
-// Tarea 2Aa:
+	// Tarea 2Aa:
 	// cargar las baldosas de la variable SpritesTiles[] a partir de la
 	// dirección virtual de memoria gráfica para sprites, y cargar los colores
 	// de paleta asociados contenidos en la variable SpritesPal[]
@@ -224,8 +216,17 @@ void init_grafA()
 	dmaCopy(SpritesPal, SPRITE_PALETTE, SpritesPalLen);
 	// ##########################################
 
+	// Tarea 2Ca:
+	//inicializar el fondo 1 con prioridad 0 
+	bg1A = bgInit(1, BgType_Text8bpp, BgSize_T_256x256, 0, 1); 
+	bgSetPriority(bg1A, 0);
 
-// Tareas 2Ba y 2Ca:
+	// Tarea 2Ba:
+	// inicializar el fondo 2 con prioridad 2
+	bg2A = bgInit(2, BgType_Text8bpp, BgSize_T_256x256, 1, 1);
+	bgSetPriority(bg2A, 2);
+
+	// Tareas 2Ba y 2Ca:
 	// descomprimir (y cargar) las baldosas de la variable BaldosasTiles[] a
 	// partir de la dirección virtual correspondiente al primer bloque de
 	// memoria gráfica (+16 Kbytes), cargar los colores de paleta asociados
@@ -233,23 +234,11 @@ void init_grafA()
 	decompress(BaldosasTiles, bgGetGfxPtr(bg1A), LZ77Vram);
 	dmaCopy(BaldosasPal, BG_PALETTE, sizeof(BaldosasPal));
 
-
-	
-// Tarea 2Ca:
-	//inicializar el fondo 1 con prioridad 0 
-	bgSetPriority(bg1A, 0);
-
-// Tarea 2Ba:
-	// inicializar el fondo 2 con prioridad 2
-	bg2A = bgInit(2, BgType_Text8bpp, BgSize_T_256x256, 1, 1);
-	bgSetPriority(bg2A, 2);
-
-	
-// Tarea 2Da:
+	// Tarea 2Da:
 	// inicializar el fondo 3 con prioridad 3
 	bg3A = bgInit(3, BgType_Bmp16, BgSize_B16_512x256, 8, 0);
 	bgSetPriority(bg3A, 3);
-	
+
 	// descomprimir (y cargar) la imagen de la variable FondoBitmap[] a partir
 	// de la dirección virtual de vídeo correspondiente al banco de vídeoRAM A
 	decompress(FondoBitmap, bgGetGfxPtr(bg3A), LZ77Vram);
@@ -258,17 +247,18 @@ void init_grafA()
 	lcdMainOnBottom();
 
 	/* transparencia fondos:
-		//	bit 1 = 1 		-> 	BG1 1st target pixel
-		//	bit 2 = 1 		-> 	BG2 1st target pixel
-		//	bits 7..6 = 01	->	Alpha Blending
-		//	bit 11 = 1		->	BG3 2nd target pixel
-		//	bit 12 = 1		->	OBJ 2nd target pixel
+	// bit 1 = 1 -> BG1 1st target pixel
+	// bit 2 = 1 -> BG2 1st target pixel
+	// bits 7..6 = 01->Alpha Blending
+	// bit 11 = 1->BG3 2nd target pixel
+	// bit 12 = 1->OBJ 2nd target pixel
 	*/
-	*((u16 *) 0x04000050) = 0x1846;	// 0001100001000110
+	*((u16 *) 0x04000050) = 0x1846;// 0001100001000110
 	/* factor de "blending" (mezcla):
-		//	bits  4..0 = 01001	-> EVA coefficient (1st target)
-		//	bits 12..8 = 00111	-> EVB coefficient (2nd target)
+	// bits  4..0 = 01001-> EVA coefficient (1st target)
+	// bits 12..8 = 00111-> EVB coefficient (2nd target)
 	*/
 	*((u16 *) 0x04000052) = 0x0709;
 }
+
 

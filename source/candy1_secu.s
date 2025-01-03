@@ -187,13 +187,6 @@ elimina_secuencias:
 				mov r0, r9
 				mov r1, r7
 				mov r2, r8														@; RECUPERAMOS VALORES ANTERIORES CON LOS REGISTROS AUXILIARES
-				tst r9, #GEL_SIMPLE_MASK										@; GELATINA_SIMPLE ? 0 : 8
-				ldr r6, =update_gel
-				mov r9, #1
-				strb r9, [r6]													@; update_gel -> true
-				movne r6, #0
-				moveq r6, #GEL_SIMPLE_MASK
-				b .Lstore
 				
 				.Lelemento:
 				mov r6, r0
@@ -202,7 +195,7 @@ elimina_secuencias:
 				mov r1, r3
 				bl elimina_elemento
 				mov r0, r6
-				mov r1, r7
+				mov r1, r7														@; RECUPERAMOS VALORES ANTERIORES CON LOS REGISTROS AUXILIARES
 				ldr r6, =update_spr
 				mov r9, #1
 				strb r9, [r6]													@; update_spr -> true
@@ -210,7 +203,6 @@ elimina_secuencias:
 				ldrb r9, [r6]
 				sub r9, #1
 				strb r9, [r6]													@; n_sprites--
-				mov r6, #0														@; R6 -> 0(POSICIÓN VACÍA)
 				
 				.Lstore:
 				strb r10, [r0, r4]												@; matriz_juego[i][j] -> R10

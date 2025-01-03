@@ -12,7 +12,7 @@
 #define COLUMNS	8
 #define DFIL	(24-ROWS*2)				// desplazamiento vertical de filas
 
-#define MAXLEVEL	6					// nivel máximo (niveles 0..MAXLEVEL-1)
+#define MAXLEVEL	9					// nivel máximo (niveles 0..MAXLEVEL-1)
 
 #define PUNT_SEC3	30					// puntos secuencia de 3 elementos
 #define PUNT_SEC4	60					// puntos secuencia de 4 elementos
@@ -23,10 +23,9 @@
 
 
 	// candy1_conf.s //
-extern unsigned char max_mov[MAXLEVEL];				// movimientos máximos por nivel
-extern short pun_obj[MAXLEVEL];						// objetivo de puntos por nivel
-extern char mapas[MAXLEVEL][ROWS][COLUMNS];			// mapas de configuración
-extern char mapas_test[MAXLEVEL][ROWS][COLUMNS]; 	// mapas de test
+extern unsigned char max_mov[MAXLEVEL];		// movimientos máximos por nivel
+extern short pun_obj[MAXLEVEL];				// objetivo de puntos por nivel
+extern char mapas[MAXLEVEL][ROWS][COLUMNS];	// mapas de configuración
 
 	// candy1_sopo.c //
 extern void escribe_matriz(char mat[][COLUMNS]);
