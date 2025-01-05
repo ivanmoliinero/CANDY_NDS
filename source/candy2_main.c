@@ -22,7 +22,7 @@
 			 línea '#define TRUCOS' y volver a compilar, con el fin de generar
 			 un fichero ejecutable libre del código de trucos.
 */
-#define TRUCOS		// si se define este símbolo se generará un ejectuable con
+// #define TRUCOS		// si se define este símbolo se generará un ejectuable con
 					// los trucos que permiten controlar el juego para testear
 					// su funcionamiento, pulsando los siguientes botones:
 					//	'B' 	 ->	pasa al siguiente nivel

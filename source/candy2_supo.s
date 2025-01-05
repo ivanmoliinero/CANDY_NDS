@@ -36,6 +36,7 @@ busca_elemento:
 	.Lbe_bucle:
 		ldsh r5, [r4, #ELE_II]
 		cmp r5, #-1
+		addeq r6, #1
 		beq .Lbe_cont			@;continua si vect_elem[i].ii == -1
 		ldsh r5, [r4, #ELE_PX]
 		cmp r5, r2
