@@ -16,6 +16,14 @@
 #include <time.h>
 #include "candy2_incl.h"
 
+/**
+ * Para las variables
+ * const u8 soundbank_bin_end[];
+ * const u8 soundbank_bin[];
+ * const u32 soundbank_bin_size;
+ */
+#include "soundbank_bin.h"
+#include "soundbank.h"
 
 
 /* definiciones del programa */
@@ -41,6 +49,21 @@
 #define T_INACT		192		// tiempo de inactividad del usuario (3 seg. aprox.)
 #define T_MOSUG		64		// tiempo entre mostrar sugerencias (1 seg. aprox.)
 
+#define SAMPLE_FREQ 16000
+#define SAMPLE_FREQ_INCREASE_PER_LEVEL 700
+
+// sound variables (start) +++++++++++++
+u32 sound_sizes[] = {88716, 58668, 195264, 1285008};
+u32 sound_freqs[] = {44100, 44100, 44100, 16000};
+SoundFormat sound_codification[] = {SoundFormat_16Bit, SoundFormat_16Bit, SoundFormat_16Bit, SoundFormat_8Bit};
+
+u8 vol = 127;
+u8 pan = 64;
+
+int channel_megalovania = -1;
+
+unsigned char megalovania_state = 1;
+// sound variables (end)   -------------
 
 /* variables globales */
 char matrix[ROWS][COLUMNS];		// matriz global de juego
@@ -49,8 +72,7 @@ unsigned char pos_sug[6];		// posiciones de una sugerencia de combinación
 
 unsigned int seed32;			// semilla de números aleatorios
 
-unsigned char lastButtonY = 0;	// estado del botón 'Y' en la última iteración
-
+unsigned char lastButtonY = 0, lastButtonX = 0;	// estado del botón 'Y' en la última iteración
 
 #define MAXBACKUP	36			// memoria para el 'backup' de la evolución del
 char b_mat[MAXBACKUP][ROWS][COLUMNS];	// tablero más la información de juego
@@ -159,6 +181,15 @@ void inicializa_interrupciones()
 }
 
 
+void* getDataPtrSound(int i) {
+	u32 acum = 0;
+
+	for (int j = 0; j < i; j++) {
+		acum += sound_sizes[j];
+	}
+
+	return (void*)(soundbank_bin + acum);
+}
 
 
 /* inicializa_nivel(mat,lev,*p,*m,*g): inicializa un nivel de juego a partir
@@ -192,6 +223,11 @@ unsigned char procesa_pulsacion(char mat[][COLUMNS],
 	unsigned char mX, mY, dX, dY;	// variables de posiciones de intercambio
 	unsigned char result = 0;
 	
+	soundPlaySample(getDataPtrSound(SFX_REDUCED_808_COWBELL),
+					sound_codification[SFX_REDUCED_808_COWBELL],
+					sound_sizes[SFX_REDUCED_808_COWBELL],
+					sound_freqs[SFX_REDUCED_808_COWBELL], vol, pan, false, 0);
+
 	if (procesa_touchscreen(mat, &mX, &mY, &dX, &dY))
 	{
 		intercambia_posiciones(mat, mX, mY, dX, dY);
@@ -227,6 +263,9 @@ void procesa_rotura(char mat[][COLUMNS], unsigned char lev,
 								short *p, unsigned char m, unsigned char *g)
 {
 	elimina_secuencias(mat, mat_mar);
+	soundPlaySample(soundbank_bin, sound_codification[SFX_LEGOBREAKING_CUTTED],
+		sound_sizes[SFX_LEGOBREAKING_CUTTED], sound_freqs[SFX_LEGOBREAKING_CUTTED],
+		vol, pan, false, 0);
 	*p += calcula_puntuaciones(mat_mar);
 	if (*g > 0) *g = cuenta_gelatinas(matrix);
 	actualiza_contadores(lev, *p, m, *g);
@@ -361,6 +400,34 @@ void procesa_botonY()
     }
 }
 
+void procesa_botonX()
+{
+	if (keysHeld() & KEY_X) {
+		if (lastButtonX == 0) {
+			swiWaitForVBlank();
+
+			if (megalovania_state) {
+				soundPause(channel_megalovania);
+				printf("\x1b[38m\x1b[4;19Hno");
+				megalovania_state = 0;
+			}
+
+			else {
+				soundResume(channel_megalovania);
+				printf("\x1b[38m\x1b[4;19Hsi");
+				megalovania_state = 1;
+			}
+			
+			lastButtonX = 1;
+		}
+			
+	}
+	else 
+	{
+        lastButtonX = 0;
+    }
+}
+
 /* Programa principal: control general del juego */
 int main(void)
 {
@@ -374,6 +441,8 @@ int main(void)
 	unsigned char ret;				// código de retorno de funciones auxiliares
 	unsigned char fall_init = 1;	// código de inicio de caída
 
+	u16 repro_freq = sound_freqs[1];
+
 	seed32 = time(NULL);			// fija semilla inicial números aleatorios
 	init_grafA();
 	inicializa_interrupciones();
@@ -385,6 +454,12 @@ int main(void)
 	printf("\x1b[38m\x1b[1;15H movimientos:");
 	printf("\x1b[37m\x1b[2;15H   gelatinas:");
 	printf("\x1b[38m\x1b[3;0H despl.fondo (tecla Y): no");
+	printf("\x1b[38m\x1b[4;0H sonido (tecla X): si");
+
+	soundEnable();
+
+	channel_megalovania = soundPlaySample(getDataPtrSound(SFX_UNDERTALE_MEGALOVANIA_CUTTED), sound_codification[SFX_UNDERTALE_MEGALOVANIA_CUTTED],
+		sound_sizes[SFX_UNDERTALE_MEGALOVANIA_CUTTED], sound_freqs[SFX_UNDERTALE_MEGALOVANIA_CUTTED], vol, pan, true, 0);
 
 	do								// bucle principal del juego
 	{
@@ -393,6 +468,25 @@ int main(void)
 		switch (state)
 		{
 			case E_INIT:		//////	ESTADO DE INICIALIZACIÓN	//////
+						if (level == 0) {
+							repro_freq = sound_freqs[SFX_UNDERTALE_MEGALOVANIA_CUTTED];
+						}
+						else {
+							repro_freq += SAMPLE_FREQ_INCREASE_PER_LEVEL;
+							
+							soundPause(channel_megalovania);
+							soundPlaySample(getDataPtrSound(SFX_SUPER_MARIO_BROS_CUTTED),
+								sound_codification[SFX_SUPER_MARIO_BROS_CUTTED],
+								sound_sizes[SFX_SUPER_MARIO_BROS_CUTTED],
+								sound_freqs[SFX_SUPER_MARIO_BROS_CUTTED], vol, pan, false, 0);
+
+								retardo(20);
+
+							channel_megalovania = soundPlaySample(getDataPtrSound(SFX_UNDERTALE_MEGALOVANIA_CUTTED), sound_codification[SFX_UNDERTALE_MEGALOVANIA_CUTTED],
+								sound_sizes[SFX_UNDERTALE_MEGALOVANIA_CUTTED], repro_freq, vol, pan, true, 0);
+
+						}
+
 						inicializa_nivel(matrix, level, &points, &moves, &gelees);
 						lapse = 0;
 						if (hay_secuencia(matrix))	state = E_BREAK;
@@ -412,6 +506,7 @@ int main(void)
 								procesa_sugerencia(matrix, lapse);
 						}
 						procesa_botonY();
+						procesa_botonX();
 						break;
 			case E_BREAK:		//////	ESTADO DE ROMPER SECUENCIAS	//////
 						procesa_rotura(matrix, level, &points, moves, &gelees);

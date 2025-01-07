@@ -24,7 +24,7 @@
 @;	incrementando a medida que se rompan elementos.
 		.align 1
 		.global pun_obj
-	pun_obj:	.hword -1000, -330, -500, 0, -240, -500, -200, -900, 0
+	pun_obj:	.hword -50, -330, -500, 0, -240, -500, -200, -900, 0
 
 
 
