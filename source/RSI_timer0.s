@@ -1,9 +1,9 @@
 ﻿@;=                                                          	     	=
 @;=== RSI_timer0.s: rutinas para mover los elementos (sprites)		  ===
 @;=                                                           	    	=
-@;=== Programador tarea 2E: xxx.xxx@estudiants.urv.cat				  ===
-@;=== Programador tarea 2G: yyy.yyy@estudiants.urv.cat				  ===
-@;=== Programador tarea 2H: eric.garcia@estudiants.urv.cat				  ===
+@;=== Programador tarea 2E: ivan.molinero@estudiants.urv.cat		  ===
+@;=== Programador tarea 2G: javimejias.mejias@estudiants.urv.cat	  ===
+@;=== Programador tarea 2H: eric.garcia@estudiants.urv.cat			  ===
 @;=                                                       	        	=
 
 .include "candy2_incl.i"
@@ -12,11 +12,11 @@
 OAM_MEM = 0x07000000	
 TIMER0_DATA = 0x04000100
 TIMER0_CR = 0x04000102
-VARIACION = 58				// TODO: Preguntar si es correcto
+VARIACION = 58
 LIMITE_DIV_FREQ = -1694		
 MAP_PTR_BG1 = 0x6000000
 BG3X = 0x04000038
-@; ##################### ---------- ##################### // TODO: Actualizar constantes en archivo de conf, temporalmente en este.
+@; ##################### ---------- ##################### 
 
 @;-- .data. variables (globales) inicializadas ---
 .data
@@ -30,7 +30,7 @@ BG3X = 0x04000038
 									@; Frecuencia de entrada: F/64 (segunda más alta).
 									@; Número de tics / 0.35 segundos (n) = 32, según inicialización de campo ii propuesto
 									@; en el manual de la práctica 2 (sin esta limitación, n se podría escoger a gusto
-									@; para conseguir un movimiento más o menos fluido). // TODO: Revisar corrección divFreq0 
+									@; para conseguir un movimiento más o menos fluido).
 
 
 @;-- .bss. variables (globales) no inicializadas ---

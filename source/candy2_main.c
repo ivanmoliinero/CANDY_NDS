@@ -6,10 +6,9 @@
 	(2º curso de Grado de Ingeniería Informática - ETSE - URV)
 	
 	Analista-programador: santiago.romani@urv.cat
-	Programador 1: xxx.xxx@estudiants.urv.cat
-	Programador 2: yyy.yyy@estudiants.urv.cat
-	Programador 3: zzz.zzz@estudiants.urv.cat
-	Programador 4: uuu.uuu@estudiants.urv.cat
+	Programador 1: javimejias.mejias@estudiants.urv.cat
+	Programador 2: eric.garcia@estudiants.urv.cat
+	Programador 3: ivan.molinero@estudiants.urv.cat
 
 ------------------------------------------------------------------------------*/
 #include <nds.h>
@@ -18,22 +17,6 @@
 #include "candy2_incl.h"
 
 
-/* ATENCIÓN: cuando el programa se considere terminado, hay que comentar la
-			 línea '#define TRUCOS' y volver a compilar, con el fin de generar
-			 un fichero ejecutable libre del código de trucos.
-*/
-// #define TRUCOS		// si se define este símbolo se generará un ejectuable con
-					// los trucos que permiten controlar el juego para testear
-					// su funcionamiento, pulsando los siguientes botones:
-					//	'B' 	 ->	pasa al siguiente nivel
-					//	'START'	 ->	reinicia el nivel actual
-					//	'<' 	 ->	pasa a modo backup, donde se puede ver
-					//				el contenido del tablero y la información
-					//				de juego (puntos, movimientos restantes,
-					//				gelatinas) de momentos anteriores del juego,
-					//				con los botones de flecha izquierda/derecha:
-					//				 '<'	 ->	ver momento anterior
-					//				 '>'	 ->	ver momento siguiente
 
 /* definiciones del programa */
 						// definiciones para el estado actual del juego
@@ -68,8 +51,6 @@ unsigned int seed32;			// semilla de números aleatorios
 
 unsigned char lastButtonY = 0;	// estado del botón 'Y' en la última iteración
 
-
-#ifdef TRUCOS
 
 #define MAXBACKUP	36			// memoria para el 'backup' de la evolución del
 char b_mat[MAXBACKUP][ROWS][COLUMNS];	// tablero más la información de juego
@@ -139,67 +120,6 @@ void muestra_recuadro(unsigned char modo)
 }
 
 
-
-/* control_backup(): permite recuperar el estado del tablero y la información
-	del juego almacenada en las variables globales b_mat y b_info, variando
-	un índice entre -1 y -b_num.
-*/
-void control_backup()
-{
-	short b_ind, puntos;
-	unsigned char movimientos, gelatinas;
-	unsigned char modo, modo_ant;
-	unsigned short ind = 1;
-	
-	if (b_num > 1)		// solo se podrá consultar el backup cuando haya por lo
-	{			// menos dos copias, porque la última copia es el tablero actual
-		borra_puntuaciones();
-		modo_ant = 10;	// valor fuera de rango para forzar primera
-						// visualización del recuadro
-		do
-		{
-			while (keysHeld() & (KEY_LEFT | KEY_RIGHT))
-			{	swiWaitForVBlank();
-				scanKeys();				// esperar liberación teclas de control
-			}
-			b_ind = b_last - ind;		// resta índice de acceso a backups,
-			if (b_ind < 0) b_ind += MAXBACKUP;			// con ajuste circular
-			escribe_matriz_testing(b_mat[b_ind]);
-			puntos = b_info[b_ind] >> 16;
-			movimientos = (b_info[b_ind] >> 8) & 0xFF;
-			gelatinas = b_info[b_ind] & 0xFF;
-			actualiza_contadores_backup(puntos, movimientos, gelatinas);
-			printf("\x1b[33m\x1b[22;20H|Backup %03d|", -(b_num-1));
-			printf("\x1b[39m\x1b[23;20H|Posic. %03d|", -ind);
-			
-			b_ind = (b_ind + 1) % MAXBACKUP;	// acceso al siguiente momento
-			if (movimientos != ((b_info[b_ind] >> 8) & 0xFF)) modo = 2;
-			else modo = 1;
-			if (ind == b_num-1) modo = 3;
-			if (modo != modo_ant)
-			{
-				muestra_recuadro(modo);
-				modo_ant = modo;
-			}
-			
-			while (!(keysHeld() & (KEY_LEFT | KEY_RIGHT)))
-			{	swiWaitForVBlank();
-				scanKeys();				// espera pulsación teclas de control
-			}
-			if ((keysHeld() & KEY_LEFT) && (ind < b_num-1)) ind++;
-			if ((keysHeld() & KEY_RIGHT) && (ind > 0)) ind--;
-		} while (ind > 0);
-		printf("\x1b[22;20H            "); 	// borra mensajes de control backup
-		printf("\x1b[23;20H            ");
-		muestra_recuadro(0);				// borra recuadro (escribe en negro)
-	}
-}
-
-#endif
-
-
-
-
 /* actualiza_contadores(lev,p,m,g): actualiza los contadores que se indican con
 	los parámetros correspondientes:
 		lev:	nivel (level)
@@ -252,17 +172,12 @@ void inicializa_nivel(char mat[][COLUMNS], unsigned char lev,
 	genera_sprites(mat);
 	genera_mapa1(mat);
 	genera_mapa2(mat);
-	escribe_matriz(mat);
 	*p = pun_obj[lev];
 	*m = max_mov[lev];
 	*g = cuenta_gelatinas(mat);
 	actualiza_contadores(lev, *p, *m, *g);
 	borra_puntuaciones();
 	retardo(3);			// tiempo para ver matriz inicial
-#ifdef TRUCOS
-	b_last = MAXBACKUP-1; b_num = 0;
-	guarda_backup(mat, *p, *m, *g);
-#endif
 }
 
 
@@ -280,20 +195,15 @@ unsigned char procesa_pulsacion(char mat[][COLUMNS],
 	if (procesa_touchscreen(mat, &mX, &mY, &dX, &dY))
 	{
 		intercambia_posiciones(mat, mX, mY, dX, dY);
-		escribe_matriz(mat);
 		if (hay_secuencia(mat))
 		{
 			(*m)--;				// un movimiento utilizado
 			borra_puntuaciones();
 			result = 1;			// notifica que hay secuencia
-#ifdef TRUCOS
-			guarda_backup(mat, p, *m, g);
-#endif
 		}
 		else			// si no se genera secuencia,		
 		{				// deshace el cambio
 			intercambia_posiciones(mat, mX, mY, dX, dY);
-			escribe_matriz(mat);
 		}
 	}
 	while (keysHeld() & KEY_TOUCH)	// espera liberación
@@ -304,36 +214,6 @@ unsigned char procesa_pulsacion(char mat[][COLUMNS],
 }
 
 
-#ifdef TRUCOS
-
-/* testing(*est,mat,lev,*p,*m,*g): función para detectar pulsaciones de botones
-	que permiten al programador efectuar determinados trucos de testeo del
-	programa (ver comentarios sobre los trucos al inicio de este fichero);
-	la función puede modificar (por referencia) las variables de información
-	puntos (p), movimientos restantes (m) o gelatinas (g), además de la variable
-	de estado del juego, fijando E_CHECK si debe haber un reinicio de nivel.
-*/
-void testing(unsigned char *est, char mat[][COLUMNS], unsigned char lev,
-							short *p, unsigned char *m, unsigned char *g)
-{
-	if (keysHeld() & KEY_B)
-	{	*p = 0;				// fuerza cambio de nivel (puntos y gelatinas a 0)
-		*g = 0;
-		*est = E_CHECK;
-	}
-	else if (keysHeld() & KEY_START)	
-	{	*m = 0;				// repite nivel (movimientos restantes a 0)
-		*est = E_CHECK;
-	}
-	else if (keysHeld() & KEY_LEFT)	
-	{							// control de backup
-		control_backup();
-		escribe_matriz(mat);
-		actualiza_contadores(lev, *p, *m, *g);
-	}
-}
-
-#endif
 
 
 
@@ -347,13 +227,9 @@ void procesa_rotura(char mat[][COLUMNS], unsigned char lev,
 								short *p, unsigned char m, unsigned char *g)
 {
 	elimina_secuencias(mat, mat_mar);
-	escribe_matriz(mat);
 	*p += calcula_puntuaciones(mat_mar);
 	if (*g > 0) *g = cuenta_gelatinas(matrix);
 	actualiza_contadores(lev, *p, m, *g);
-#ifdef TRUCOS
-	guarda_backup(mat, *p, m, *g);
-#endif
 }
 
 
@@ -372,11 +248,7 @@ unsigned char procesa_caida(unsigned char f_init, char mat[][COLUMNS],
 	if (baja_elementos(mat))
 	{
 		activa_timer0(f_init);		// activar timer de movimientos
-		while (timer0_on) swiWaitForVBlank();	// espera final
-		escribe_matriz(mat);
-#ifdef TRUCOS			
-		guarda_backup(mat, p, m, g);
-#endif
+		while (timer0_on) swiWaitForIRQ();	// espera final, no hace falta esperar a VBlank para salir de este modo.
 	}
 	else
 	{						// cuando ya no hay más bajadas
@@ -389,8 +261,6 @@ unsigned char procesa_caida(unsigned char f_init, char mat[][COLUMNS],
 	}
 	return(result);
 }
-
-
 
 /* comprueba_jugada(mat,*lev,p,m,g): comprueba las posibles situaciones que se
 	pueden generar después de una jugada; la función devuelve un código que
@@ -430,19 +300,13 @@ unsigned char comprueba_jugada(char mat[][COLUMNS], unsigned char *lev,
 		{
 			recombina_elementos(mat);
 			activa_timer0(1);		// activar timer de movimientos
-			while (timer0_on) swiWaitForVBlank();	// espera final
-			escribe_matriz(mat);
+			while (timer0_on) swiWaitForIRQ();	// espera final
 			if (!hay_combinacion(mat))  result = CJ_RNOCMB;
 			else						result = CJ_RCOMB;
-#ifdef TRUCOS
-			guarda_backup(mat, p, m, g);
-#endif
 		}
 	}
 	return(result);
 }
-
-
 
 /* procesa_sugerencia(mat,lap): según el valor del parámetro lap (número de
 	vertical blanks esperando a que el usuario realice un movimiento), esta
@@ -461,9 +325,7 @@ void procesa_sugerencia(char mat[][COLUMNS], unsigned short lap)
 	if ((lap % T_MOSUG) == 0)
 	{							// activa mostrar elementos sugeridos
 		oculta_elementos(mat, pos_sug);
-		escribe_matriz(mat);
 		muestra_elementos(mat, pos_sug);
-		escribe_matriz(mat);
 	}
 }
 
@@ -476,6 +338,7 @@ void procesa_botonY()
 
 	if (keysHeld() & KEY_Y) {
 		if (lastButtonY == 0) {
+			swiWaitForVBlank();
 			// el timer3 és el encargado de desplazar el fondo 3, si està activado, el fondo se estarà desplazando
 			// invertimos el estado del timer3
 			if (timer3_on) {
@@ -548,9 +411,6 @@ int main(void)
 							if (lapse >= T_INACT)	// a partir de cierto tiempo de inactividad,
 								procesa_sugerencia(matrix, lapse);
 						}
-#ifdef TRUCOS
-						testing(&state, matrix, level, &points, &moves, &gelees);
-#endif
 						procesa_botonY();
 						break;
 			case E_BREAK:		//////	ESTADO DE ROMPER SECUENCIAS	//////

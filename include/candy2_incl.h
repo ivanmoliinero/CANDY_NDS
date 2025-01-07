@@ -94,3 +94,8 @@ extern unsigned char timer3_on;
 extern void activa_timer3();							// 2Hb
 extern void desactiva_timer3();							// 2Hc
 extern void rsi_timer3();								// 2Hd
+
+// ##################### CONSTANTES ##################### 
+#define GEL_MASK 0x07																// Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
+#define ELEM_MASK 0x18																// Filtra los bits que indican el tipo de gelatina al aplicar una AND.
+// ##################### ---------- #####################

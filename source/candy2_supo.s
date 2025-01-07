@@ -234,7 +234,7 @@ activa_elemento:
 		@; = vect_elem + i*10 = vect_elem + i*(8 + 2) =
 		@; = vect_elem + i*8 + i*2
 		add r1, r0, lsl #1				@; vect_elem += i*8
-		add r1, r0, lsl #3				@; vect_elem + i*8 += i*2 -> índice i con desplazamiento realizado // TODO: comentar validez de este cálculo y efectos en optimización
+		add r1, r0, lsl #3				@; vect_elem + i*8 += i*2 -> índice i con desplazamiento realizado
 		
 		strh r3, [r1, #ELE_VX]			@; vect_elem[i].vx = c2 - col;	
 		strh r2, [r1, #ELE_VY] 			@; vect_elem[i].vy = f2 - fil;

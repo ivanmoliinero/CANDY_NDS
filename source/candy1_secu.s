@@ -8,10 +8,6 @@
 HORIZONTAL_ZONE = ROWS - 2
 VERTICAL_ZONE = COLUMNS - 2
 
-GEL_DOBLE_MASK = 0x10
-GEL_SIMPLE_MASK = 0x08
-GEL_GENERAL_MASK = 0x18
-
 SECUENCIA_MIN = 3   
 
 MAIN_BG = 0x06000000                                                		   	
@@ -166,16 +162,16 @@ elimina_secuencias:
 				
 				ldrb r6, [r0, r4]												@; R6 -> matriz_juego[i][j]
 				
-				tst r6, #GEL_GENERAL_MASK										@; GELATINA ???
+				tst r6, #ELEM_MASK										@; GELATINA ???
 				moveq r10, #0													@; R10 -> 0(POSICIÓN VACÍA)
 				beq .Lelemento
 				ldr r10, =update_gel
 				mov r9, #1
 				strb r9, [r10]													@; update_gel -> true
 				
-				tst r6, #GEL_SIMPLE_MASK										@; GELATINA_SIMPLE ? 0 : 8
+				tst r6, #GELATINA_SIMPLE										@; GELATINA_SIMPLE ? 0 : 8
 				movne r10, #0
-				moveq r10, #GEL_SIMPLE_MASK
+				moveq r10, #GELATINA_SIMPLE
 				
 				mov r9, r0	
 				mov r7, r1

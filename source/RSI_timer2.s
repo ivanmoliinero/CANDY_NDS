@@ -1,7 +1,7 @@
 ﻿@;=                                                          	     	=
 @;=== RSI_timer2.s: rutinas para animar las gelatinas (metabaldosas)  ===
 @;=                                                           	    	=
-@;=== Programador tarea 2G: xxx.xxx@estudiants.urv.cat				  ===
+@;=== Programador tarea 2G: javimejias.mejias@estudiants.urv.cat	  ===
 @;=                              
 
 @; constants (start) ++++++++++++++++++++++++++++++++
@@ -9,7 +9,7 @@ TIMER2_DATA = 0x04000108
 TIMER2_CR = 0x0400010A
 
 MTOTAL_2 = (ROWS*COLUMNS) * 2
-@; constants (end)   --------------------------------                         	        	=
+@; constants (end)   --------------------------------                         	        	
 
 .include "candy2_incl.i"
 
@@ -35,7 +35,7 @@ MTOTAL_2 = (ROWS*COLUMNS) * 2
 @;activa_timer2(); rutina para activar el timer 2.
 	.global activa_timer2
 activa_timer2:
-	push {r0-r2, lr}
+	push {r0-r1, lr}
 	
 	ldr r0, =timer2_on
 	mov r1, #1
@@ -50,7 +50,7 @@ activa_timer2:
 	mov r1, #0b11000001
 	strh r1, [r0, #2]		@; TIMER2_CR = divFreq2
 	
-	pop {r0-r2, pc}
+	pop {r0-r1, pc}
 
 
 @;TAREA 2Gc;

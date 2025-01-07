@@ -19,75 +19,6 @@ char texto[12];					// texto de puntuaciones
 unsigned char ult_tex = 0;		// último número de textos de puntuación
 unsigned char num_pun = 0;		// número de puntuaciones
 
-
-
-/* escribe_matriz_h(*mat, debug): escribe por pantalla de texto de la NDS el
-	contenido de la matriz usando secuencias escape de posicionamiento en fila
-	y columna (\x1b['fila';'columna'H), donde 'fila' es una coordenada entre 0
-	y 23, y columna es una coordenada entre 0 y 31, y la posición (0,0) 
-	corresponde a la casilla superior izquierda; además, se usa la secuencia de
-	escape (\x1b['color'm) para cambiar el color del texto, donde 'color' es un
-	es un código de color de la librería NDS;
- 
-	Oct/2020: versió adaptada per a debug/test *** pere.millan@urv.cat ***
-	Jul/2021: versió híbrida, amb paràmetre debug=0, visualització normal,
-				amb paràmetre debug=1, visualització per a depuració
-	Jul/2024: s'ha eliminat un espai en blanc darrera de cada símbol '_', '#',
-				':' i el codi d'element (amb color) o bloc sòlid '7'.
-
-*/
-void escribe_matriz_h(char mat[][COLUMNS], int debug)
-{
-	unsigned char i, j, value, color;
-
-	for (i = 0; i < ROWS; i++)			// para todas las filas
-	{
-		for (j = 0; j < COLUMNS; j++)	// para todas las columnas
-		{
-			value = mat[i][j];			// obtiene el valor del elemento (i,j)
-			
-			if ((value == 0) || ((value & 7) == 7))
-				color = 39;						// color del hueco, bloque sólido o vacío (light white)
-			else if (value >= 16)
-				color = 38;						// color de la gelatina doble (dark grey)
-			else if (value >= 8)
-				color = 37;						// color de la gelatina simple (light grey)
-			else
-				color = 40 + value;				// color normal (brillant)
-			printf("\x1b[%dm", color);
-			
-			printf("\x1b[%d;%dH", (i*2+DFIL), (j*2+1));	// posiciona cursor
-			
-			if (value == 255)
-				printf("_");					// sugiere
-			else if ((value == 7) && debug)
-				printf("#");					// bloque sólido en modo debug
-			else if ((value == 15) && debug)
-				printf(":");					// hueco en modo debug
-			else if (value != 15)
-				printf("%d", (value & 7));		// valor en modo normal
-			else
-				printf(" ");					// hueco en modo normal
-		}
-	}
-}
-
-/* escribe_matriz(*mat): llama a escribe_matriz_h() con visualitzación normal
-*/
-void escribe_matriz(char mat[][COLUMNS])
-{
-	escribe_matriz_h(mat, 0);
-}
-
-/* escribe_matriz_testing(*mat): llama a escribe_matriz_h() con visualitzación
-	para testeo y depuración de errores.
-*/
-void escribe_matriz_testing(char mat[][COLUMNS])
-{
-	escribe_matriz_h(mat, 1);
-}
-
-
 /* cuenta_gelatinas(*mat): calcula cuántas gelatinas quedan en la matriz de
 	juego, contando 1 para gelatines simples y 2 para gelatinas dobles. */
 unsigned char cuenta_gelatinas(char mat[][COLUMNS])
@@ -179,8 +110,7 @@ int procesa_touchscreen(char mat[][COLUMNS],
 /* oculta_elementos(*mat, *psug): almacena dentro del vector ele_sug[3]
 	(variable global) los códigos de los 3 elementos contenidos en las
 	posiciones de la matriz de juego indicadas en el parámetro psug[6],
-	para luego colocar un código -1  en dichas posiciones, lo cual provocará
-	que la función escribe_matriz() muestre un carácter '_' (elemento oculto);
+	para luego colocar un código -1  en dichas posiciones,
 	inicia el timer 1 para reproducir el efecto de escalado de los sprites. */
 void oculta_elementos(char mat[][COLUMNS], unsigned char psug[6])
 {

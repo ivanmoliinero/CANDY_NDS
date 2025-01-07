@@ -8,7 +8,7 @@
 	Programador tarea 2A: ivan.molinero@estudiants.urv.cat
 	Programador tarea 2B: eric.garcia@estudiants.urv.cat
 	Programador tarea 2C: javimejias.mejias@estudiants.urv.cat
-	Programador tarea 2D: uuu.uuu@estudiants.urv.cat
+	Programador tarea 2D: eric.garcia@estudiants.urv.cat
 
 ------------------------------------------------------------------------------*/
 #include <nds.h>
@@ -34,11 +34,6 @@ extern int mod_random(int n);
 #define IND_META_TRANSPARENTE 19
 // constants (end)   -------------
 
-// TODO: Trasladar a archivo incl.h al hacer el merge con los miembros del grupo (por ahora aquí para evitar posibles incompatibilidades por falta de coordinación).
-// ##################### CONSTANTES ##################### 
-#define GEL_MASK 0x07																// Filtra los bits que no indican el tipo de gelatina al aplicar una AND.
-#define ELEM_MASK 0x18																// Filtra los bits que indican el tipo de gelatina al aplicar una AND.
-// ##################### ---------- #####################
 
 /* variables globales */
 unsigned char n_sprites = 0;		// número total de sprites creados
@@ -56,7 +51,6 @@ void genera_sprites(char mat[][COLUMNS])
 {
 	int i, j, vect_elem_len = ROWS*COLUMNS, num_sprites = -1;
 	SPR_oculta_sprites(128); 														// Se ocultan todos los sprites.
-	// SPR_actualiza_sprites(0x7000000, 128); 										// TODO: Preguntar si esta rutina debe ejecutarse aquí.
 	for(i = 0; i < vect_elem_len; i++) 												// Para todos los elementos de vect_elem ...
 	{		
 		vect_elem[i].ii = -1; 														// ... desactivar sus entradas.
@@ -77,8 +71,7 @@ void genera_sprites(char mat[][COLUMNS])
 		}
 	}
 	n_sprites = num_sprites + 1; 														// Actualizar número de sprites totales creados, según la lógica detallada en el comentario superior.
-	// update_spr = 1;																
-	// Por ahora se actualiza aquí para poder realizar las pruebas correctamente.
+	// Los sprites se actualizan aquí COMPLETAMENTE los 128 (como se especifica en el enunciado).
 	swiWaitForVBlank();
 	SPR_actualiza_sprites((u16*)0x7000000, 128);
 }				

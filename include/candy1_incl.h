@@ -28,8 +28,6 @@ extern short pun_obj[MAXLEVEL];				// objetivo de puntos por nivel
 extern char mapas[MAXLEVEL][ROWS][COLUMNS];	// mapas de configuración
 
 	// candy1_sopo.c //
-extern void escribe_matriz(char mat[][COLUMNS]);
-extern void escribe_matriz_testing(char mat[][COLUMNS]);
 extern unsigned char cuenta_gelatinas(char mat[][COLUMNS]);
 extern void retardo(unsigned short dsecs);
 extern int procesa_touchscreen(char mat[][COLUMNS],
