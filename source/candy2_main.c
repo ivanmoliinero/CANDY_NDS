@@ -53,7 +53,8 @@
 #define SAMPLE_FREQ_INCREASE_PER_LEVEL 700
 
 // sound variables (start) +++++++++++++
-u32 sound_sizes[] = {88716, 58668, 195264, 1285008};
+u32 sound_sizes[] = {87716, 58668, 194264, 1285008};
+u32 sound_real_sizes[] = {88716, 58668, 195264, 1285008};
 u32 sound_freqs[] = {44100, 44100, 44100, 16000};
 SoundFormat sound_codification[] = {SoundFormat_16Bit, SoundFormat_16Bit, SoundFormat_16Bit, SoundFormat_8Bit};
 
@@ -185,7 +186,7 @@ void* getDataPtrSound(int i) {
 	u32 acum = 0;
 
 	for (int j = 0; j < i; j++) {
-		acum += sound_sizes[j];
+		acum += sound_real_sizes[j];
 	}
 
 	return (void*)(soundbank_bin + acum);
